@@ -125,7 +125,10 @@
       </div>
       {% if o.w %}
         {{ stats(o.w) }}
-        {{ forecast_row(o.w.days) }}
+        <details class="more">
+          <summary>7-day forecast</summary>
+          {{ forecast_row(o.w.days) }}
+        </details>
       {% else %}
         <p>Forecast unavailable right now.</p>
       {% endif %}

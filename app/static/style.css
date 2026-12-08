@@ -69,6 +69,10 @@ h3 { margin: 18px 0 8px; font-size: 1rem; }
 .dsnow { font-weight: 600; color: #475569; }
 .dsnow.big { color: var(--blue); font-size: 1rem; }
 
+details.more { margin-top: 12px; }
+details.more summary { cursor: pointer; font-weight: 700; color: var(--blue); padding: 4px 0; }
+details.more summary:hover { text-decoration: underline; }
+
 .tabs { display: flex; gap: 6px; margin: 12px 0 4px; flex-wrap: wrap; }
 .tabs a { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; color: var(--ink); font-size: .9rem; }
 .tabs a.on { background: var(--blue); color: white; border-color: var(--blue); }
