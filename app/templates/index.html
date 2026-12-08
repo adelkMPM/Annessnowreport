@@ -112,12 +112,6 @@
       <p>Forecast unavailable right now.</p>
     {% endif %}
 
-    {% if nws %}
-    <h3>Forecast in words <span class="small">(National Weather Service, Vail Mountain)</span></h3>
-    <dl class="nws">
-      {% for p in nws %}<dt>{{ p.name }}</dt><dd>{{ p.text }}</dd>{% endfor %}
-    </dl>
-    {% endif %}
   </section>
 
   <!-- Nearby -->
@@ -202,7 +196,7 @@
 <footer>
   <p>New-snow and forecast numbers are weather-model estimates for mid-mountain (Open-Meteo) and won't exactly
     match each resort's own snow report. Season history is measured by the USDA's Vail Mountain SNOTEL station.
-    Road alerts: CDOT. Airport: FAA. Written forecast: National Weather Service.</p>
+    Road alerts: CDOT. Airport: FAA.</p>
 </footer>
 </body>
 </html>

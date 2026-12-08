@@ -15,7 +15,7 @@ from markupsafe import Markup
 
 from app import airport, chart, i70, snow_history, weather
 from app.cache import Cached
-from app.places import EXTRA_LINKS, MAIN, PLACES
+from app.places import EXTRA_LINKS, PLACES
 
 logging.basicConfig(level=logging.INFO)
 HERE = Path(__file__).parent
@@ -31,8 +31,6 @@ def _setup_caches():
     for p in PLACES:
         caches[p.key] = Cached(f"the {p.name} forecast", 20 * 60,
                                lambda p=p: weather.fetch_open_meteo(client, p))
-    caches["nws"] = Cached("the National Weather Service", 30 * 60,
-                           lambda: weather.fetch_nws_text(client, MAIN.lat, MAIN.lon))
     caches["history"] = Cached("the Vail Mountain snow station", 6 * 60 * 60,
                                lambda: snow_history.fetch_history(client, date.today()))
     caches["airport"] = Cached("the FAA", 5 * 60, lambda: airport.fetch_airport(client))
@@ -92,7 +90,6 @@ async def home(request: Request, measure: str = "depth", compare: str = ""):
     return templates.TemplateResponse(request, "index.html", {
         "main": places[0],
         "others": places[1:],
-        "nws": results["nws"][0],
         "graph": graph,
         "station": snow_history.STATION_NAME,
         "measures": snow_history.MEASURES,

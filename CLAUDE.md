@@ -16,5 +16,5 @@ Read README.md first. It says what the site does.
 
 ## Notes
 - `app/i70.py` reads CDOT's feed defensively because CDOT doesn't document its fields. Once a real key is in place, check a real response and tighten the parsing.
-- Data sources: Open-Meteo (forecast), api.weather.gov (written forecast), USDA AWDB (SNOTEL 842), FAA NAS status, CDOT COtrip.
+- Data sources: Open-Meteo (forecast), USDA AWDB (SNOTEL 842), FAA NAS status, CDOT COtrip.
 - Render: Starter plan, in the same Render account as the Woodland remodel tracker.

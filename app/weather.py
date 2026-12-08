@@ -1,5 +1,4 @@
-"""Forecasts: Open-Meteo for numbers (free, no key) and the National Weather
-Service for the written forecast."""
+"""Forecasts from Open-Meteo (free, no key)."""
 from datetime import date, datetime, timedelta
 
 import httpx
@@ -7,7 +6,6 @@ import httpx
 from app.places import Place
 
 OPEN_METEO = "https://api.open-meteo.com/v1/forecast"
-NWS_POINT = "https://api.weather.gov/points/{lat:.4f},{lon:.4f}"
 
 # Weather codes used by Open-Meteo (WMO standard) -> (words, picture)
 WEATHER_CODES = {
@@ -101,15 +99,3 @@ def summarize(data: dict) -> dict:
         "days": days,
     }
 
-
-async def fetch_nws_text(client: httpx.AsyncClient, lat: float, lon: float, periods: int = 6) -> list[dict]:
-    """The National Weather Service's written forecast, e.g. 'Tonight: Snow likely...'"""
-    r = await client.get(NWS_POINT.format(lat=lat, lon=lon))
-    r.raise_for_status()
-    forecast_url = r.json()["properties"]["forecast"]
-    r = await client.get(forecast_url)
-    r.raise_for_status()
-    return [
-        {"name": p["name"], "text": p["detailedForecast"]}
-        for p in r.json()["properties"]["periods"][:periods]
-    ]
