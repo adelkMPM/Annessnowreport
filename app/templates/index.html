@@ -114,6 +114,43 @@
 
   </section>
 
+  <!-- Snow map (Windy's official embeddable map) -->
+  <section class="card" id="map">
+    <div class="card-head">
+      <h2>Snow map</h2>
+      <span class="links"><a href="https://www.windy.com/39.620/-106.370?radar,39.620,-106.370,10">Open full map on Windy</a></span>
+    </div>
+    <div class="tabs map-tabs">
+      <button type="button" class="on" data-overlay="radar" data-product="radar">Live snow &amp; rain (radar)</button>
+      <button type="button" data-overlay="snowcover" data-product="ecmwf">Snow on the ground</button>
+      <button type="button" data-overlay="snowAccu" data-product="ecmwf">New snow forecast</button>
+    </div>
+    <p class="small" id="map-note">What's falling right now, updated every few minutes. Blank means nothing is falling.
+      Press ▶ to replay the last hour.</p>
+    <iframe id="snow-map" title="Snow map around Vail" loading="lazy"
+      src="https://embed.windy.com/embed.html?type=map&amp;location=coordinates&amp;metricRain=in&amp;metricTemp=%C2%B0F&amp;metricWind=mph&amp;zoom=10&amp;overlay=radar&amp;product=radar&amp;level=surface&amp;lat=39.62&amp;lon=-106.37"></iframe>
+  </section>
+  <script>
+    (function () {
+      var notes = {
+        radar: "What's falling right now, updated every few minutes. Blank means nothing is falling. Press ▶ to replay the last hour.",
+        snowcover: "Estimated snow depth on the ground (weather model). Press ▶ to see how it changes over the coming days.",
+        snowAccu: "How much new snow is expected. Drag the timeline at the bottom to pick a day."
+      };
+      var frame = document.getElementById("snow-map");
+      document.querySelectorAll(".map-tabs button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          document.querySelectorAll(".map-tabs button").forEach(function (x) { x.classList.remove("on"); });
+          b.classList.add("on");
+          frame.src = frame.src
+            .replace(/overlay=[^&]+/, "overlay=" + b.dataset.overlay)
+            .replace(/product=[^&]+/, "product=" + b.dataset.product);
+          document.getElementById("map-note").textContent = notes[b.dataset.overlay];
+        });
+      });
+    })();
+  </script>
+
   <!-- Nearby -->
   <h2 class="section-title">Nearby</h2>
   <div class="grid">
