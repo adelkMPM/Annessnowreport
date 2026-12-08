@@ -91,6 +91,22 @@ def test_summarize_snow_totals():
     assert s["days"][1]["snow"] == 0
 
 
+def test_snow_bars_and_scene():
+    s = weather.summarize(_om("2026-12-08T12:00", ["2026-12-08T12:00"], [0]))
+    # days: 3.26" and 0" -> tallest day fills the bar; never scaled below 2"
+    assert [d["bar"] for d in s["days"]] == [100, 0]
+    data = _om("2026-12-08T12:00", ["2026-12-08T12:00"], [0])
+    data["daily"]["snowfall_sum"] = [0, 0.5, 1.0]
+    assert [d["bar"] for d in weather.summarize(data)["days"]] == [25, 50]  # 0.5/2, 1/2
+    assert s["scene"] == {"name": "snow", "night": False}  # code 73
+    assert weather.scene(0, False) == {"name": "clear", "night": True}
+    assert weather.scene(86)["name"] == "heavy-snow"
+    assert weather.scene(66)["name"] == "rain"  # freezing rain
+    assert weather.scene(None)["name"] == "cloudy"
+    data["current"]["weather_code"], data["current"]["is_day"] = 0, 0
+    assert weather.summarize(data)["icon"] == "clear-night"
+
+
 def test_describe_unknown_code():
     assert weather.describe(None)[0] == "—"
     assert weather.describe(1234)[0] == "—"

@@ -1,5 +1,6 @@
 """Anne's Snow Report: one page, built on the server from free public data."""
 import asyncio
+import json
 import logging
 import os
 from contextlib import asynccontextmanager
@@ -59,7 +60,8 @@ async def health():
 
 
 @app.get("/", response_class=HTMLResponse)
-async def home(request: Request, measure: str = "depth", compare: str = ""):
+async def home(request: Request, measure: str = "depth", compare: str = "", sky: str = ""):
+    """`sky` lets you preview a background, e.g. /?sky=snow or /?sky=clear-night"""
     if measure not in snow_history.MEASURES:
         measure = "depth"
     compare_year = int(compare) if compare.isdigit() else None
@@ -84,8 +86,21 @@ async def home(request: Request, measure: str = "depth", compare: str = ""):
     if history:
         graph = snow_history.build_graph(history, measure, date.today(), compare_year)
         graph["svg"] = Markup(chart.line_chart(graph["lines"], graph["unit"], graph["day_index"]))
+        graph["json"] = Markup(json.dumps({
+            "unit": graph["unit"],
+            "lines": [{"label": l["label"], "color": l["color"], "values": l["values"]} for l in graph["lines"]],
+        }).replace("</", "<\\/"))
 
     i70_data = results["i70"][0] if "i70" in results else None
+
+    main_w = places[0]["w"]
+    scene = main_w["scene"] if main_w else {"name": "cloudy", "night": False}
+    if sky:  # preview override
+        name, _, when = sky.partition("-")
+        if name == "heavy":
+            name, _, when = "heavy-snow", "", when.replace("snow", "").strip("-")
+        if name in set(weather.SCENES.values()):
+            scene = {"name": name, "night": when == "night"}
 
     return templates.TemplateResponse(request, "index.html", {
         "main": places[0],
@@ -99,4 +114,5 @@ async def home(request: Request, measure: str = "depth", compare: str = ""):
         "errors": errors,
         "links": EXTRA_LINKS,
         "places": PLACES,
+        "scene": scene,
     })

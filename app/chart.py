@@ -31,7 +31,11 @@ def line_chart(lines: list[dict], unit: str, marker: int | None = None,
         return top + (1 - v / ymax) * h
 
     parts = [f'<svg viewBox="0 0 {width} {height}" class="chart" role="img" '
-             f'aria-label="Graph of {escape(unit)} by date through the season">']
+             f'aria-label="Graph of {escape(unit)} by date through the season" '
+             f'data-left="{left}" data-plot-width="{w}" data-width="{width}" data-days="{SEASON_DAYS}">',
+             '<defs><linearGradient id="fillgrad" x1="0" y1="0" x2="0" y2="1">'
+             '<stop offset="0" stop-color="#2563eb" stop-opacity=".28"/>'
+             '<stop offset="1" stop-color="#2563eb" stop-opacity="0"/></linearGradient></defs>']
     # horizontal grid and labels
     v = 0
     while v <= ymax + 1e-9:
@@ -63,9 +67,16 @@ def line_chart(lines: list[dict], unit: str, marker: int | None = None,
         for seg in segments:
             if len(seg) == 1:
                 seg = seg * 2
+            if line.get("fill"):
+                first_x, last_x = seg[0].split(",")[0], seg[-1].split(",")[0]
+                base = f"{top + h:.1f}"
+                parts.append(f'<polygon points="{first_x},{base} {" ".join(seg)} {last_x},{base}" '
+                             f'fill="url(#fillgrad)" stroke="none"/>')
             parts.append(
                 f'<polyline points="{" ".join(seg)}" fill="none" stroke="{line["color"]}" '
                 f'stroke-width="{line.get("width", 2)}"{dash} stroke-linejoin="round">'
                 f'<title>{escape(line["label"])}</title></polyline>')
+    # hover guide line, moved by static/app.js
+    parts.append(f'<line class="hover-line" x1="0" x2="0" y1="{top}" y2="{top + h}" visibility="hidden"/>')
     parts.append("</svg>")
     return "".join(parts)

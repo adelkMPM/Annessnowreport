@@ -7,27 +7,38 @@ from app.places import Place
 
 OPEN_METEO = "https://api.open-meteo.com/v1/forecast"
 
-# Weather codes used by Open-Meteo (WMO standard) -> (words, picture)
+# Weather codes used by Open-Meteo (WMO standard) -> (words, icon name).
+# Icon names match the drawings in templates/icons.html.
 WEATHER_CODES = {
-    0: ("Clear", "☀️"), 1: ("Mostly clear", "🌤️"), 2: ("Partly cloudy", "⛅"),
-    3: ("Cloudy", "☁️"), 45: ("Fog", "🌫️"), 48: ("Freezing fog", "🌫️"),
-    51: ("Light drizzle", "🌦️"), 53: ("Drizzle", "🌦️"), 55: ("Heavy drizzle", "🌧️"),
-    56: ("Freezing drizzle", "🌧️"), 57: ("Freezing drizzle", "🌧️"),
-    61: ("Light rain", "🌧️"), 63: ("Rain", "🌧️"), 65: ("Heavy rain", "🌧️"),
-    66: ("Freezing rain", "🌧️"), 67: ("Freezing rain", "🌧️"),
-    71: ("Light snow", "🌨️"), 73: ("Snow", "🌨️"), 75: ("Heavy snow", "❄️"),
-    77: ("Snow grains", "🌨️"), 80: ("Rain showers", "🌦️"), 81: ("Rain showers", "🌧️"),
-    82: ("Heavy rain showers", "🌧️"), 85: ("Snow showers", "🌨️"),
-    86: ("Heavy snow showers", "❄️"), 95: ("Thunderstorm", "⛈️"),
-    96: ("Thunderstorm with hail", "⛈️"), 99: ("Thunderstorm with hail", "⛈️"),
+    0: ("Clear", "clear"), 1: ("Mostly clear", "partly"), 2: ("Partly cloudy", "partly"),
+    3: ("Cloudy", "cloudy"), 45: ("Fog", "fog"), 48: ("Freezing fog", "fog"),
+    51: ("Light drizzle", "rain"), 53: ("Drizzle", "rain"), 55: ("Heavy drizzle", "rain"),
+    56: ("Freezing drizzle", "sleet"), 57: ("Freezing drizzle", "sleet"),
+    61: ("Light rain", "rain"), 63: ("Rain", "rain"), 65: ("Heavy rain", "rain"),
+    66: ("Freezing rain", "sleet"), 67: ("Freezing rain", "sleet"),
+    71: ("Light snow", "snow"), 73: ("Snow", "snow"), 75: ("Heavy snow", "heavy-snow"),
+    77: ("Snow grains", "snow"), 80: ("Rain showers", "rain"), 81: ("Rain showers", "rain"),
+    82: ("Heavy rain showers", "rain"), 85: ("Snow showers", "snow"),
+    86: ("Heavy snow showers", "heavy-snow"), 95: ("Thunderstorm", "storm"),
+    96: ("Thunderstorm with hail", "storm"), 99: ("Thunderstorm with hail", "storm"),
 }
+
+# Which animated background goes with each icon
+SCENES = {"clear": "clear", "partly": "partly", "cloudy": "cloudy", "fog": "fog",
+          "rain": "rain", "sleet": "rain", "snow": "snow", "heavy-snow": "heavy-snow",
+          "storm": "storm"}
 
 
 def describe(code) -> tuple[str, str]:
     try:
-        return WEATHER_CODES.get(int(code), ("—", "🌡️"))
+        return WEATHER_CODES.get(int(code), ("—", "cloudy"))
     except (TypeError, ValueError):
-        return ("—", "🌡️")
+        return ("—", "cloudy")
+
+
+def scene(code, is_day=True) -> dict:
+    """The page background for the current weather: {'name': 'snow', 'night': False}."""
+    return {"name": SCENES[describe(code)[1]], "night": not is_day}
 
 
 def _round(value, digits=0):
@@ -41,7 +52,7 @@ async def fetch_open_meteo(client: httpx.AsyncClient, place: Place) -> dict:
         "latitude": place.lat,
         "longitude": place.lon,
         "elevation": place.elevation_m,
-        "current": "temperature_2m,weather_code,wind_speed_10m",
+        "current": "temperature_2m,weather_code,wind_speed_10m,is_day",
         "hourly": "snowfall",
         "daily": "weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,"
                  "precipitation_probability_max,wind_speed_10m_max",
@@ -85,14 +96,24 @@ def summarize(data: dict) -> dict:
             "chance": daily["precipitation_probability_max"][i],
             "wind": _round(daily["wind_speed_10m_max"][i]),
         })
+    # Snow bar heights: % of the snowiest day, but never scaled to less than 2"
+    # (so a 0.2" day doesn't look like a powder day).
+    top = max([2.0] + [d["snow"] for d in days])
+    for d in days:
+        d["bar"] = round(100 * d["snow"] / top)
 
-    text, icon = describe(data["current"]["weather_code"])
+    current = data["current"]
+    is_day = bool(current.get("is_day", 1))
+    text, icon = describe(current["weather_code"])
+    if icon in ("clear", "partly") and not is_day:
+        icon += "-night"
     return {
         "as_of": now,
-        "temp": _round(data["current"]["temperature_2m"]),
-        "wind": _round(data["current"]["wind_speed_10m"]),
+        "temp": _round(current["temperature_2m"]),
+        "wind": _round(current["wind_speed_10m"]),
         "text": text,
         "icon": icon,
+        "scene": scene(current["weather_code"], is_day),
         "snow_24h": total(now - timedelta(hours=24), now),
         "snow_7d": total(now - timedelta(days=7), now),
         "snow_next_7d": total(now, now + timedelta(days=7)),

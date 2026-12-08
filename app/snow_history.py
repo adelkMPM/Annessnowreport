@@ -98,7 +98,7 @@ async def fetch_history(client: httpx.AsyncClient, today: date) -> dict[str, dic
 
 
 # Line styles for the graph
-THIS = {"color": "#1d4ed8", "width": 3.5}
+THIS = {"color": "#2563eb", "width": 3.5, "fill": True}
 LAST = {"color": "#f59e0b", "width": 2}
 AVG10 = {"color": "#6b7280", "width": 2, "dash": "6 4"}
 NORMAL = {"color": "#059669", "width": 2, "dash": "2 3"}
