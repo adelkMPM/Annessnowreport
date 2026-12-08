@@ -1,0 +1,105 @@
+"""Anne's Snow Report: one page, built on the server from free public data."""
+import asyncio
+import logging
+import os
+from contextlib import asynccontextmanager
+from datetime import date
+from pathlib import Path
+
+import httpx
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse, PlainTextResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from markupsafe import Markup
+
+from app import airport, chart, i70, snow_history, weather
+from app.cache import Cached
+from app.places import EXTRA_LINKS, MAIN, PLACES
+
+logging.basicConfig(level=logging.INFO)
+HERE = Path(__file__).parent
+templates = Jinja2Templates(directory=HERE / "templates")
+
+COTRIP_API_KEY = os.environ.get("COTRIP_API_KEY", "").strip()
+
+client: httpx.AsyncClient | None = None
+caches: dict[str, Cached] = {}
+
+
+def _setup_caches():
+    for p in PLACES:
+        caches[p.key] = Cached(f"the {p.name} forecast", 20 * 60,
+                               lambda p=p: weather.fetch_open_meteo(client, p))
+    caches["nws"] = Cached("the National Weather Service", 30 * 60,
+                           lambda: weather.fetch_nws_text(client, MAIN.lat, MAIN.lon))
+    caches["history"] = Cached("the Vail Mountain snow station", 6 * 60 * 60,
+                               lambda: snow_history.fetch_history(client, date.today()))
+    caches["airport"] = Cached("the FAA", 5 * 60, lambda: airport.fetch_airport(client))
+    if COTRIP_API_KEY:
+        caches["i70"] = Cached("CDOT", 5 * 60, lambda: i70.fetch_i70(client, COTRIP_API_KEY))
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    global client
+    client = httpx.AsyncClient(timeout=20, headers={"User-Agent": "annes-snow-report (snow conditions website)"})
+    _setup_caches()
+    warm = asyncio.ensure_future(asyncio.gather(*(c.get() for c in caches.values())))  # load data at startup
+    yield
+    warm.cancel()
+    await client.aclose()
+
+
+app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
+
+
+@app.get("/health", response_class=PlainTextResponse)
+async def health():
+    return "ok"
+
+
+@app.get("/", response_class=HTMLResponse)
+async def home(request: Request, measure: str = "depth", compare: str = ""):
+    if measure not in snow_history.MEASURES:
+        measure = "depth"
+    compare_year = int(compare) if compare.isdigit() else None
+
+    keys = list(caches)
+    results = dict(zip(keys, await asyncio.gather(*(caches[k].get() for k in keys))))
+    errors = [err for _, err in results.values() if err]
+
+    places = []
+    for p in PLACES:
+        data, _ = results[p.key]
+        summary = None
+        if data:
+            try:
+                summary = weather.summarize(data)
+            except (KeyError, ValueError, TypeError):
+                logging.exception("could not read forecast for %s", p.name)
+        places.append({"place": p, "w": summary})
+
+    graph = None
+    history, _ = results["history"]
+    if history:
+        graph = snow_history.build_graph(history, measure, date.today(), compare_year)
+        graph["svg"] = Markup(chart.line_chart(graph["lines"], graph["unit"], graph["day_index"]))
+
+    i70_data = results["i70"][0] if "i70" in results else None
+
+    return templates.TemplateResponse(request, "index.html", {
+        "main": places[0],
+        "others": places[1:],
+        "nws": results["nws"][0],
+        "graph": graph,
+        "station": snow_history.STATION_NAME,
+        "measures": snow_history.MEASURES,
+        "airport": results["airport"][0],
+        "i70": i70_data,
+        "i70_configured": bool(COTRIP_API_KEY),
+        "errors": errors,
+        "links": EXTRA_LINKS,
+        "places": PLACES,
+    })

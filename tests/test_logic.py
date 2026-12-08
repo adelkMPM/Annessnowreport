@@ -1,0 +1,179 @@
+"""Small hand-checked examples for every calculation."""
+from datetime import date
+
+from app import airport, chart, i70, snow_history as sh, weather
+
+
+# ---------- snow history ----------
+
+def test_season_day_and_year():
+    assert sh.season_day(date(2026, 10, 1)) == 0
+    assert sh.season_day(date(2026, 11, 1)) == 31
+    assert sh.season_day(date(2027, 1, 1)) == 92
+    assert sh.season_day(date(2027, 3, 1)) == 151
+    assert sh.season_day(date(2028, 3, 1)) == 151  # leap year lines up too
+    assert sh.season_day(date(2028, 2, 29)) is None
+    assert sh.season_day(date(2027, 6, 30)) == 272
+    assert sh.season_day(date(2027, 7, 1)) is None
+    assert sh.season_start_year(date(2027, 2, 1)) == 2026
+    assert sh.season_start_year(date(2026, 10, 5)) == 2026
+    assert sh.season_label(2026) == "2026–27"
+
+
+def test_by_season_and_combine():
+    values = {
+        date(2024, 10, 1): 2.0, date(2024, 10, 2): 4.0,
+        date(2025, 10, 1): 6.0, date(2025, 10, 2): None,
+    }
+    seasons = sh.by_season(values)
+    assert seasons[2024][:2] == [2.0, 4.0]
+    assert seasons[2025][:2] == [6.0, None]
+    avg = sh.combine(seasons, [2024, 2025])
+    assert avg[0] == 4.0  # (2 + 6) / 2
+    assert avg[1] == 4.0  # only one of two seasons has a value; half is enough
+    assert avg[2] is None  # nobody has a value
+    med = sh.combine({1: [1.0] + [None] * 272, 2: [2.0] + [None] * 272, 3: [9.0] + [None] * 272},
+                     [1, 2, 3], how="median")
+    assert med[0] == 2.0
+
+
+def test_build_graph_percent_of_normal():
+    # This season: 5 in on Oct 2. Previous 10 seasons: 10 in on Oct 2 every year.
+    hist = {"SNWD": {}, "WTEQ": {}}
+    for y in range(2016, 2026):
+        hist["SNWD"][date(y, 10, 2)] = 10.0
+    hist["SNWD"][date(2026, 10, 2)] = 5.0
+    g = sh.build_graph(hist, "depth", date(2026, 10, 3))
+    assert g["day_index"] == 1
+    assert g["day_label"] == "Oct 2"
+    assert g["pct_of_normal"] == 50
+    assert g["rows"][0]["value"] == 5.0
+    assert g["rows"][2]["value"] == 10.0  # 10-season average
+    # compare picks up an old season, but not this/last season
+    g = sh.build_graph(hist, "depth", date(2026, 10, 3), compare=2018)
+    assert g["lines"][-1]["label"] == "Compare: 2018–19"
+    g = sh.build_graph(hist, "depth", date(2026, 10, 3), compare=2025)
+    assert len(g["lines"]) == 4
+
+
+# ---------- weather ----------
+
+def _om(now, hourly_times, hourly_snow):
+    return {
+        "current": {"time": now, "temperature_2m": 20.4, "weather_code": 73, "wind_speed_10m": 7.6},
+        "hourly": {"time": hourly_times, "snowfall": hourly_snow},
+        "daily": {
+            "time": ["2026-12-07", "2026-12-08", "2026-12-09"],
+            "weather_code": [0, 73, 3],
+            "temperature_2m_max": [30, 25.6, 28], "temperature_2m_min": [10, 4.4, 8],
+            "snowfall_sum": [0, 3.26, None], "precipitation_probability_max": [0, 80, 10],
+            "wind_speed_10m_max": [5, 12, 8],
+        },
+    }
+
+
+def test_summarize_snow_totals():
+    times = ["2026-12-01T12:00",  # 7 days + 0h before now: outside the 7 days (start is exclusive)
+             "2026-12-05T12:00",  # within 7 days, not 24h
+             "2026-12-07T13:00",  # within 24h
+             "2026-12-08T12:00",  # exactly now: counts as past
+             "2026-12-08T13:00",  # future
+             "2026-12-15T12:00",  # exactly 7 days ahead: counts
+             "2026-12-15T13:00"]  # beyond 7 days
+    snow = [9, 1, 0.5, 0.25, 2, 3, 100]
+    s = weather.summarize(_om("2026-12-08T12:00", times, snow))
+    assert s["snow_24h"] == 0.8   # 0.5 + 0.25 = 0.75, rounded
+    assert s["snow_7d"] == 1.8    # 1 + 0.5 + 0.25 = 1.75
+    assert s["snow_next_7d"] == 5.0  # 2 + 3
+    assert s["temp"] == 20 and s["text"] == "Snow"
+    assert [d["name"] for d in s["days"]] == ["Today", "Wed"]  # yesterday dropped
+    assert s["days"][0]["snow"] == 3.3  # 3.26 rounded
+    assert s["days"][1]["snow"] == 0
+
+
+def test_describe_unknown_code():
+    assert weather.describe(None)[0] == "—"
+    assert weather.describe(1234)[0] == "—"
+
+
+# ---------- I-70 ----------
+
+def _feature(route, text, start=None, end=None, coords=None):
+    props = {"routeName": route, "travelerInformationMessage": text, "direction": "Westbound"}
+    if start is not None:
+        props["startMarker"], props["endMarker"] = start, end
+    f = {"type": "Feature", "properties": props}
+    if coords:
+        f["geometry"] = {"type": "LineString", "coordinates": coords}
+    return f
+
+
+def test_i70_filtering_and_levels():
+    items = [
+        _feature("I-70", "I-70 closed between Vail and Copper due to safety closure", 176, 195),
+        _feature("I-70", "Passenger vehicle traction law in effect", 205, 216),
+        _feature("I-70", "Right lane closed due to crash", 250, 250),
+        _feature("I-70", "Crash", 100, 101),             # west of Eagle: ignored
+        _feature("I-70B", "Road closed", 5, 6),           # business loop: ignored
+        _feature("US-6", "Road closed", 180, 181),        # other road: ignored
+        _feature("I-70", "Crash near Silverthorne", coords=[[-106.07, 39.63], [-106.06, 39.63]]),
+    ]
+    alerts = [a for a in (i70.to_alert("incidents", f) for f in items) if a]
+    assert [a["level"] for a in alerts] == ["closed", "chain", "caution", "caution"]
+    assert alerts[0]["where"] == "Miles 176–195"
+    assert alerts[2]["where"] == "Mile 250"
+    assert i70.summarize(alerts)["status"] == "closed"
+    assert i70.summarize(alerts[1:])["status"] == "warning"
+    assert i70.summarize([])["status"] == "clear"
+
+
+def test_i70_road_conditions_skip_dry():
+    dry = _feature("I-70", "Dry", 180, 190)
+    icy = _feature("I-70", "Icy spots", 180, 190)
+    assert i70.to_alert("roadConditions", dry) is None
+    assert i70.to_alert("roadConditions", icy)["level"] == "caution"
+
+
+def test_features_shapes():
+    assert i70.features({"features": [{"a": 1}]}) == [{"a": 1}]
+    assert i70.features([{"a": 1}]) == [{"a": 1}]
+    assert i70.features({"data": [{"a": 1}]}) == [{"a": 1}]
+    assert i70.features({}) == []
+
+
+# ---------- airport ----------
+
+FAA_XML = """<AIRPORT_STATUS_INFORMATION><Update_Time>Tue Dec 8 22:59:53 2026 GMT</Update_Time>
+<Delay_type><Name>Ground Stop Programs</Name><Ground_Stop_List><Program>
+<ARPT>EGE</ARPT><Reason>snow/ice</Reason><End_Time>5:30 pm MST</End_Time></Program></Ground_Stop_List></Delay_type>
+<Delay_type><Name>General Arrival/Departure Delay Info</Name><Arrival_Departure_Delay_List><Delay>
+<ARPT>DEN</ARPT><Reason>wind</Reason><Arrival_Departure Type="Arrival"><Min>16 minutes</Min><Max>30 minutes</Max>
+<Trend>Increasing</Trend></Arrival_Departure></Delay></Arrival_Departure_Delay_List></Delay_type>
+</AIRPORT_STATUS_INFORMATION>"""
+
+
+def test_faa_finds_only_ege():
+    out = airport.parse_faa(FAA_XML)
+    assert out["updated"].startswith("Tue Dec 8")
+    assert len(out["events"]) == 1
+    e = out["events"][0]
+    assert e["kind"] == "Ground Stop Programs"
+    assert ("Reason", "snow/ice") in e["details"]
+    assert ("Until", "5:30 pm MST") in e["details"]
+    assert airport.parse_faa(FAA_XML, "DEN")["events"][0]["details"][1] == ("From", "16 minutes")
+
+
+# ---------- chart ----------
+
+def test_nice_scale():
+    assert chart.nice_scale(0) == (1, 1)
+    assert chart.nice_scale(4.4) == (5, 1)
+    assert chart.nice_scale(23) == (25, 5)
+    assert chart.nice_scale(74) == (80, 20)
+
+
+def test_chart_breaks_lines_at_gaps():
+    values = [1, 2, None, 3] + [None] * (sh.SEASON_DAYS - 4)
+    svg = chart.line_chart([{"label": "A & B", "values": values, "color": "#000"}], "in", marker=3)
+    assert svg.count("<polyline") == 2
+    assert "A &amp; B" in svg

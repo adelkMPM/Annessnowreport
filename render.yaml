@@ -1,0 +1,15 @@
+# Render reads this file when you create the site with New -> Blueprint.
+services:
+  - type: web
+    name: annes-snow-report
+    runtime: python
+    plan: starter            # always on, about $7/month
+    region: oregon
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: COTRIP_API_KEY  # free CDOT key; Render asks you to paste it in
+        sync: false

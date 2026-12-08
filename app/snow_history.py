@@ -1,0 +1,169 @@
+"""Snow history from the USDA's Vail Mountain snow station (SNOTEL #842).
+
+Two measurements:
+- depth: inches of snow on the ground (recorded since 2006)
+- swe:   "snow water equivalent", the inches of water you'd get by melting the
+         snowpack (recorded since 1978; this is what official "% of normal" uses)
+
+A "season" runs Oct 1 to Jun 30 and is named by its starting year
+(2026 = the 2026-27 season).
+"""
+import statistics
+from datetime import date
+
+import httpx
+
+AWDB = "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data"
+STATION = "842:CO:SNTL"
+STATION_NAME = "Vail Mountain (10,290 ft)"
+SEASON_DAYS = 273  # Oct 1 .. Jun 30, ignoring Feb 29
+
+MEASURES = {
+    "depth": {"element": "SNWD", "title": "Snow depth", "unit": "in",
+              "explain": "Inches of snow on the ground at the station."},
+    "swe": {"element": "WTEQ", "title": "Snowpack (water content)", "unit": "in of water",
+            "explain": "Inches of water in the snowpack if it all melted. "
+                       "This is how official “% of normal” is measured."},
+}
+
+
+def season_start_year(d: date) -> int:
+    return d.year if d.month >= 10 else d.year - 1
+
+
+def season_label(start_year: int) -> str:
+    return f"{start_year}–{str(start_year + 1)[-2:]}"
+
+
+def season_day(d: date) -> int | None:
+    """Day number within the season: Oct 1 = 0 ... Jun 30 = 272.
+    None for summer months and Feb 29 (so every season lines up)."""
+    if d.month in (7, 8, 9) or (d.month == 2 and d.day == 29):
+        return None
+    ref = date(2001 if d.month >= 10 else 2002, d.month, d.day)
+    return (ref - date(2001, 10, 1)).days
+
+
+def by_season(values: dict[date, float]) -> dict[int, list]:
+    """{season start year: [value for each season day, None if missing]}"""
+    out: dict[int, list] = {}
+    for d, v in values.items():
+        i = season_day(d)
+        if i is None or v is None:
+            continue
+        out.setdefault(season_start_year(d), [None] * SEASON_DAYS)[i] = v
+    return out
+
+
+def combine(seasons: dict[int, list], years, how: str = "mean") -> list:
+    """Average (or median) of several seasons, day by day. A day is left blank
+    unless at least half of the seasons have a reading for it."""
+    years = [y for y in years if y in seasons]
+    if not years:
+        return [None] * SEASON_DAYS
+    need = max(1, len(years) // 2)
+    pick = statistics.mean if how == "mean" else statistics.median
+    out = []
+    for i in range(SEASON_DAYS):
+        vals = [seasons[y][i] for y in years if seasons[y][i] is not None]
+        out.append(round(pick(vals), 1) if len(vals) >= need else None)
+    return out
+
+
+def last_index(values: list) -> int | None:
+    for i in range(len(values) - 1, -1, -1):
+        if values[i] is not None:
+            return i
+    return None
+
+
+async def fetch_history(client: httpx.AsyncClient, today: date) -> dict[str, dict[date, float]]:
+    params = {
+        "stationTriplets": STATION,
+        "elements": "WTEQ,SNWD",
+        "duration": "DAILY",
+        "beginDate": "1978-10-01",
+        "endDate": today.isoformat(),
+    }
+    r = await client.get(AWDB, params=params, timeout=90)
+    r.raise_for_status()
+    out: dict[str, dict[date, float]] = {"WTEQ": {}, "SNWD": {}}
+    for block in r.json()[0]["data"]:
+        code = block["stationElement"]["elementCode"]
+        if code in out:
+            for v in block.get("values", []):
+                if v.get("value") is not None:
+                    out[code][date.fromisoformat(v["date"][:10])] = float(v["value"])
+    return out
+
+
+# Line styles for the graph
+THIS = {"color": "#1d4ed8", "width": 3.5}
+LAST = {"color": "#f59e0b", "width": 2}
+AVG10 = {"color": "#6b7280", "width": 2, "dash": "6 4"}
+NORMAL = {"color": "#059669", "width": 2, "dash": "2 3"}
+COMPARE = {"color": "#9333ea", "width": 2}
+
+
+def build_graph(history: dict, measure: str, today: date, compare: int | None = None) -> dict:
+    """Everything the graph section needs: lines, comparison table, season list."""
+    m = MEASURES[measure]
+    seasons = by_season(history[m["element"]])
+    current = season_start_year(today)
+    past = sorted(y for y in seasons if y < current)
+
+    lines = [
+        {"label": f"This season ({season_label(current)})",
+         "values": seasons.get(current, [None] * SEASON_DAYS), **THIS},
+        {"label": f"Last season ({season_label(current - 1)})",
+         "values": seasons.get(current - 1, [None] * SEASON_DAYS), **LAST},
+        {"label": f"Average of last 10 seasons ({season_label(current - 10)} to {season_label(current - 1)})",
+         "values": combine(seasons, range(current - 10, current)), **AVG10},
+    ]
+    if measure == "swe":
+        normal = {"label": "Normal (official 1991–2020 median)",
+                  "values": combine(seasons, range(1990, 2020), how="median"), **NORMAL}
+    else:
+        first = past[0] if past else current
+        normal = {"label": f"Average of all seasons since {season_label(first)}",
+                  "values": combine(seasons, past), **NORMAL}
+    lines.append(normal)
+    if compare is not None and compare in seasons and compare not in (current, current - 1):
+        lines.append({"label": f"Compare: {season_label(compare)}",
+                      "values": seasons[compare], **COMPARE})
+
+    # Table: every line's value on the latest day we have for this season
+    idx = last_index(lines[0]["values"])
+    rows = []
+    if idx is not None:
+        ref = normal["values"][idx]
+        for line in lines:
+            v = line["values"][idx]
+            rows.append({"label": line["label"], "value": v, "color": line["color"]})
+        now_val = lines[0]["values"][idx]
+        pct = round(100 * now_val / ref) if ref else None
+    else:
+        pct = None
+
+    return {
+        "measure": measure,
+        "title": m["title"],
+        "unit": m["unit"],
+        "explain": m["explain"],
+        "lines": lines,
+        "rows": rows,
+        "day_index": idx,
+        "day_label": _day_label(idx),
+        "pct_of_normal": pct,
+        "normal_label": normal["label"],
+        "compare": compare,
+        "choices": [(y, season_label(y)) for y in reversed(past) if y != current - 1],
+    }
+
+
+def _day_label(idx: int | None) -> str | None:
+    if idx is None:
+        return None
+    d = date(2001, 10, 1).toordinal() + idx
+    d = date.fromordinal(d)
+    return f"{d:%b} {d.day}"

@@ -1,0 +1,42 @@
+# Anne's Snow Report
+
+One public page for Vail, Colorado and nearby ski areas (Beaver Creek, Copper Mountain, Ski Cooper):
+
+- New snow (24 hours, 7 days), expected snow and a 7-day forecast for each area (Open-Meteo)
+- The National Weather Service's written forecast for Vail Mountain
+- This season vs. past seasons graph from the USDA Vail Mountain snow station (SNOTEL #842)
+- I-70 closures and chain laws from Denver to Eagle (CDOT COtrip, needs a free key)
+- Eagle County Airport (EGE) FAA delay status
+- Links to each resort's cams, CDOT road cameras and the EGE flight board
+
+There's no database and no login. The server collects data from free public sources and caches it for a few minutes.
+
+## Run it on your computer (PowerShell)
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+pytest
+uvicorn app.main:app --port 8800 --reload    # http://127.0.0.1:8800
+```
+
+To test I-70 alerts locally, set the key in that PowerShell window first. Never put it in a file you commit:
+
+```powershell
+$env:COTRIP_API_KEY = "your-key"
+```
+
+## Put it online (Render)
+
+1. Push this folder to a GitHub repository named `annes-snow-report`.
+2. In Render: **New → Blueprint**, then pick the repository. Render reads `render.yaml`, which sets up a Starter web service.
+3. When Render asks for `COTRIP_API_KEY`, paste the CDOT key. Leave it blank until you have the key: the page still works and says road alerts aren't switched on yet.
+
+## Get the CDOT key (free)
+
+Sign up at https://manage-api.cotrip.org. Once approved, the key is on your account page. Add it in Render under the service's **Environment** tab as `COTRIP_API_KEY`.
+
+## Change the ski areas
+
+Edit `app/places.py`.

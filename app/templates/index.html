@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anne's Snow Report</title>
+  <meta name="description" content="Snow, forecasts, I-70 and EGE airport status for Vail, Colorado and nearby ski areas.">
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄️</text></svg>">
+</head>
+<body>
+{% macro forecast_row(days) %}
+  <div class="days">
+    {% for d in days %}
+    <div class="day">
+      <div class="dname">{{ d.name }}</div>
+      <div class="dlabel">{{ d.label }}</div>
+      <div class="dicon" title="{{ d.text }}">{{ d.icon }}</div>
+      <div class="dtext">{{ d.text }}</div>
+      <div class="dtemp">{{ d.high }}° / <span>{{ d.low }}°</span></div>
+      <div class="dsnow {% if d.snow >= 1 %}big{% endif %}">❄ {{ d.snow }}″</div>
+      {% if d.chance is not none %}<div class="dmeta">{{ d.chance }}% chance</div>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+{% endmacro %}
+
+{% macro stats(w) %}
+  <div class="stats">
+    <div class="stat"><span class="num">{{ w.snow_24h }}″</span><span class="lab">new snow, last 24 hrs</span></div>
+    <div class="stat"><span class="num">{{ w.snow_7d }}″</span><span class="lab">last 7 days</span></div>
+    <div class="stat hi"><span class="num">{{ w.snow_next_7d }}″</span><span class="lab">expected next 7 days</span></div>
+    <div class="stat"><span class="num">{{ w.icon }} {{ w.temp }}°F</span><span class="lab">{{ w.text }} · wind {{ w.wind }} mph</span></div>
+  </div>
+{% endmacro %}
+
+<header class="top">
+  <h1>❄️ Anne's Snow Report</h1>
+  <p class="sub">Vail, Colorado and nearby
+    {% if main.w %} · updated {{ main.w.as_of.strftime('%a %b') }} {{ main.w.as_of.day }}, {{ main.w.as_of.strftime('%I:%M %p').lstrip('0') }} Mountain time{% endif %}</p>
+</header>
+
+<main>
+  {% if errors %}
+  <div class="notice">{% for e in errors %}<div>{{ e }}</div>{% endfor %}</div>
+  {% endif %}
+
+  <!-- Travel alerts -->
+  <section class="alerts">
+    {% if not i70_configured %}
+      <div class="alert grey">
+        <h2>🛣️ I-70, Denver to Eagle</h2>
+        <p>Road alerts aren't switched on yet (waiting for a CDOT data key).
+           Check <a href="https://www.cotrip.org/">COtrip</a> for closures and chain laws.</p>
+      </div>
+    {% elif not i70 %}
+      <div class="alert grey">
+        <h2>🛣️ I-70, Denver to Eagle</h2>
+        <p>Couldn't load road alerts right now. Check <a href="https://www.cotrip.org/">COtrip</a>.</p>
+      </div>
+    {% else %}
+      <div class="alert {{ {'closed': 'red', 'warning': 'amber', 'clear': 'green'}[i70.status] }}">
+        <h2>🛣️ I-70, Denver to Eagle:
+          {% if i70.status == 'closed' %}CLOSURE{% elif i70.status == 'warning' %}Alerts{% else %}No closures reported{% endif %}</h2>
+        {% if i70.alerts %}
+        <ul class="alist">
+          {% for a in i70.alerts[:8] %}
+          <li class="lvl-{{ a.level }}">
+            <strong>{{ {'closed': 'Closed', 'chain': 'Chain/traction law', 'caution': 'Caution', 'info': 'Info'}[a.level] }}</strong>
+            {% if a.where or a.direction %}<span class="where">{{ a.direction }} {{ a.where }}</span>{% endif %}
+            {{ a.text }}
+          </li>
+          {% endfor %}
+        </ul>
+        {% if i70.alerts|length > 8 %}<p class="small">+ {{ i70.alerts|length - 8 }} more on <a href="https://www.cotrip.org/">COtrip</a></p>{% endif %}
+        {% endif %}
+        <p class="small">Source: CDOT COtrip · <a href="https://www.cotrip.org/">road cameras & map</a></p>
+      </div>
+    {% endif %}
+
+    {% if airport is none %}
+      <div class="alert grey"><h2>✈️ Eagle County Airport (EGE)</h2><p>Couldn't load FAA status right now.</p></div>
+    {% elif airport.events %}
+      <div class="alert amber">
+        <h2>✈️ Eagle County Airport (EGE): FAA delay notice</h2>
+        {% for e in airport.events %}
+          <p><strong>{{ e.kind }}</strong></p>
+          <ul class="alist">{% for k, v in e.details %}<li><strong>{{ k }}:</strong> {{ v }}</li>{% endfor %}</ul>
+        {% endfor %}
+        <p class="small">Source: FAA · <a href="https://www.flightaware.com/live/airport/KEGE">arrivals & departures</a></p>
+      </div>
+    {% else %}
+      <div class="alert green">
+        <h2>✈️ Eagle County Airport (EGE): No FAA delays</h2>
+        <p class="small">The FAA reports airport-wide delays only. Individual flights can still run late:
+          <a href="https://www.flightaware.com/live/airport/KEGE">check arrivals & departures</a>.</p>
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- Vail -->
+  <section class="card main-card">
+    <div class="card-head">
+      <h2>{{ main.place.name }}</h2>
+      <span class="links"><a href="{{ main.place.snow_report_url }}">Official snow report</a> · <a href="{{ main.place.cams_url }}">Mountain cams</a></span>
+    </div>
+    {% if main.w %}
+      {{ stats(main.w) }}
+      <h3>7-day forecast</h3>
+      {{ forecast_row(main.w.days) }}
+    {% else %}
+      <p>Forecast unavailable right now.</p>
+    {% endif %}
+
+    {% if nws %}
+    <h3>Forecast in words <span class="small">(National Weather Service, Vail Mountain)</span></h3>
+    <dl class="nws">
+      {% for p in nws %}<dt>{{ p.name }}</dt><dd>{{ p.text }}</dd>{% endfor %}
+    </dl>
+    {% endif %}
+  </section>
+
+  <!-- Nearby -->
+  <h2 class="section-title">Nearby</h2>
+  <div class="grid">
+    {% for o in others %}
+    <section class="card">
+      <div class="card-head">
+        <h2>{{ o.place.name }}</h2>
+        <span class="links"><a href="{{ o.place.snow_report_url }}">Snow report</a> · <a href="{{ o.place.cams_url }}">Cams</a></span>
+      </div>
+      {% if o.w %}
+        {{ stats(o.w) }}
+        {{ forecast_row(o.w.days) }}
+      {% else %}
+        <p>Forecast unavailable right now.</p>
+      {% endif %}
+    </section>
+    {% endfor %}
+  </div>
+
+  <!-- History graph -->
+  <section class="card" id="history">
+    <div class="card-head">
+      <h2>This season vs. past seasons</h2>
+      <span class="links">Vail Mountain snow station</span>
+    </div>
+    {% if graph %}
+      <div class="tabs">
+        {% for key, m in measures.items() %}
+          <a href="?measure={{ key }}{% if graph.compare %}&compare={{ graph.compare }}{% endif %}#history"
+             class="{% if key == graph.measure %}on{% endif %}">{{ m.title }}</a>
+        {% endfor %}
+      </div>
+      <p class="small">{{ graph.explain }}</p>
+      {% if graph.pct_of_normal is not none %}
+        <p class="headline">On {{ graph.day_label }}: <strong>{{ graph.pct_of_normal }}%</strong>
+          of {{ 'normal' if graph.measure == 'swe' else 'the long-term average' }}.</p>
+      {% endif %}
+      {{ graph.svg }}
+      <ul class="legend">
+        {% for l in graph.lines %}
+          <li><span class="swatch {% if l.dash %}dashed{% endif %}" style="border-color: {{ l.color }}"></span>{{ l.label }}</li>
+        {% endfor %}
+      </ul>
+      {% if graph.rows %}
+      <table class="compare">
+        <caption>On {{ graph.day_label }} each season</caption>
+        {% for r in graph.rows %}
+          <tr><td><span class="dot" style="background: {{ r.color }}"></span>{{ r.label }}</td>
+              <td class="n">{% if r.value is not none %}{{ r.value }} {{ graph.unit }}{% else %}–{% endif %}</td></tr>
+        {% endfor %}
+      </table>
+      {% endif %}
+      <form method="get" action="#history" class="compare-form">
+        <input type="hidden" name="measure" value="{{ graph.measure }}">
+        <label>Add another season to the graph:
+          <select name="compare">
+            <option value="">(none)</option>
+            {% for y, label in graph.choices %}
+              <option value="{{ y }}" {% if graph.compare == y %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <button type="submit">Show</button>
+      </form>
+    {% else %}
+      <p>Snow history unavailable right now.</p>
+    {% endif %}
+  </section>
+
+  <!-- Cameras & links -->
+  <section class="card">
+    <h2>Cameras & links</h2>
+    <div class="buttons">
+      {% for p in places %}<a class="btn" href="{{ p.cams_url }}">📷 {{ p.name }} cams</a>{% endfor %}
+      {% for label, url in links %}<a class="btn alt" href="{{ url }}">{{ label }}</a>{% endfor %}
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>New-snow and forecast numbers are weather-model estimates for mid-mountain (Open-Meteo) and won't exactly
+    match each resort's own snow report. Season history is measured by the USDA's Vail Mountain SNOTEL station.
+    Road alerts: CDOT. Airport: FAA. Written forecast: National Weather Service.</p>
+</footer>
+</body>
+</html>
