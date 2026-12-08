@@ -86,8 +86,8 @@
 
   // ---------- graph tooltips ----------
   var dataEl = document.getElementById("chart-data");
-  var svg = document.querySelector("svg.chart");
-  if (dataEl && svg) {
+  Array.prototype.forEach.call(document.querySelectorAll("svg.chart"), function (svg) { if (dataEl) setupTip(svg); });
+  function setupTip(svg) {
     var data = JSON.parse(dataEl.textContent);
     var tip = document.querySelector(".chart-wrap .tip");
     var guide = svg.querySelector(".hover-line");
@@ -123,6 +123,8 @@
     svg.addEventListener("pointermove", function (e) { show(e.clientX); });
     svg.addEventListener("pointerdown", function (e) { show(e.clientX); });
     svg.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") hide(); });
+    // on phones: tapping anywhere outside the graph closes the tooltip
+    document.addEventListener("pointerdown", function (e) { if (!svg.contains(e.target)) hide(); });
   }
 
   // ---------- the Bernese mountain dog & the fox ----------

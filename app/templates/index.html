@@ -6,9 +6,9 @@
   <title>Anne's Snow Report</title>
   <meta name="description" content="Snow, forecasts, I-70 and EGE airport status for Vail, Colorado and nearby ski areas.">
   <meta name="color-scheme" content="light dark">
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=3">
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=5">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄️</text></svg>">
-  <script src="{{ url_for('static', path='app.js') }}?v=3" defer></script>
+  <script src="{{ url_for('static', path='app.js') }}?v=5" defer></script>
 </head>
 <body class="scene-{{ scene.name }}{% if scene.night %} night{% endif %}">
 {% include "icons.html" %}
@@ -187,8 +187,8 @@
     </div>
     <div class="seg map-tabs" role="tablist">
       <button type="button" class="on" data-overlay="radar" data-product="radar">Live radar</button>
-      <button type="button" data-overlay="snowcover" data-product="ecmwf">Snow on the ground</button>
-      <button type="button" data-overlay="snowAccu" data-product="ecmwf">New snow forecast</button>
+      <button type="button" data-overlay="snowcover" data-product="ecmwf"><span class="long">Snow on the ground</span><span class="short">Snow depth</span></button>
+      <button type="button" data-overlay="snowAccu" data-product="ecmwf"><span class="long">New snow forecast</span><span class="short">Forecast</span></button>
     </div>
     <p class="small" id="map-note">What's falling right now, updated every few minutes. Blank means nothing is falling.
       Press ▶ to replay the last hour.</p>
@@ -233,7 +233,7 @@
       <div class="seg">
         {% for key, m in measures.items() %}
           <a href="?measure={{ key }}{% if graph.compare %}&compare={{ graph.compare }}{% endif %}#history"
-             class="{% if key == graph.measure %}on{% endif %}">{{ m.title }}</a>
+             class="{% if key == graph.measure %}on{% endif %}"><span class="long">{{ m.title }}</span><span class="short">{{ m.short }}</span></a>
         {% endfor %}
       </div>
       {% if graph.pct_of_normal is not none %}
@@ -245,6 +245,7 @@
       <p class="small">{{ graph.explain }} Hover over (or tap) the graph to see each season on any day.</p>
       <div class="chart-wrap">
         {{ graph.svg }}
+        {{ graph.svg_small }}
         <div class="tip" hidden></div>
       </div>
       <script type="application/json" id="chart-data">{{ graph.json }}</script>

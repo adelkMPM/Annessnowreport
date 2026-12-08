@@ -426,3 +426,25 @@ footer p { background: var(--card); border-radius: 12px; padding: 12px 16px; bac
   .peek-wrap, .peek { width: 66px; }
   .peek-wrap { height: 57px; margin-left: -33px; }
 }
+
+/* ---------- phone fixes ---------- */
+.short { display: none; }
+svg.chart.compact { display: none; }
+svg.chart.compact .ylab, svg.chart.compact .xlab { font-size: 15px; }
+.days { scrollbar-width: none; }
+.days::-webkit-scrollbar { display: none; }
+@media (max-width: 760px) {
+  .long { display: none; }
+  .short { display: inline; }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; }
+  .seg a, .seg button { text-align: center; padding: 8px 6px; }
+  svg.chart { display: none; }
+  svg.chart.compact { display: block; }
+  .tip { min-width: 0; width: min(260px, 85%); font-size: .8rem; }
+  /* fade on the right edge says "swipe for more days" */
+  .days { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
+          mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 30px; }
+  #snow-map { height: 340px; }
+  .hero-stats span:last-child { font-size: .78rem; }
+  .pct-num { font-size: 2.2rem; }
+}

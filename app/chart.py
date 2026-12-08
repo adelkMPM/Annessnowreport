@@ -17,9 +17,13 @@ def nice_scale(top: float) -> tuple[float, float]:
     return math.ceil(top / 500) * 500, 500
 
 
-def line_chart(lines: list[dict], unit: str, marker: int | None = None,
-               width: int = 900, height: int = 380) -> str:
-    left, right, top, bottom = 44, 14, 14, 30
+def line_chart(lines: list[dict], unit: str, marker: int | None = None, compact: bool = False) -> str:
+    """compact=True draws a narrower, taller version with bigger labels for phones."""
+    if compact:
+        width, height, left, right, top, bottom = 420, 340, 36, 8, 12, 32
+    else:
+        width, height, left, right, top, bottom = 900, 380, 44, 14, 14, 30
+    grad = "fillgrad-c" if compact else "fillgrad"
     w, h = width - left - right, height - top - bottom
     values = [v for line in lines for v in line["values"] if v is not None]
     ymax, step = nice_scale(max(values) if values else 1)
@@ -30,10 +34,10 @@ def line_chart(lines: list[dict], unit: str, marker: int | None = None,
     def y(v):
         return top + (1 - v / ymax) * h
 
-    parts = [f'<svg viewBox="0 0 {width} {height}" class="chart" role="img" '
+    parts = [f'<svg viewBox="0 0 {width} {height}" class="chart{" compact" if compact else ""}" role="img" '
              f'aria-label="Graph of {escape(unit)} by date through the season" '
              f'data-left="{left}" data-plot-width="{w}" data-width="{width}" data-days="{SEASON_DAYS}">',
-             '<defs><linearGradient id="fillgrad" x1="0" y1="0" x2="0" y2="1">'
+             f'<defs><linearGradient id="{grad}" x1="0" y1="0" x2="0" y2="1">'
              '<stop offset="0" stop-color="#2563eb" stop-opacity=".28"/>'
              '<stop offset="1" stop-color="#2563eb" stop-opacity="0"/></linearGradient></defs>']
     # horizontal grid and labels
@@ -41,12 +45,12 @@ def line_chart(lines: list[dict], unit: str, marker: int | None = None,
     while v <= ymax + 1e-9:
         yy = y(v)
         parts.append(f'<line x1="{left}" x2="{width - right}" y1="{yy:.1f}" y2="{yy:.1f}" class="grid"/>')
-        parts.append(f'<text x="{left - 6}" y="{yy + 4:.1f}" class="ylab">{v:g}</text>')
+        parts.append(f'<text x="{left - 6}" y="{yy + (5 if compact else 4):.1f}" class="ylab">{v:g}</text>')
         v += step
     # month labels
     for i, name in MONTHS:
         parts.append(f'<line x1="{x(i):.1f}" x2="{x(i):.1f}" y1="{top}" y2="{top + h}" class="grid month"/>')
-        parts.append(f'<text x="{x(i) + 3:.1f}" y="{height - 10}" class="xlab">{name}</text>')
+        parts.append(f'<text x="{x(i) + 3:.1f}" y="{height - (12 if compact else 10)}" class="xlab">{name}</text>')
     # "today" marker
     if marker is not None:
         parts.append(f'<line x1="{x(marker):.1f}" x2="{x(marker):.1f}" y1="{top}" y2="{top + h}" class="today"/>')
@@ -71,7 +75,7 @@ def line_chart(lines: list[dict], unit: str, marker: int | None = None,
                 first_x, last_x = seg[0].split(",")[0], seg[-1].split(",")[0]
                 base = f"{top + h:.1f}"
                 parts.append(f'<polygon points="{first_x},{base} {" ".join(seg)} {last_x},{base}" '
-                             f'fill="url(#fillgrad)" stroke="none"/>')
+                             f'fill="url(#{grad})" stroke="none"/>')
             parts.append(
                 f'<polyline points="{" ".join(seg)}" fill="none" stroke="{line["color"]}" '
                 f'stroke-width="{line.get("width", 2)}"{dash} stroke-linejoin="round">'

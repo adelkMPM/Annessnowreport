@@ -19,9 +19,9 @@ STATION_NAME = "Vail Mountain (10,290 ft)"
 SEASON_DAYS = 273  # Oct 1 .. Jun 30, ignoring Feb 29
 
 MEASURES = {
-    "depth": {"element": "SNWD", "title": "Snow depth", "unit": "in",
+    "depth": {"element": "SNWD", "title": "Snow depth", "short": "Snow depth", "unit": "in",
               "explain": "Inches of snow on the ground at the station."},
-    "swe": {"element": "WTEQ", "title": "Snowpack (water content)", "unit": "in of water",
+    "swe": {"element": "WTEQ", "title": "Snowpack (water content)", "short": "Snowpack", "unit": "in of water",
             "explain": "Inches of water in the snowpack if it all melted. "
                        "This is how official “% of normal” is measured."},
 }

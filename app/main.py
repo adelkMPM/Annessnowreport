@@ -86,6 +86,7 @@ async def home(request: Request, measure: str = "depth", compare: str = "", sky:
     if history:
         graph = snow_history.build_graph(history, measure, date.today(), compare_year)
         graph["svg"] = Markup(chart.line_chart(graph["lines"], graph["unit"], graph["day_index"]))
+        graph["svg_small"] = Markup(chart.line_chart(graph["lines"], graph["unit"], graph["day_index"], compact=True))
         graph["json"] = Markup(json.dumps({
             "unit": graph["unit"],
             "lines": [{"label": l["label"], "color": l["color"], "values": l["values"]} for l in graph["lines"]],
