@@ -6,12 +6,13 @@
   <title>Anne's Snow Report</title>
   <meta name="description" content="Snow, forecasts, I-70 and EGE airport status for Vail, Colorado and nearby ski areas.">
   <meta name="color-scheme" content="light dark">
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=2">
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=3">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄️</text></svg>">
-  <script src="{{ url_for('static', path='app.js') }}?v=2" defer></script>
+  <script src="{{ url_for('static', path='app.js') }}?v=3" defer></script>
 </head>
 <body class="scene-{{ scene.name }}{% if scene.night %} night{% endif %}">
 {% include "icons.html" %}
+{% include "critters.html" %}
 
 {% macro icon(name, cls="") %}<svg class="icon {{ cls }}" aria-hidden="true"><use href="#i-{{ name }}"/></svg>{% endmacro %}
 
@@ -60,7 +61,7 @@
 {% endmacro %}
 
 <nav class="topnav">
-  <a class="brand" href="#top">{{ icon("flake") }} Anne's Snow Report</a>
+  <a class="brand" href="#top" title="Psst… click the snowflake">{{ icon("flake") }} Anne's Snow Report</a>
   <div class="navlinks">
     <a href="#conditions">Conditions</a>
     <a href="#map">Map</a>

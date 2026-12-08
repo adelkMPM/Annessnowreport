@@ -1,0 +1,89 @@
+{# Bernese mountain dog & fox drawings, copied into the page at random by static/app.js #}
+
+<template id="tpl-dog-side">
+  <svg class="critter-svg dog-side" viewBox="0 0 130 92" aria-hidden="true">
+    <g class="tail"><path d="M28 40 Q10 34 13 15" stroke="#1c1917" stroke-width="9" stroke-linecap="round" fill="none"/><circle cx="13" cy="15" r="4.6" fill="#fafaf9"/></g>
+    <g class="leg lb2"><rect x="36" y="46" width="9" height="32" rx="4.5" fill="#0c0a09"/><rect x="36" y="64" width="9" height="10" fill="#9a3412"/><ellipse cx="41" cy="79" rx="6" ry="3.5" fill="#e7e5e4"/></g>
+    <g class="leg lf2"><rect x="78" y="46" width="9" height="32" rx="4.5" fill="#0c0a09"/><rect x="78" y="64" width="9" height="10" fill="#9a3412"/><ellipse cx="83" cy="79" rx="6" ry="3.5" fill="#e7e5e4"/></g>
+    <g class="bod">
+      <ellipse cx="57" cy="44" rx="34" ry="18" fill="#1c1917"/>
+      <path d="M75 33 Q94 40 88 62 Q77 61 72 50Z" fill="#fafaf9"/>
+    </g>
+    <g class="leg lb1"><rect x="27" y="48" width="10" height="32" rx="5" fill="#1c1917"/><rect x="27" y="66" width="10" height="9" fill="#c2410c"/><ellipse cx="32.5" cy="81" rx="6.5" ry="3.8" fill="#fafaf9"/></g>
+    <g class="leg lf1"><rect x="70" y="48" width="10" height="32" rx="5" fill="#1c1917"/><rect x="70" y="66" width="10" height="9" fill="#c2410c"/><ellipse cx="75.5" cy="81" rx="6.5" ry="3.8" fill="#fafaf9"/></g>
+    <g class="head">
+      <ellipse cx="85" cy="34" rx="12" ry="14" fill="#1c1917"/>
+      <path d="M80 28 Q86 37 93 35" stroke="#dc2626" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+      <circle cx="95" cy="23" r="14" fill="#1c1917"/>
+      <circle cx="99" cy="30" r="5" fill="#c2410c"/>
+      <path d="M95 10 Q100 17 101 26 L107 29 Q101 20 98 10Z" fill="#fafaf9"/>
+      <ellipse cx="107" cy="30" rx="10" ry="7" fill="#fafaf9"/>
+      <path d="M110 34 Q111 41 114 39 Q115.5 35.5 113 33Z" fill="#f472b6"/>
+      <ellipse cx="116" cy="27.5" rx="3.2" ry="2.5" fill="#1c1917"/>
+      <path d="M108 33.5 Q111.5 35.5 115 32.5" stroke="#1c1917" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <ellipse cx="99" cy="16.5" rx="2.6" ry="1.8" fill="#c2410c"/>
+      <circle cx="99.5" cy="21" r="2.1" fill="#3b2314"/><circle cx="100.2" cy="20.3" r=".8" fill="#fff"/>
+      <path class="ear" d="M87 13 Q78 15 80 31 Q87 33 91 23Z" fill="#0c0a09"/>
+    </g>
+  </svg>
+</template>
+
+<template id="tpl-fox-side">
+  <svg class="critter-svg fox-side" viewBox="0 0 130 80" aria-hidden="true">
+    <g class="tail"><path d="M40 40 C24 52 2 46 3 27 C9 37 22 37 38 32Z" fill="#ea580c"/><path d="M3 27 C3.5 33 7 38 12 40.5 C9 36 6 31.5 3 27Z" fill="#fff7ed"/></g>
+    <g class="leg lb2"><rect x="44" y="44" width="5" height="24" rx="2.5" fill="#292524"/></g>
+    <g class="leg lf2"><rect x="77" y="44" width="5" height="24" rx="2.5" fill="#292524"/></g>
+    <g class="bod">
+      <ellipse cx="59" cy="41" rx="26" ry="12" fill="#f97316"/>
+      <path d="M44 49 Q61 56 80 47 Q62 52 44 49Z" fill="#fff7ed"/>
+    </g>
+    <g class="leg lb1"><rect x="39" y="45" width="6" height="25" rx="3" fill="#f97316"/><rect x="39" y="57" width="6" height="13" rx="3" fill="#1c1917"/></g>
+    <g class="leg lf1"><rect x="72" y="45" width="6" height="25" rx="3" fill="#f97316"/><rect x="72" y="57" width="6" height="13" rx="3" fill="#1c1917"/></g>
+    <g class="head">
+      <path d="M78 35 Q84 46 80 52 Q75 44 76 37Z" fill="#fff7ed"/>
+      <path d="M95 22 L100 7 L104 21Z" fill="#c2410c"/>
+      <path d="M79 37 Q83 20 97 20 Q108 22 121 31 Q111 36 99 38 Q88 43 79 37Z" fill="#f97316"/>
+      <path d="M96 35.5 Q109 36 120.5 31.5 Q111 40.5 98 40Z" fill="#fff7ed"/>
+      <path d="M87 25 L90 7 L98 21Z" fill="#f97316"/><path d="M90 7 L88.6 14 L93 12.5Z" fill="#1c1917"/>
+      <circle cx="121" cy="31" r="2.1" fill="#1c1917"/>
+      <path class="eye" d="M102.5 26.5 Q104.7 24.6 107 26.5" stroke="#1c1917" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+    </g>
+  </svg>
+</template>
+
+<template id="tpl-dog-face">
+  <svg class="critter-svg dog-face" viewBox="0 0 90 72" aria-hidden="true">
+    <g class="headtilt">
+      <ellipse cx="17" cy="34" rx="10" ry="17" fill="#0c0a09" transform="rotate(22 17 34)"/>
+      <ellipse cx="73" cy="34" rx="10" ry="17" fill="#0c0a09" transform="rotate(-22 73 34)"/>
+      <ellipse cx="45" cy="34" rx="26" ry="25" fill="#1c1917"/>
+      <circle cx="30" cy="44" r="7.5" fill="#c2410c"/><circle cx="60" cy="44" r="7.5" fill="#c2410c"/>
+      <path d="M45 9 Q40.5 22 39.5 37 L50.5 37 Q49.5 22 45 9Z" fill="#fafaf9"/>
+      <ellipse cx="45" cy="48" rx="14" ry="11" fill="#fafaf9"/>
+      <path d="M41.5 51 Q45 60 48.5 51Z" fill="#f472b6"/>
+      <ellipse cx="45" cy="42.5" rx="5.2" ry="3.7" fill="#1c1917"/>
+      <path d="M45 46 v3 M39.5 49.5 Q45 53.5 50.5 49.5" stroke="#1c1917" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <ellipse cx="34.5" cy="23.5" rx="3.6" ry="2.4" fill="#c2410c"/><ellipse cx="55.5" cy="23.5" rx="3.6" ry="2.4" fill="#c2410c"/>
+      <circle cx="34.5" cy="30" r="3.2" fill="#3b2314"/><circle cx="55.5" cy="30" r="3.2" fill="#3b2314"/>
+      <circle cx="35.6" cy="28.9" r="1.1" fill="#fff"/><circle cx="56.6" cy="28.9" r="1.1" fill="#fff"/>
+    </g>
+    <ellipse cx="27" cy="68" rx="11" ry="6.5" fill="#fafaf9"/><ellipse cx="63" cy="68" rx="11" ry="6.5" fill="#fafaf9"/>
+    <path d="M23 64 v5 M28 63.5 v5.5 M59 64 v5 M64 63.5 v5.5" stroke="#d6d3d1" stroke-width="1.2" stroke-linecap="round"/>
+  </svg>
+</template>
+
+<template id="tpl-fox-face">
+  <svg class="critter-svg fox-face" viewBox="0 0 90 72" aria-hidden="true">
+    <g class="headtilt">
+      <path d="M13 32 L17 2 L37 18Z" fill="#f97316"/><path d="M19 10 L21 22 L30 18Z" fill="#fff7ed"/><path d="M17 2 L16.4 9.5 L22 7Z" fill="#1c1917"/>
+      <path d="M77 32 L73 2 L53 18Z" fill="#f97316"/><path d="M71 10 L69 22 L60 18Z" fill="#fff7ed"/><path d="M73 2 L73.6 9.5 L68 7Z" fill="#1c1917"/>
+      <path d="M10 31 Q14 14 45 14 Q76 14 80 31 Q74 49 45 61 Q16 49 10 31Z" fill="#f97316"/>
+      <path d="M11 33 Q24 39 38 42 L45 60 Q20 51 11 33Z" fill="#fff7ed"/>
+      <path d="M79 33 Q66 39 52 42 L45 60 Q70 51 79 33Z" fill="#fff7ed"/>
+      <ellipse cx="32" cy="31" rx="3" ry="3.6" fill="#1c1917"/><ellipse cx="58" cy="31" rx="3" ry="3.6" fill="#1c1917"/>
+      <circle cx="33" cy="29.8" r="1.1" fill="#fff"/><circle cx="59" cy="29.8" r="1.1" fill="#fff"/>
+      <ellipse cx="45" cy="52.5" rx="4.2" ry="3" fill="#1c1917"/>
+    </g>
+    <ellipse cx="29" cy="68.5" rx="8.5" ry="6" fill="#292524"/><ellipse cx="61" cy="68.5" rx="8.5" ry="6" fill="#292524"/>
+  </svg>
+</template>

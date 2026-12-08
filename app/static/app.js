@@ -124,4 +124,103 @@
     svg.addEventListener("pointerdown", function (e) { show(e.clientX); });
     svg.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") hide(); });
   }
+
+  // ---------- the Bernese mountain dog & the fox ----------
+  // They show up at random: trotting along the mountains at the top, or peeking
+  // over the edge of a section. Click them to say hi. Click the snowflake logo to call one.
+  var hero = document.querySelector(".hero");
+  var rand = function (a, b) { return a + Math.random() * (b - a); };
+  var pick = function (arr) { return arr[Math.floor(Math.random() * arr.length)]; };
+  var drawing = function (id) {
+    var t = document.getElementById(id);
+    return t.content.firstElementChild.cloneNode(true);
+  };
+  var lines = {
+    dog: ["Woof!", "Powder day?!", "Snow! Snow! Snow!", "Fetch?", "*tail wags*", "Belly rub?", "Let's go up the mountain!"],
+    fox: ["Yip!", "*pounce*", "Hi there!", "Hunting mice…", "Can't catch me!", "Nice snow, huh?"]
+  };
+  if (scene.indexOf("snow") >= 0) {
+    lines.dog.push("It's snowing!!");
+    lines.fox.push("*dives into the snow*");
+  }
+
+  var say = function (host, kind) {
+    var b = document.createElement("div");
+    b.className = "bubble";
+    b.textContent = pick(lines[kind]);
+    host.appendChild(b);
+    setTimeout(function () { b.remove(); }, 1800);
+  };
+
+  var trot = function () {
+    if (!hero) return;
+    var kind = pick(["dog", "fox"]);
+    var el = document.createElement("div");
+    el.className = "trotter " + kind + (Math.random() < .5 ? " leftward" : "");
+    el.appendChild(drawing("tpl-" + kind + "-side"));
+    el.style.bottom = rand(48, 76) + "px";
+    el.style.setProperty("--dur", (kind === "fox" ? rand(8, 11) : rand(12, 16)) + "s");
+    el.addEventListener("click", function () {
+      var old = el.querySelector(".bubble");
+      if (old) old.remove();
+      say(el, kind);
+      el.classList.remove("happy");
+      void el.offsetWidth;  // restart the hop
+      el.classList.add("happy");
+    });
+    el.addEventListener("animationend", function (e) { if (e.target === el) el.remove(); });
+    hero.appendChild(el);
+  };
+
+  var peek = function () {
+    var cards = Array.prototype.filter.call(document.querySelectorAll("main .card"), function (c) {
+      var r = c.getBoundingClientRect();
+      return r.top > 120 && r.top < window.innerHeight - 140;
+    });
+    if (!cards.length) return false;
+    var card = pick(cards), kind = pick(["dog", "fox"]);
+    var left = rand(14, 86) + "%";
+    var wrap = document.createElement("div");
+    wrap.className = "peek-wrap";
+    wrap.style.left = left;
+    var p = document.createElement("div");
+    p.className = "peek " + kind;
+    p.appendChild(drawing("tpl-" + kind + "-face"));
+    wrap.appendChild(p);
+    card.appendChild(wrap);
+    p.addEventListener("click", function () {
+      // the peek window clips its contents, so the bubble gets its own holder just above it
+      var holder = document.createElement("div");
+      holder.className = "bubble-holder";
+      holder.style.left = left;
+      card.appendChild(holder);
+      say(holder, kind);
+      setTimeout(function () { holder.remove(); }, 1900);
+    });
+    requestAnimationFrame(function () { requestAnimationFrame(function () { wrap.classList.add("up"); }); });
+    setTimeout(function () {
+      wrap.classList.remove("up");
+      setTimeout(function () { wrap.remove(); }, 800);
+    }, rand(5500, 8500));
+    return true;
+  };
+
+  if (!reduceMotion) {
+    var nextTrot = function () {
+      setTimeout(function () { if (!document.hidden) trot(); nextTrot(); }, rand(20000, 42000));
+    };
+    var nextPeek = function () {
+      setTimeout(function () { if (!document.hidden) peek(); nextPeek(); }, rand(24000, 48000));
+    };
+    setTimeout(function () { trot(); nextTrot(); }, rand(2500, 6000));
+    setTimeout(function () { if (!peek()) setTimeout(peek, 8000); nextPeek(); }, rand(9000, 16000));
+  }
+  var flake = document.querySelector(".brand .icon");
+  if (flake) flake.addEventListener("click", function (e) {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    trot();
+  });
+  // for testing: window.snowCritters.trot() / .peek()
+  window.snowCritters = { trot: trot, peek: peek };
 })();

@@ -149,7 +149,7 @@ h2 { margin: 0; font-size: 1.15rem; font-weight: 650; letter-spacing: -.01em; }
 .navlinks a:hover { background: rgba(37, 99, 235, .1); text-decoration: none; color: var(--blue); }
 
 /* ---------- hero ---------- */
-.hero { position: relative; color: white; padding: 34px 22px 120px; text-shadow: 0 1px 12px rgba(15, 23, 42, .25); }
+.hero { position: relative; overflow: hidden; color: white; padding: 34px 22px 120px; text-shadow: 0 1px 12px rgba(15, 23, 42, .25); }
 .hero-inner { max-width: 1100px; margin: 0 auto; position: relative; z-index: 1; }
 .eyebrow { margin: 0 0 10px; font-size: .95rem; font-weight: 600; opacity: .92; letter-spacing: .02em; }
 .now { display: flex; align-items: center; gap: 18px; }
@@ -363,4 +363,66 @@ footer p { background: var(--card); border-radius: 12px; padding: 12px 16px; bac
   svg.chart .hover-line { stroke: #e5edf7; }
   .tile.alt { color: var(--ink); }
   .notice { background: rgba(69, 26, 3, .85); border-color: #92400e; }
+}
+
+/* ---------- the dog & the fox ---------- */
+.card { position: relative; }
+.critter-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.critter-svg .leg, .critter-svg .tail, .critter-svg .head, .critter-svg .bod,
+.critter-svg .headtilt, .critter-svg .ear { transform-box: fill-box; }
+
+/* trotting along the skyline */
+.trotter { position: absolute; left: 0; z-index: 2; width: 120px; cursor: pointer;
+  animation: trot-right var(--dur, 15s) linear forwards; filter: drop-shadow(0 4px 6px rgba(15, 23, 42, .18)); }
+.trotter.leftward { animation-name: trot-left; }
+.trotter.fox { width: 112px; }
+.trotter.leftward .critter-svg { transform: scaleX(-1); }
+@keyframes trot-right { from { transform: translateX(-170px); } to { transform: translateX(calc(100vw + 40px)); } }
+@keyframes trot-left { from { transform: translateX(calc(100vw + 40px)); } to { transform: translateX(-170px); } }
+
+.trotter .leg { transform-origin: 50% 0; animation: swing .34s ease-in-out infinite alternate; }
+.trotter .lf1, .trotter .lb2 { animation-direction: alternate-reverse; }
+.trotter .dog-side .bod, .trotter .dog-side .head { animation: bob .34s ease-in-out infinite alternate; }
+.trotter .dog-side .tail { transform-origin: 100% 100%; animation: wag .25s ease-in-out infinite alternate; }
+.trotter .dog-side .ear { transform-origin: 50% 0; animation: flop .34s ease-in-out infinite alternate; }
+.trotter.fox .leg { animation-duration: .3s; }
+.trotter.fox .tail { transform-origin: 100% 50%; animation: wag .6s ease-in-out infinite alternate; }
+.trotter.fox .critter-svg { animation: bound .6s cubic-bezier(.3, 0, .7, 1) infinite; }
+.trotter.fox.leftward .critter-svg { animation-name: bound-left; }
+.trotter.happy .critter-svg { animation: hop .5s ease-out 2; }
+.trotter.happy.leftward .critter-svg { animation: hop-left .5s ease-out 2; }
+@keyframes swing { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+@keyframes bob { from { transform: translateY(0); } to { transform: translateY(-1.5px); } }
+@keyframes wag { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+@keyframes flop { from { transform: rotate(-6deg); } to { transform: rotate(8deg); } }
+@keyframes bound { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@keyframes bound-left { 0%, 100% { transform: scaleX(-1) translateY(0); } 50% { transform: scaleX(-1) translateY(-9px); } }
+@keyframes hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-26px) rotate(-6deg); } }
+@keyframes hop-left { 0%, 100% { transform: scaleX(-1) translateY(0); } 40% { transform: scaleX(-1) translateY(-26px) rotate(-6deg); } }
+
+/* peeking over the top of a card */
+.peek-wrap { position: absolute; bottom: calc(100% - 9px); width: 84px; height: 72px; margin-left: -42px;
+  overflow: hidden; pointer-events: none; z-index: 3; }
+.peek { width: 84px; transform: translateY(105%); transition: transform .7s cubic-bezier(.2, 1.5, .4, 1);
+  pointer-events: auto; cursor: pointer; }
+.peek-wrap.up .peek { transform: translateY(0); }
+.peek-wrap.up .headtilt { transform-origin: 50% 80%; animation: tilt 3.2s ease-in-out .8s infinite; }
+@keyframes tilt { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 55% { transform: rotate(9deg); } }
+.bubble-holder { position: absolute; width: 0; bottom: calc(100% + 60px); z-index: 5; }
+
+/* speech bubbles */
+.bubble { position: absolute; bottom: 100%; left: 50%; transform: translate(-50%, -6px); white-space: nowrap;
+  background: #fff; color: #0f172a; font-weight: 700; font-size: .9rem; padding: 6px 12px; border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, .18); animation: pop .25s ease-out; pointer-events: none;
+  text-shadow: none; z-index: 4; }
+.bubble-holder .bubble { bottom: 0; }
+.bubble::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -6px;
+  border: 6px solid transparent; border-top-color: #fff; }
+@keyframes pop { from { transform: translate(-50%, 4px) scale(.6); opacity: 0; } }
+
+@media (max-width: 760px) {
+  .trotter { width: 86px; }
+  .trotter.fox { width: 80px; }
+  .peek-wrap, .peek { width: 66px; }
+  .peek-wrap { height: 57px; margin-left: -33px; }
 }
