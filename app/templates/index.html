@@ -6,9 +6,16 @@
   <title>Anne's Snow Report</title>
   <meta name="description" content="Snow, forecasts, I-70 and EGE airport status for Vail, Colorado and nearby ski areas.">
   <meta name="color-scheme" content="light dark">
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=5">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄️</text></svg>">
-  <script src="{{ url_for('static', path='app.js') }}?v=5" defer></script>
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=7">
+  <link rel="icon" href="{{ url_for('static', path='icons/icon.svg') }}" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="{{ url_for('static', path='icons/icon-180.png') }}">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Snow Report">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#3b82f6">
+  <script src="{{ url_for('static', path='app.js') }}?v=7" defer></script>
 </head>
 <body class="scene-{{ scene.name }}{% if scene.night %} night{% endif %}">
 {% include "icons.html" %}
@@ -32,7 +39,8 @@
 {% macro forecast_cards(days) %}
   <div class="days">
     {% for d in days %}
-    <div class="day {% if d.snow >= 1 %}powder{% endif %}">
+    <div class="day {% if d.snow >= 1 %}powder{% endif %}{% if d.best %} best{% endif %}">
+      {% if d.best %}<div class="star" title="Best ski day this week">★</div>{% endif %}
       <div class="dname">{{ d.name }}</div>
       <div class="dlabel">{{ d.label }}</div>
       {{ icon(d.icon, "dicon") }}
@@ -41,6 +49,7 @@
       <div class="bar" title="{{ d.snow }} in of snow expected"><div style="height: {{ d.bar }}%"></div></div>
       <div class="dsnow">{{ d.snow }}″</div>
       {% if d.chance is not none %}<div class="dmeta">{{ d.chance }}%</div>{% endif %}
+      {% if d.gust is not none %}<div class="dmeta {% if d.gust >= 40 %}gusty{% endif %}" title="Strongest wind gust, mph">{{ icon("wind", "tiny") }} {{ d.gust }}</div>{% endif %}
     </div>
     {% endfor %}
   </div>
@@ -49,8 +58,8 @@
 {% macro forecast_list(days) %}
   <ul class="dlist">
     {% for d in days %}
-    <li class="{% if d.snow >= 1 %}powder{% endif %}">
-      <span class="lname">{{ d.name }}</span>
+    <li class="{% if d.snow >= 1 %}powder{% endif %}{% if d.best %} best{% endif %}">
+      <span class="lname">{{ d.name }}{% if d.best %} <span class="lstar" title="Best ski day this week">★</span>{% endif %}</span>
       {{ icon(d.icon, "licon") }}
       <span class="ltemp">{{ d.high }}°<span>{{ d.low }}°</span></span>
       <span class="hbar"><span style="width: {{ d.bar }}%"></span></span>
@@ -79,7 +88,8 @@
         {{ icon(main.w.icon, "now-icon") }}
         <div>
           <div class="now-temp">{{ main.w.temp }}°</div>
-          <div class="now-text">{{ main.w.text }} · wind {{ main.w.wind }} mph</div>
+          <div class="now-text">{{ main.w.text }}{% if main.w.feels is not none %} · feels like {{ main.w.feels }}°{% endif %}</div>
+          <div class="now-sub">Wind {{ main.w.wind }} mph{% if main.w.gust is not none %}, gusts {{ main.w.gust }}{% endif %}</div>
         </div>
       </div>
       <div class="hero-stats">
@@ -87,6 +97,12 @@
         <div><span class="big">{{ main.w.snow_7d }}<small>″</small></span><span>last 7 days</span></div>
         <div class="accent"><span class="big">{{ main.w.snow_next_7d }}<small>″</small></span><span>expected · next 7 days</span></div>
       </div>
+      {% if main.w.best %}
+        <a class="bestday {{ main.w.best.kind }}" href="#conditions">
+          <span class="bd-star">★</span>
+          <span><b>Best ski day: {{ main.w.best.name }}</b><small>{{ main.w.best.reason }}</small></span>
+        </a>
+      {% endif %}
     {% else %}
       <h1 class="now-temp">Vail</h1>
       <p>Current conditions are unavailable right now.</p>
@@ -111,6 +127,21 @@
         <a class="pill amber" href="#alerts">{{ icon("plane") }} EGE: FAA delay notice</a>
       {% else %}
         <a class="pill green" href="https://www.flightaware.com/live/airport/KEGE">{{ icon("plane") }} EGE · no FAA delays</a>
+      {% endif %}
+
+      {% if drive %}
+        <a class="pill {{ 'amber' if drive.slow else 'green' }}" href="https://www.cotrip.org/" title="{{ drive.name }}">
+          {{ icon("car") }} {{ drive.name }}: {{ drive.now }}{% if drive.usual %} <span class="usual">(usually {{ drive.usual }})</span>{% endif %}</a>
+      {% endif %}
+
+      {% if main.w and main.w.wind_warning %}
+        <a class="pill amber" href="#conditions">{{ icon("wind") }} {{ main.w.wind_warning }}</a>
+      {% endif %}
+
+      {% if avy %}
+        <a class="pill avy" href="{{ avy.link }}" title="{{ avy.advice }}">
+          <span class="avy-dot" style="background: {{ avy.color }}">{{ avy.level if avy.level else '–' }}</span>
+          Backcountry avalanche danger: {{ avy.name }}</a>
       {% endif %}
     </div>
   </div>

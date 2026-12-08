@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#60a5fa"/>
+      <stop offset="1" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- snowy hill -->
+  <path d="M0 410 C120 360 260 380 512 340 L512 512 L0 512Z" fill="#eef6ff"/>
+  <!-- snowflakes -->
+  <g stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".9">
+    <path d="M96 70 v56 M72 84 l48 28 M72 112 l48 -28"/>
+    <path d="M420 96 v40 M403 106 l34 20 M403 126 l34 -20"/>
+    <path d="M440 236 v28 M428 243 l24 14 M428 257 l24 -14"/>
+  </g>
+  <!-- Bernese face -->
+  <g transform="translate(76 118) scale(3.45)">
+    <path d="M22 14 C6 14 2 38 8 56 C16 62 26 52 30 36Z" fill="#0d0b0a"/>
+    <path d="M82 14 C98 14 102 38 96 56 C88 62 78 52 74 36Z" fill="#0d0b0a"/>
+    <ellipse cx="52" cy="38" rx="33" ry="30" fill="#1a1614"/>
+    <ellipse cx="33" cy="50" rx="11" ry="10" fill="#b2501a"/><ellipse cx="71" cy="50" rx="11" ry="10" fill="#b2501a"/>
+    <path d="M52 9 C46.5 22 45.5 34 44.5 44 L59.5 44 C58.5 34 57.5 22 52 9Z" fill="#f8f6f2"/>
+    <path d="M34 54 C34 42 44 40 52 42 C60 40 70 42 70 54 C70 64 61 69 52 69 C43 69 34 64 34 54Z" fill="#f8f6f2"/>
+    <path d="M47.5 59 Q52 70 56.5 59Z" fill="#f17fa6"/>
+    <ellipse cx="52" cy="48" rx="6.8" ry="4.8" fill="#1a1614"/>
+    <ellipse cx="50" cy="46.6" rx="2" ry="1.1" fill="#6b6560"/>
+    <path d="M52 52.5 v4 M44.5 57 Q52 62 59.5 57" stroke="#1a1614" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+    <ellipse cx="38.5" cy="25" rx="4.4" ry="3" fill="#b2501a"/><ellipse cx="65.5" cy="25" rx="4.4" ry="3" fill="#b2501a"/>
+    <circle cx="38.5" cy="32.5" r="5" fill="#efe6da"/><circle cx="65.5" cy="32.5" r="5" fill="#efe6da"/>
+    <circle cx="39" cy="32.8" r="3.8" fill="#6b3a1a"/><circle cx="66" cy="32.8" r="3.8" fill="#6b3a1a"/>
+    <circle cx="39" cy="32.8" r="2.2" fill="#120c08"/><circle cx="66" cy="32.8" r="2.2" fill="#120c08"/>
+    <circle cx="40.2" cy="31.6" r="1.1" fill="#fff"/><circle cx="67.2" cy="31.6" r="1.1" fill="#fff"/>
+  </g>
+</svg>

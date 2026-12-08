@@ -193,3 +193,104 @@ def test_chart_breaks_lines_at_gaps():
     svg = chart.line_chart([{"label": "A & B", "values": values, "color": "#000"}], "in", marker=3)
     assert svg.count("<polyline") == 2
     assert "A &amp; B" in svg
+
+
+# ---------- best day & wind ----------
+
+def _day(d, overnight, gust=10, high=25, icon="snow", text="Snow"):
+    return {"date": d, "overnight": overnight, "gust": gust, "high": high, "icon": icon, "text": text}
+
+
+def test_best_day_powder():
+    from datetime import date, datetime
+    days = [_day(date(2026, 12, 8), 0), _day(date(2026, 12, 9), 2.0, gust=50),
+            _day(date(2026, 12, 10), 1.5, gust=10)]
+    # Wed: 2.0*10 - (50-25)*0.4 = 10;  Thu: 1.5*10 - 0 = 15 -> Thu wins
+    best = weather.best_day(days, datetime(2026, 12, 8, 7))
+    assert best["name"] == "Thursday" and best["kind"] == "powder"
+    assert best["reason"] == "1.5″ overnight, light wind"
+
+
+def test_best_day_no_powder_picks_calm_sunny_day():
+    from datetime import date, datetime
+    days = [_day(date(2026, 12, 8), 0, gust=30, icon="clear", text="Clear"),
+            _day(date(2026, 12, 9), 0.5, gust=5, icon="cloudy", text="Cloudy"),
+            _day(date(2026, 12, 10), 0, gust=12, icon="partly", text="Partly cloudy")]
+    best = weather.best_day(days, datetime(2026, 12, 8, 7))
+    assert best["name"] == "Thursday" and best["kind"] == "calm"
+    assert best["reason"] == "partly cloudy, light wind"
+    # after noon, today no longer counts
+    days[2]["gust"] = 45
+    assert weather.best_day(days[:1], datetime(2026, 12, 8, 13)) is None
+
+
+def test_wind_warning_levels():
+    assert weather.wind_warning(None) is None
+    assert weather.wind_warning(39) is None
+    assert "holds possible" in weather.wind_warning(40)
+    assert "closures likely" in weather.wind_warning(65)
+    assert weather.wind_note(24) == "light wind"
+    assert weather.wind_note(30) == "breezy, gusts 30 mph"
+
+
+def test_overnight_snow_window():
+    # 4 pm the day before through 9 am: 3 pm doesn't count, 9 am does, 10 am doesn't
+    times = ["2026-12-08T15:00", "2026-12-08T17:00", "2026-12-09T03:00", "2026-12-09T09:00", "2026-12-09T10:00"]
+    data = _om("2026-12-08T12:00", times, [5, 1, 2, 0.5, 7])
+    wed = weather.summarize(data)["days"][1]
+    assert wed["overnight"] == 3.5
+
+
+# ---------- avalanche ----------
+
+from app import avalanche, drive  # noqa: E402
+
+SQUARE = {"type": "Polygon", "coordinates": [[[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]],
+                                             [[4, 4], [6, 4], [6, 6], [4, 6], [4, 4]]]}  # with a hole
+
+
+def test_point_in_zone():
+    assert avalanche.contains(SQUARE, (1, 1))
+    assert not avalanche.contains(SQUARE, (5, 5))  # in the hole
+    assert not avalanche.contains(SQUARE, (11, 1))
+    multi = {"type": "MultiPolygon", "coordinates": [[[[20, 20], [30, 20], [30, 30], [20, 20]]], SQUARE["coordinates"]]}
+    assert avalanche.contains(multi, (2, 8))
+
+
+def test_zone_danger():
+    data = {"features": [
+        {"geometry": {"type": "Polygon", "coordinates": [[[50, 50], [60, 50], [60, 60], [50, 50]]]},
+         "properties": {"danger_level": 4}},
+        {"geometry": SQUARE, "properties": {"danger_level": 3, "travel_advice": "Careful ", "link": "x"}},
+    ]}
+    z = avalanche.zone_danger(data, (1, 1))
+    assert (z["level"], z["name"], z["advice"], z["link"]) == (3, "Considerable", "Careful", "x")
+    data["features"][1]["properties"]["danger_level"] = -1
+    assert avalanche.zone_danger(data, (1, 1))["level"] == 0
+    assert avalanche.zone_danger(data, (100, 100)) is None
+
+
+# ---------- drive time ----------
+
+def test_drive_minutes_and_format():
+    assert drive._minutes(95) == 95          # minutes
+    assert drive._minutes(5700) == 95        # seconds
+    assert drive._minutes("x") is None and drive._minutes(0) is None
+    assert drive.fmt(45) == "45 min"
+    assert drive.fmt(112) == "1 hr 52 min"
+    assert drive.fmt(120) == "2 hr"
+
+
+def test_drive_headline_prefers_denver_to_vail():
+    data = {"features": [
+        {"properties": {"name": "Silverthorne to Frisco", "travelTime": 10, "averageTravelTime": 9}},
+        {"properties": {"name": "C-470 to Vail (westbound)", "travelTime": 6720, "averageTravelTime": 6000}},
+        {"properties": {"name": "Pueblo to Walsenburg", "travelTime": 60}},  # not our corridor
+    ]}
+    found = drive.routes(data)
+    assert len(found) == 2
+    h = drive.headline(found)
+    assert h["name"] == "C-470 to Vail (westbound)"
+    assert (h["now"], h["usual"], h["slow"]) == ("1 hr 52 min", "1 hr 40 min", False)  # 12 min late
+    found[1]["now"] = 120
+    assert drive.headline(found)["slow"] is True

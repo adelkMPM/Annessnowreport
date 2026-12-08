@@ -139,7 +139,9 @@
   };
   var lines = {
     dog: ["Woof!", "Powder day?!", "Snow! Snow! Snow!", "Fetch?", "*tail wags*", "Belly rub?", "Let's go up the mountain!"],
-    fox: ["Yip!", "*pounce*", "Hi there!", "Hunting mice…", "Can't catch me!", "Nice snow, huh?"]
+    fox: ["Yip!", "*pounce*", "Hi there!", "Hunting mice…", "Can't catch me!", "Nice snow, huh?"],
+    bear: ["Stay close, kids!", "Grrr… just kidding!", "Off to find berries", "Hibernation can wait", "Single file, cubs!"],
+    cub: ["Wait for me!", "Are we there yet?", "*tumbles in the snow*", "Snow!!", "I'm hungry…", "Mama, look!"]
   };
   if (scene.indexOf("snow") >= 0) {
     lines.dog.push("It's snowing!!");
@@ -154,14 +156,14 @@
     setTimeout(function () { b.remove(); }, 1800);
   };
 
-  var trot = function () {
-    if (!hero) return;
-    var kind = pick(["dog", "fox"]);
+  // one animal walking across the skyline
+  var walker = function (kind, drawingKind, dir, bottom, dur, delay) {
     var el = document.createElement("div");
-    el.className = "trotter " + kind + (Math.random() < .5 ? " leftward" : "");
-    el.appendChild(drawing("tpl-" + kind + "-side"));
-    el.style.bottom = rand(48, 76) + "px";
-    el.style.setProperty("--dur", (kind === "fox" ? rand(8, 11) : rand(12, 16)) + "s");
+    el.className = "trotter " + kind + (dir === "left" ? " leftward" : "");
+    el.appendChild(drawing("tpl-" + drawingKind + "-side"));
+    el.style.bottom = bottom + "px";
+    el.style.setProperty("--dur", dur + "s");
+    el.style.animationDelay = delay + "s";
     el.addEventListener("click", function () {
       var old = el.querySelector(".bubble");
       if (old) old.remove();
@@ -172,6 +174,22 @@
     });
     el.addEventListener("animationend", function (e) { if (e.target === el) el.remove(); });
     hero.appendChild(el);
+  };
+
+  // dog or fox most of the time; now and then the whole bear family
+  var trot = function (kind) {
+    if (!hero) return;
+    kind = kind || (Math.random() < .2 ? "bears" : pick(["dog", "fox"]));
+    var dir = Math.random() < .5 ? "left" : "right";
+    var bottom = rand(48, 70);
+    if (kind === "bears") {
+      var dur = rand(20, 24);
+      walker("bear", "bear", dir, bottom, dur, 0);
+      // cubs trail behind mama, one a little more eager than the others
+      [1.6, 2.9, 4.1].forEach(function (lag) { walker("cub", "bear", dir, bottom - 2, dur, lag + rand(-.15, .15)); });
+      return;
+    }
+    walker(kind, kind, dir, bottom, kind === "fox" ? rand(8, 11) : rand(13, 17), 0);
   };
 
   var peek = function () {

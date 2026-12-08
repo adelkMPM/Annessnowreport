@@ -6,6 +6,10 @@ One public page for Vail, Colorado and nearby ski areas (Beaver Creek, Copper Mo
 - This season vs. past seasons graph from the USDA Vail Mountain snow station (SNOTEL #842)
 - I-70 closures and chain laws from Denver to Eagle (CDOT COtrip, needs a free key)
 - Eagle County Airport (EGE) FAA delay status
+- Denver to Vail drive time vs. usual (CDOT COtrip, same key)
+- Best ski day this week, wind gusts and a lift-hold warning
+- Backcountry avalanche danger for the Vail & Summit County zone (CAIC, via avalanche.org)
+- Add to Home Screen on phones
 - Links to each resort's cams, CDOT road cameras and the EGE flight board
 
 There's no database and no login. The server collects data from free public sources and caches it for a few minutes.

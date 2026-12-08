@@ -1,5 +1,5 @@
 """Forecasts from Open-Meteo (free, no key)."""
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 
 import httpx
 
@@ -52,10 +52,10 @@ async def fetch_open_meteo(client: httpx.AsyncClient, place: Place) -> dict:
         "latitude": place.lat,
         "longitude": place.lon,
         "elevation": place.elevation_m,
-        "current": "temperature_2m,weather_code,wind_speed_10m,is_day",
+        "current": "temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,is_day",
         "hourly": "snowfall",
         "daily": "weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,"
-                 "precipitation_probability_max,wind_speed_10m_max",
+                 "precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max",
         "past_days": 7,
         "forecast_days": 7,
         "timezone": "America/Denver",
@@ -86,6 +86,7 @@ def summarize(data: dict) -> dict:
             continue
         text, icon = describe(daily["weather_code"][i])
         days.append({
+            "date": day,
             "name": "Today" if day == today else day.strftime("%a"),
             "label": f"{day:%b} {day.day}",
             "text": text,
@@ -95,12 +96,20 @@ def summarize(data: dict) -> dict:
             "snow": _round(daily["snowfall_sum"][i] or 0, 1),
             "chance": daily["precipitation_probability_max"][i],
             "wind": _round(daily["wind_speed_10m_max"][i]),
+            "gust": _round((daily.get("wind_gusts_10m_max") or [None] * len(daily["time"]))[i]),
+            # snow that falls between 4 pm the day before and 9 am: what you ski that morning
+            "overnight": total(datetime.combine(day, time(9)) - timedelta(hours=17),
+                               datetime.combine(day, time(9))),
         })
     # Snow bar heights: % of the snowiest day, but never scaled to less than 2"
     # (so a 0.2" day doesn't look like a powder day).
     top = max([2.0] + [d["snow"] for d in days])
     for d in days:
         d["bar"] = round(100 * d["snow"] / top)
+
+    best = best_day(days, now)
+    for d in days:
+        d["best"] = best is not None and d["date"] == best["date"]
 
     current = data["current"]
     is_day = bool(current.get("is_day", 1))
@@ -111,6 +120,10 @@ def summarize(data: dict) -> dict:
         "as_of": now,
         "temp": _round(current["temperature_2m"]),
         "wind": _round(current["wind_speed_10m"]),
+        "gust": _round(current.get("wind_gusts_10m")),
+        "feels": _round(current.get("apparent_temperature")),
+        "wind_warning": wind_warning(days[0]["gust"] if days else None),
+        "best": best,
         "text": text,
         "icon": icon,
         "scene": scene(current["weather_code"], is_day),
@@ -120,3 +133,56 @@ def summarize(data: dict) -> dict:
         "days": days,
     }
 
+
+def wind_note(gust) -> str:
+    if gust is None:
+        return ""
+    if gust < 25:
+        return "light wind"
+    if gust < 40:
+        return f"breezy, gusts {gust} mph"
+    return f"windy, gusts {gust} mph"
+
+
+def wind_warning(gust) -> str | None:
+    """Strong gusts make the resort stop lifts ("wind holds")."""
+    if gust is None or gust < 40:
+        return None
+    if gust >= 60:
+        return f"Gusts to {gust} mph today: lift closures likely"
+    return f"Gusts to {gust} mph today: lift holds possible"
+
+
+def best_day(days: list[dict], now: datetime) -> dict | None:
+    """Pick the best day to ski in the forecast.
+
+    Powder first: the day with the most overnight snow (at least 1"), minus a
+    penalty for strong wind and bitter cold. With no powder coming, pick the
+    calmest sunny day. Today only counts before noon.
+    """
+    options = [d for d in days if d["date"] > now.date() or now.hour < 12]
+    if not options:
+        return None
+
+    def gust(d):
+        return d["gust"] if d["gust"] is not None else 0
+
+    def powder_score(d):
+        cold = 2 if (d["high"] is not None and d["high"] < 5) else 0
+        return d["overnight"] * 10 - max(0, gust(d) - 25) * 0.4 - cold
+
+    top = max(options, key=powder_score)
+    if top["overnight"] >= 1:
+        pick, kind = top, "powder"
+        reason = f'{top["overnight"]}″ overnight'
+    else:
+        sunny = [d for d in options if d["icon"] in ("clear", "partly")] or options
+        pick = min(sunny, key=lambda d: gust(d) + abs((d["high"] or 25) - 25) * 0.3)
+        kind, reason = "calm", pick["text"].lower()
+    note = wind_note(pick["gust"])
+    return {
+        "date": pick["date"],
+        "name": "Today" if pick["date"] == now.date() else pick["date"].strftime("%A"),
+        "kind": kind,
+        "reason": f"{reason}, {note}" if note else reason,
+    }

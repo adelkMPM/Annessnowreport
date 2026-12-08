@@ -9,12 +9,12 @@ from pathlib import Path
 
 import httpx
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, PlainTextResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
 
-from app import airport, chart, i70, snow_history, weather
+from app import airport, avalanche, chart, drive, i70, snow_history, weather
 from app.cache import Cached
 from app.places import EXTRA_LINKS, PLACES
 
@@ -35,8 +35,10 @@ def _setup_caches():
     caches["history"] = Cached("the Vail Mountain snow station", 6 * 60 * 60,
                                lambda: snow_history.fetch_history(client, date.today()))
     caches["airport"] = Cached("the FAA", 5 * 60, lambda: airport.fetch_airport(client))
+    caches["avalanche"] = Cached("the avalanche forecast", 30 * 60, lambda: avalanche.fetch_avalanche(client))
     if COTRIP_API_KEY:
         caches["i70"] = Cached("CDOT", 5 * 60, lambda: i70.fetch_i70(client, COTRIP_API_KEY))
+        caches["drive"] = Cached("CDOT travel times", 5 * 60, lambda: drive.fetch_drive(client, COTRIP_API_KEY))
 
 
 @asynccontextmanager
@@ -52,6 +54,29 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
+
+
+MANIFEST = {
+    "name": "Anne's Snow Report",
+    "short_name": "Snow Report",
+    "description": "Snow, forecasts, I-70 and airport status for Vail, Colorado",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#dbe6f1",
+    "theme_color": "#3b82f6",
+    "icons": [
+        {"src": "/static/icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+        {"src": "/static/icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+        {"src": "/static/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    ],
+}
+
+
+@app.get("/manifest.webmanifest")
+async def manifest():
+    """Lets phones 'Add to Home Screen' as an app with its own icon."""
+    return JSONResponse(MANIFEST, media_type="application/manifest+json")
 
 
 @app.get("/health", response_class=PlainTextResponse)
@@ -111,6 +136,8 @@ async def home(request: Request, measure: str = "depth", compare: str = "", sky:
         "measures": snow_history.MEASURES,
         "airport": results["airport"][0],
         "i70": i70_data,
+        "drive": results["drive"][0] if "drive" in results else None,
+        "avy": results["avalanche"][0],
         "i70_configured": bool(COTRIP_API_KEY),
         "errors": errors,
         "links": EXTRA_LINKS,
