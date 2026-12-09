@@ -1,4 +1,4 @@
-"""Pull current conditions and 24-hour measurements from public resort reports."""
+"""Pull weather and 24-hour measurements from public resort reports."""
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 import re
@@ -46,9 +46,26 @@ class VailConditions:
 
 
 @dataclass(frozen=True)
+class VailForecastDay:
+    day: date
+    text: str
+    high: int | None
+    low: int | None
+    wind: int | None
+
+
+@dataclass(frozen=True)
 class VailFeed:
     snow: ResortReport | None
     current: VailConditions | None
+    forecast: tuple[VailForecastDay, ...] = ()
+
+
+def whole_number(value) -> int | None:
+    try:
+        return round(float(value))
+    except (TypeError, ValueError, OverflowError):
+        return None
 
 
 def parse_vail_conditions(data: dict) -> VailConditions:
@@ -60,12 +77,30 @@ def parse_vail_conditions(data: dict) -> VailConditions:
     if stamp.tzinfo is None:
         raise ValueError("Vail weather has no time zone")
     direction = (current.get("wind") or "").strip().upper()
-    speed = current.get("windSpeed")
-    try:
-        wind = round(float(speed))
-    except (TypeError, ValueError, OverflowError):
-        wind = None
+    wind = whole_number(current.get("windSpeed"))
     return VailConditions(stamp.astimezone(MOUNTAIN), text, round(float(current["currentTempStandard"])), wind, direction)
+
+
+def parse_vail_forecast(data: dict) -> tuple[VailForecastDay, ...]:
+    try:
+        rows = data["mainLocation"]["dailyForecast"]
+    except (KeyError, TypeError):
+        return ()
+    if not isinstance(rows, list):
+        return ()
+    days = {}
+    for row in rows:
+        try:
+            stamp = datetime.fromisoformat(row["date"])
+            text = row["weatherShortDescription"].strip()
+        except (AttributeError, KeyError, TypeError, ValueError):
+            continue
+        if not text:
+            continue
+        day = stamp.astimezone(MOUNTAIN).date() if stamp.tzinfo else stamp.date()
+        days[day] = VailForecastDay(day, text, whole_number(row.get("highTempStandard")),
+                                   whole_number(row.get("lowTempStandard")), whole_number(row.get("windSpeed")))
+    return tuple(days[day] for day in sorted(days))
 
 
 def parse_vail_feed(data: dict) -> VailFeed:
@@ -77,9 +112,10 @@ def parse_vail_feed(data: dict) -> VailFeed:
         snow = parse_epic(data)
     except (KeyError, TypeError, ValueError):
         snow = None
-    if current is None and snow is None:
-        raise ValueError("Vail feed has no usable condition or snow report")
-    return VailFeed(snow, current)
+    forecast = parse_vail_forecast(data)
+    if current is None and snow is None and not forecast:
+        raise ValueError("Vail feed has no usable weather or snow report")
+    return VailFeed(snow, current, forecast)
 
 
 def parse_epic(data: dict) -> ResortReport:

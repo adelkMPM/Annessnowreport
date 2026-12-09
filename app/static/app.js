@@ -128,10 +128,10 @@
     });
   }
 
-  // ---------- side-by-side forecast periods ----------
-  function initComparison(comparison, selected) {
-    if (!comparison) return;
-    var controls = comparison.querySelector(".resort-compare-controls");
+  // ---------- forecast source and comparison controls ----------
+  function initForecastChoices(section, selector, selected) {
+    if (!section) return;
+    var controls = section.querySelector(selector);
     if (!controls) return;
     var periods = Array.from(controls.querySelectorAll("button"));
     function selectPeriod(button) {
@@ -139,7 +139,7 @@
         var active = option === button;
         option.classList.toggle("on", active);
         option.setAttribute("aria-pressed", String(active));
-        comparison.querySelector("#" + option.getAttribute("aria-controls")).hidden = !active;
+        section.querySelector("#" + option.getAttribute("aria-controls")).hidden = !active;
       });
     }
     controls.hidden = false;
@@ -151,7 +151,8 @@
       button.addEventListener("click", function () { selectPeriod(button); });
     });
   }
-  initComparison(document.getElementById("compare-ski-areas"));
+  initForecastChoices(document.getElementById("conditions"), ".forecast-source-controls");
+  initForecastChoices(document.getElementById("compare-ski-areas"), ".resort-compare-controls");
 
   // ---------- snow map layer buttons ----------
   var notes = {
@@ -1201,12 +1202,21 @@
 
     updateSection("alerts", "mountain-cameras");
     updateSection("report-notices", document.getElementById("alerts") ? "alerts" : "mountain-cameras");
-    updateSection("conditions");
+    var selectedSource = document.querySelector(".forecast-source-controls [aria-pressed='true']");
+    var sourceSelection = selectedSource && selectedSource.getAttribute("aria-controls");
+    var focusedSource = document.activeElement.closest(".forecast-source-controls")
+      && document.activeElement.getAttribute("aria-controls");
+    if (updateSection("conditions")) {
+      var conditions = document.getElementById("conditions");
+      initForecastChoices(conditions, ".forecast-source-controls", sourceSelection);
+      var focusTarget = focusedSource && conditions.querySelector(".forecast-source-controls [aria-controls='" + focusedSource + "']");
+      if (focusTarget) focusTarget.focus({ preventScroll: true });
+    }
     if (updateSection("forecast-details", "conditions")) initHourlyChart();
     var selectedPeriod = document.querySelector(".resort-compare-controls [aria-pressed='true']");
     var selection = selectedPeriod && selectedPeriod.getAttribute("aria-controls");
     if (updateSection("compare-ski-areas", "map")) {
-      initComparison(document.getElementById("compare-ski-areas"), selection);
+      initForecastChoices(document.getElementById("compare-ski-areas"), ".resort-compare-controls", selection);
     }
     updateContents(".navlinks");
     updateContents(".phone-navlinks");

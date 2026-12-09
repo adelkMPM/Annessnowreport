@@ -4,7 +4,7 @@ from datetime import date, datetime, time, timedelta
 import httpx
 
 from app.places import Place
-from app.resort_reports import VailConditions
+from app.resort_reports import VailConditions, VailForecastDay
 
 OPEN_METEO = "https://api.open-meteo.com/v1/forecast"
 
@@ -75,6 +75,15 @@ def vail_header(forecast: dict | None, resort: VailConditions | None, now: datet
         "icon": f"{icon}-night" if night and icon in ("clear", "partly") else icon,
         "scene": {"name": SCENES[icon], "night": night}, "source": "Vail Mountain",
     }
+
+
+def vail_days(forecast: tuple[VailForecastDay, ...], today: date) -> list[dict]:
+    return [
+        {"name": "Today" if day.day == today else day.day.strftime("%a"),
+         "label": f"{day.day:%b} {day.day.day}", "text": day.text, "icon": vail_icon(day.text),
+         "high": day.high, "low": day.low, "wind": day.wind}
+        for day in forecast if today <= day.day < today + timedelta(days=7)
+    ]
 
 
 def _round(value, digits=0):
