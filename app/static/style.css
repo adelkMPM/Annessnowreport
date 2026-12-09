@@ -658,43 +658,99 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
   filter: drop-shadow(0 0 2px rgba(255, 233, 240, .65)); }
 @keyframes pet-heart { 10% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--drift), -43px) rotate(-8deg); } }
 
-.winter-yard { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 19px;
-  --yard-back: #e1eff6; --yard-snow: #f4fbff; --yard-ink: #274a62;
-  --yard-hill: #bed7e6; --yard-pine: #5d8498; --yard-frame: #879faf; --yard-stake: #23688f; }
-.winter-yard-card { margin: 0; overflow: hidden; border-radius: 14px; border: 1px solid var(--line); background: var(--soft); }
-.winter-yard-art { display: block; width: 100%; height: auto; max-height: 185px; background: var(--yard-back); }
-.winter-yard-card figcaption { display: grid; gap: 2px; padding: 10px 12px 12px; color: var(--muted); font-size: .83rem; }
-.winter-yard-card strong { color: var(--ink); font-size: .96rem; }
+.winter-yard {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start;
+  gap: 14px; margin-top: 22px;
+  --yard-sky: #d9ebf5; --yard-sky-low: #f0f7fb; --yard-sun: #fff2c9;
+  --yard-ridge: #a7c4d8; --yard-ridge-snow: #dcebf6; --yard-hill: #c3dbe8;
+  --yard-pine: #587d88; --yard-pine-far: #87aaba; --yard-snow: #edf7fc;
+  --yard-drift: #a8c9db; --yard-shadow: #6a8ca2; --yard-snowcap: #f4fafd;
+  --yard-reading: #234d68; --yard-stake: #276a8a; --yard-accent: #ad4a43;
+}
+.night .winter-yard {
+  --yard-sky: #273f5a; --yard-sky-low: #54728b; --yard-sun: #e9eef1;
+  --yard-ridge: #49647f; --yard-ridge-snow: #7b9ab2; --yard-hill: #60819b;
+  --yard-pine: #355966; --yard-pine-far: #53768a; --yard-snow: #c1d8e8;
+  --yard-drift: #8fb2c9; --yard-shadow: #52768e; --yard-snowcap: #dfedf5;
+}
+.winter-yard-card {
+  margin: 0; overflow: hidden; border: 1px solid var(--line);
+  border-radius: 17px; background: var(--card-solid);
+}
+.winter-yard-card figcaption {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+  gap: 3px 12px; padding: 14px 16px;
+}
+.winter-yard-card h3 {
+  grid-column: 1; margin: 0; color: var(--ink); font-size: 1rem; line-height: 1.25;
+}
+.yard-reading-label { grid-column: 1; margin: 0; color: var(--muted); font-size: .83rem; line-height: 1.3; }
+.yard-reading {
+  grid-column: 2; grid-row: 1 / span 2; margin: 0; color: var(--yard-reading);
+  font-size: clamp(1.6rem, 4vw, 2.15rem); font-weight: 740; font-variant-numeric: tabular-nums;
+  letter-spacing: -.045em; line-height: 1; white-space: nowrap;
+}
+.yard-reading span { font-size: .65em; margin-left: 1px; vertical-align: .22em; }
+.yard-reading.is-unavailable { font-size: .87rem; font-weight: 600; letter-spacing: 0; }
+.winter-yard-art { display: block; width: 100%; height: auto; background: linear-gradient(var(--yard-sky), var(--yard-sky-low)); }
+.yard-sky-disk { fill: var(--yard-sun); opacity: .91; }
+.yard-mountains { fill: var(--yard-ridge); }
+.yard-mountain-snow { fill: var(--yard-ridge-snow); }
 .yard-hills { fill: var(--yard-hill); }
+.yard-far-trees { fill: var(--yard-pine-far); }
 .yard-pine { fill: var(--yard-pine); }
-.yard-ground, .yard-roof-snow, .snowman-snow { fill: var(--yard-snow, #eaf5fc); }
-.yard-cabin-wall { fill: #996d52; }
-.yard-cabin-roof { fill: #62453c; }
-.yard-cabin-log { fill: none; stroke: #674638; stroke-width: 1; }
-.cabin-window { fill: #7da7bf; }
+.yard-trunk { fill: #6f5b50; }
+.yard-ground { fill: var(--yard-snow); }
+.yard-pine-snow, .yard-roof-snow, .yard-powder, .stake-snow-cap { fill: var(--yard-snowcap); }
+.yard-drift { fill: none; stroke: var(--yard-drift); stroke-width: 1.25; stroke-linecap: round; }
+.yard-cabin-wall { fill: #c0a489; }
+.yard-cabin-roof { fill: #62514c; }
+.yard-cabin-trim { fill: none; stroke: #79614f; stroke-width: 1; }
+.cabin-window { fill: #799fb1; }
 .night .cabin-window { fill: #ffd58a; filter: drop-shadow(0 0 3px #efaf64); }
-.yard-tracks { fill: var(--yard-frame); opacity: .72; }
-.stake-board { fill: var(--yard-snow); stroke: var(--yard-frame); }
-.stake-track { fill: none; stroke: var(--yard-frame); stroke-width: 7; stroke-linecap: round; opacity: .45; }
-.stake-fill { fill: none; stroke: var(--yard-stake); stroke-width: 7; stroke-linecap: round; }
-.stake-mark, .stake-tick { stroke: var(--yard-ink); stroke-width: 1.15; }
-.stake-unit { fill: var(--yard-ink); font-size: 12px; }
-.snowman-shadow { fill: var(--yard-frame); opacity: .45; }
-.snowman-snow { stroke: var(--yard-frame); stroke-width: 1.35; }
-.snowman-coal { fill: #1f354b; }
-.snowman-carrot { fill: #dd834b; }
-.snowman-smile, .snowman-arms { fill: none; stroke: #795440; stroke-width: 2; stroke-linecap: round; }
-.snowman-hat { fill: #30465d; }
-.snowman-trim { fill: #bd5766; }
-.snowman-scarf-detail { fill: none; stroke: #efacb3; stroke-width: 1.6; stroke-linecap: round; }
-.snowman-goggles { fill: #f2b76f; stroke: #33485e; stroke-width: 1.5; }
+.yard-shadow, .yard-tracks { fill: var(--yard-shadow); opacity: .55; }
+.stake-frame { fill: url(#yard-stake-wood); stroke: #6a5240; stroke-width: 1.3; }
+.stake-pane { fill: #f4f7f7; }
+.stake-track, .stake-fill { fill: none; stroke-width: 8; stroke-linecap: round; }
+.stake-track { stroke: #c4d7df; }
+.stake-fill { stroke: var(--yard-stake); }
+.stake-mark { fill: none; stroke: var(--yard-accent); stroke-width: 1.6; }
+.stake-flag { fill: var(--yard-accent); }
+.stake-tick, .stake-minor-tick { fill: none; stroke: #3e5b6a; stroke-width: 1; }
+.stake-minor-tick { opacity: .68; }
+.stake-unit, .stake-inch-label { font-family: inherit; font-weight: 700; }
+.stake-unit { fill: #234658; font-size: 11px; }
+.stake-inch-label { fill: #2a4b61; font-size: 10px; letter-spacing: .1em; }
+.night .stake-inch-label { fill: #edf6fb; }
+.snowman-snow { fill: url(#yard-snowball); stroke: #9ab9cc; stroke-width: .8; }
+.snowman-highlight { fill: none; stroke: #fff; stroke-width: 2.3; stroke-linecap: round; opacity: .74; }
+.snowman-coal { fill: #273b48; }
+.snowman-eye-spark { fill: #fff9e9; }
+.snowman-blush { fill: #d88889; opacity: .47; }
+.snowman-carrot { fill: #d87942; }
+.snowman-carrot-light { fill: #feb977; }
+.snowman-smile, .snowman-arms { fill: none; stroke: #735345; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.snowman-arms { stroke-width: 3; }
+.snowman-hat { fill: #2d4259; }
+.snowman-hat-shine { fill: #4d637b; opacity: .65; }
+.snowman-trim { fill: #af505d; }
+.snowman-scarf-detail { fill: none; stroke: #efa5a2; stroke-width: 1.6; stroke-linecap: round; }
+.snowman-goggles { fill: url(#yard-goggle-glass); stroke: #30475a; stroke-width: 1.8; }
+.snowman-goggle-shine { fill: none; stroke: #fff4cf; stroke-width: 1.15; opacity: .82; }
+.yard-milestone {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px;
+  margin: 0; padding: 10px 16px; color: var(--muted); font-size: .78rem; border-top: 1px solid var(--line);
+}
+.yard-milestone strong { color: var(--ink); font-weight: 650; }
 .yard-valentine { display: none; fill: #bf466b; font-size: 15px; }
 .is-valentine .yard-valentine { display: inline; }
 .winter-pet-count { grid-column: 1 / -1; margin: 0; }
 .winter-pet-count:empty { position: absolute; }
+@media (max-width: 660px) {
+  .winter-yard { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
 @media (prefers-color-scheme: dark) {
-  .winter-yard { --yard-back: #23394f; --yard-snow: #b2cee0; --yard-ink: #172f45;
-    --yard-hill: #3e5c76; --yard-pine: #67869b; --yard-frame: #587a97; --yard-stake: #25719a; }
+  .winter-yard { --yard-reading: #c0def2; }
   .fox-trail-button svg { fill: var(--snow-top); }
 }
 @media (prefers-reduced-motion: reduce) {
