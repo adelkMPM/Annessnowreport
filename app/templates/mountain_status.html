@@ -16,8 +16,9 @@
       <figcaption>
         <strong>
           {% if camera.key == 'snow-stake' %}
-          <a href="{{ snapshot_url or camera.live_url }}" target="_blank" rel="noopener"
-             aria-label="{{ camera.name }}, {{ 'open full-size snapshot' if snapshot_url else 'open live camera' }} in a new tab">{{ camera.name }}</a>
+          <a id="snow-stake-photo-link" href="{{ snapshot_url or camera.live_url }}" target="_blank" rel="noopener"
+             {% if snapshot_url %}data-snow-stake-photo aria-haspopup="dialog"{% endif %}
+             aria-label="{{ camera.name }}, {{ 'enlarge snapshot' if snapshot_url else 'open live camera in a new tab' }}">{{ camera.name }}</a>
           {% else %}
           {{ camera.name }}
           {% endif %}

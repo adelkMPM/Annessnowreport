@@ -1311,6 +1311,32 @@
     scheduleRefresh();
   }
 
+  var cameraSection = document.getElementById("mountain-cameras");
+  var snowStakeViewer = document.getElementById("snow-stake-viewer");
+  if (cameraSection && snowStakeViewer && typeof snowStakeViewer.showModal === "function") {
+    var snowStakePhoto = snowStakeViewer.querySelector("img");
+    var snowStakeLinkTop;
+    cameraSection.addEventListener("click", function (event) {
+      var link = event.target.closest("[data-snow-stake-photo]");
+      if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      snowStakeLinkTop = link.getBoundingClientRect().top;
+      snowStakePhoto.src = link.href;
+      snowStakeViewer.showModal();
+    });
+    snowStakeViewer.addEventListener("click", function (event) {
+      if (event.target === snowStakeViewer) snowStakeViewer.close();
+    });
+    snowStakeViewer.addEventListener("close", function () {
+      snowStakePhoto.removeAttribute("src");
+      var link = document.getElementById("snow-stake-photo-link");
+      if (!link) return;
+      var shift = link.getBoundingClientRect().top - snowStakeLinkTop;
+      if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: "instant" });
+      link.focus({ preventScroll: true });
+    });
+  }
+
   var mountainSections = ["mountain-cameras", "lifts-and-runs"];
   var mountainRequest = false;
   var mountainChecked = Date.now();
