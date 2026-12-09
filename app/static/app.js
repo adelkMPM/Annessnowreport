@@ -218,11 +218,17 @@
   var hero = document.querySelector(".hero");
   // Convert the SVG snowbank to a shared CSS motion path in hero coordinates.
   var footpath = hero && hero.querySelector(".ridge-footpath");
+  var chalet = hero && hero.querySelector(".ridge-chalet-art");
+  var chaletZone;
   if (footpath && CSS.supports("offset-path", 'path("M0 0L1 1")')) {
     var alignSnowTrail = function () {
       var matrix = footpath.getScreenCTM();
       if (!matrix || !hero.clientWidth) return;
       var bounds = hero.getBoundingClientRect();
+      if (chalet) {
+        var house = chalet.getBoundingClientRect();
+        chaletZone = [house.left - bounds.left, house.right - bounds.left];
+      }
       var length = footpath.getTotalLength();
       var samples = Array.from({ length: 97 }, function (_, i) {
         var point = footpath.getPointAtLength(length * i / 96).matrixTransform(matrix);
@@ -356,7 +362,24 @@
       var leg = side.querySelector("." + name);
       return { name: name, numbers: gait.legs[name], paths: leg.querySelectorAll(".stride-path"), phase: null };
     });
-    var origin, width, lastFrame = -Infinity;
+    var origin, width, motion, lastFrame = -Infinity;
+    var rate = 1;
+
+    function slowAtChalet(x) {
+      if (!chaletZone) return;
+      motion = motion || walker.getAnimations().find(function (animation) {
+        return /^(ridge|trot)-(left|right)$/.test(animation.animationName);
+      });
+      if (!motion || typeof motion.updatePlaybackRate !== "function") return;
+      var distance = Math.min(x - chaletZone[0], chaletZone[1] - x);
+      var blend = Math.max(0, Math.min(1, (distance + 12) / 38));
+      var nextRate = 1 - (running ? .16 : .28) * blend * blend * (3 - 2 * blend);
+      if (Math.abs(nextRate - rate) >= .015 || (blend === 0 && rate !== 1)) {
+        motion.updatePlaybackRate(nextRate);
+        rate = nextRate;
+      }
+      walker.classList.toggle("by-chalet", blend > .58);
+    }
 
     var pose = function (now) {
       if (!walker.isConnected) return;
@@ -369,6 +392,7 @@
       if (width === undefined || Math.abs(width - rect.width) > .2) { origin = rect.left; width = rect.width; }
       if (rect.right <= bounds.left || rect.left >= bounds.right || bounds.bottom <= 0 || bounds.top >= window.innerHeight) return;
       lastFrame = now;
+      slowAtChalet(rect.left - bounds.left + rect.width / 2);
       var traveled = Math.abs((rect.left - origin) / ratio);
       legs.forEach(function (leg) {
         var [hipX, hipY, neutral, upper, lower, thickness, shin, paw, offset] = leg.numbers;

@@ -797,10 +797,10 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
   --chalet-shadow: #7995a8;
 }
 .night .ridge-chalet {
-  --chalet-wall: #787047; --chalet-side: #575245; --chalet-roof: #3f383a;
+  --chalet-wall: #bfb1a1; --chalet-side: #605956; --chalet-roof: #3f383a;
   --chalet-eave: #282329; --chalet-edge: #7e7b72; --chalet-rafter: #844e43;
   --chalet-glass: #ee9b73; --chalet-light: #ffe2ae; --chalet-frame: #352c32;
-  --chalet-wood: #443b3b; --chalet-rail: #302a31; --chalet-shadow: #4e657d;
+  --chalet-wood: #5e5957; --chalet-rail: #3b3736; --chalet-shadow: #4e657d;
 }
 .chalet-shadow { fill: var(--chalet-shadow); opacity: .4; }
 .chalet-wall { fill: var(--chalet-wall); }
@@ -853,3 +853,15 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
 
 .hero.has-snow-trail .trotter.bear, .hero.has-snow-trail .trotter.cub,
 .hero.has-snow-trail .winter-slider { offset-anchor: 50% 97%; }
+
+.chalet-rear-eave { fill: var(--chalet-eave); }
+.chalet-deck-return { fill: var(--chalet-side); }
+.chalet-baluster { fill: #86817c; }
+.night .chalet-baluster { fill: #8c837b; }
+.trotter .critter-svg { transition: filter .28s ease-out; }
+.night .trotter.by-chalet .critter-svg { filter: drop-shadow(0 -.55px .8px rgba(255, 183, 119, .64)); }
+.trotter.by-chalet .head { transform: rotate(-2.5deg); }
+.trotter.cub.by-chalet .head { transform: rotate(-2.5deg) scale(1.08); }
+@media (prefers-reduced-motion: reduce) {
+  .trotter .critter-svg { transition: none; }
+}
