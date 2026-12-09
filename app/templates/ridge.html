@@ -90,9 +90,26 @@
         <clipPath id="chalet-outline">
           <path d="M0 544 715 263Q721 260 727 265L1025 512l7 10 1 14-11 3-1 35 15 3 3 57-7 29 9 1 2 41-44 8-43 14-32 17-43 10-35 9-87 14-54 6-41 4-47 9-43-1-49-5-45-8-36-2-46-8-42-10-40-12-35-5-42-11-39-13L0 732Z"/>
         </clipPath>
+        {% if not scene.night %}
+          <filter id="chalet-daylight" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+            <!-- Target amber light while keeping roof lines and window frames from the original. -->
+            <feColorMatrix in="SourceGraphic" result="lamp-glow" values="
+              0 0 0 0 0
+              0 0 0 0 0
+              0 0 0 0 0
+              5.7 0 -5.7 0 -.91"/>
+            <feColorMatrix in="SourceGraphic" result="cool-reflection" values="
+              .15 .25 .05 0 .015
+              .17 .29 .06 0 .068
+              .18 .31 .08 0 .11
+              0 0 0 1 0"/>
+            <feComposite in="cool-reflection" in2="lamp-glow" operator="in" result="unlit-glass"/>
+            <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="unlit-glass"/></feMerge>
+          </filter>
+        {% endif %}
       </defs>
       <image href="{{ url_for('static', path='chalet-illustration.webp') }}"
-             width="1152" height="864" clip-path="url(#chalet-outline)"/>
+             width="1152" height="864" clip-path="url(#chalet-outline)"{% if not scene.night %} filter="url(#chalet-daylight)"{% endif %}/>
     </svg>
   </g>
   <path class="ridge-footpath" d="M0 252C126 251 283 239 421 246S623 253 778 249 1012 242 1142 247 1312 254 1440 245" fill="none" stroke="none"/>
