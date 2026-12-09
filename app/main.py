@@ -61,8 +61,8 @@ app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 
 
 MANIFEST = {
-    "name": "Anne's Snow Report",
-    "short_name": "Snow Report",
+    "name": "Anne’s Snow Report",
+    "short_name": "Anne’s Snow Report",
     "description": "Snow, forecasts, I-70 and airport status for Vail, Colorado",
     "start_url": "/",
     "scope": "/",
