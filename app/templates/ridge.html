@@ -46,7 +46,9 @@
     <use href="#ridge-grove" transform="translate(1304 199) scale(.82)"/>
     <use href="#ridge-grove" transform="translate(1387 176) scale(1.16)"/>
   </g>
-  <path fill="url(#ridge-foreground)" d="M0 226 C98 214 180 225 251 214 S397 231 470 226 607 218 684 231 803 242 889 232 1012 218 1073 220 1254 217 1321 219 1398 205 1440 213V260H0Z"/>
+  {% set snowbank_edge = "M0 226 C98 214 180 225 251 214 S397 231 470 226 607 218 684 231 803 242 889 232 1012 218 1073 220 1254 217 1321 219 1398 205 1440 213" %}
+  <path fill="url(#ridge-foreground)" d="{{ snowbank_edge }}V260H0Z"/>
+  <path class="ridge-footpath" d="{{ snowbank_edge }}" transform="translate(0 7)" fill="none" stroke="none"/>
   <g class="ridge-cabin" transform="translate(912 225)">
     <path class="yard-cabin-wall" d="M0-14H28V0H0Z"/>
     <path class="yard-cabin-roof" d="M-4-14 14-28 32-14 28-12 14-23 0-12Z"/>

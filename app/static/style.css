@@ -214,7 +214,7 @@ h2 { margin: 0; font-size: 1.15rem; font-weight: 650; letter-spacing: -.01em; }
   --ridge-shade: #627d9b; --ridge-detail: #bbd3ec; --ridge-drift: #6d879f; }
 
 /* ---------- layout & cards ---------- */
-main { max-width: 1100px; margin: -40px auto 0; padding: 0 16px; position: relative; }
+main { max-width: 1100px; margin: 0 auto; padding: 0 16px; position: relative; }
 .card { background: var(--card); border: 1px solid rgba(255, 255, 255, .6); border-radius: var(--radius);
   box-shadow: var(--shadow); padding: 20px; margin-bottom: 16px;
   backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); }
@@ -434,7 +434,7 @@ footer p { background: var(--card); border-radius: 12px; padding: 12px 16px; bac
 .critter-svg .headtilt, .critter-svg .ear { transform-box: fill-box; }
 
 /* trotting along the skyline */
-.trotter { position: absolute; left: 0; z-index: 2; width: 140px; cursor: pointer;
+.trotter { position: absolute; left: 0; bottom: 24px; z-index: 2; width: 140px; cursor: pointer;
   animation: trot-right var(--dur, 15s) linear both; filter: drop-shadow(0 4px 6px rgba(15, 23, 42, .18)); }
 .trotter.leftward { animation-name: trot-left; }
 .trotter.fox { width: 124px; }
@@ -722,4 +722,59 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
   .night.scene-clear .shooting-star, .powder-burst, .winter-slider, .critter-print { display: none; }
   .fox-trail-reveal, .trotter.petted .tail, .pet-heart { animation: none; }
   .pet-heart { opacity: 1; transform: translate(var(--drift), -12px); }
+}
+
+/* Vail events calendar */
+.vail-events-range { margin: 2px 0 0; }
+.vail-event-notes { padding-left: 20px; }
+.vail-event-dates { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 0 0 16px; }
+.vail-event-date { display: grid; place-items: center; align-content: center; min-height: 66px;
+  padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft);
+  color: var(--muted); font-size: .73rem; text-align: center; }
+.vail-event-date:hover { background: var(--blue-soft); text-decoration: none; }
+.vail-event-date:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.vail-event-date time { color: var(--ink); font-size: 1.02rem; font-weight: 700; }
+.vail-event-today { background: var(--blue-soft); border-color: var(--blue); }
+.vail-event-agenda { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
+.vail-event-day { min-width: 0; padding: 11px 0; border-top: 1px solid var(--line); }
+.vail-event-day:target { border-top-color: var(--blue); }
+.vail-event-day:target h3 { color: var(--blue); }
+.vail-event-day h3 { margin: 0 0 5px; font-size: .93rem; }
+.vail-event-day p { margin: 0; }
+.vail-event-day ul { margin: 0; padding: 0; list-style: none; }
+.vail-event-day li { display: grid; grid-template-columns: minmax(84px, 8.2rem) minmax(0, 1fr);
+  align-items: baseline; gap: 8px; margin: 0; padding: 5px 0; }
+.vail-event-time, .vail-event-detail { font-size: .79rem; color: var(--muted); }
+.vail-event-detail { display: block; overflow-wrap: anywhere; }
+.vail-event-day li a { font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+.vail-event-sources { display: flex; flex-wrap: wrap; gap: 3px 9px; margin: 10px 0 0; }
+@media (max-width: 650px) {
+  .vail-event-agenda { grid-template-columns: 1fr; }
+}
+@media (max-width: 450px) {
+  .vail-event-dates { gap: 3px; }
+  .vail-event-date { min-height: 59px; font-size: .67rem; }
+  .vail-event-count-label { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); }
+  .vail-event-day li { grid-template-columns: minmax(77px, 6.6rem) minmax(0, 1fr); }
+}
+
+/* Follow the drawn snowbank with the paws anchored near the bottom of the SVG. */
+.ridge-footpath { pointer-events: none; }
+.hero.has-snow-trail .trotter, .hero.has-snow-trail .winter-slider { top: 0; left: 0; bottom: auto;
+  offset-path: var(--ridge-trail); offset-rotate: 0deg; offset-anchor: 50% 95%; }
+.hero.has-snow-trail .trotter { animation-name: ridge-right; }
+.hero.has-snow-trail .trotter.leftward { animation-name: ridge-left; }
+.hero.has-snow-trail .winter-slider { animation-name: ridge-slide; }
+.hero.has-snow-trail .winter-slider.pond-skim { animation-name: ridge-skim; }
+@keyframes ridge-right { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes ridge-left { from { offset-distance: 100%; } to { offset-distance: 0%; } }
+@keyframes ridge-slide {
+  0% { opacity: 0; offset-distance: 30%; transform: rotate(3deg); }
+  16%, 79% { opacity: 1; }
+  100% { opacity: 0; offset-distance: 70%; transform: rotate(9deg); }
+}
+@keyframes ridge-skim {
+  0% { opacity: 0; offset-distance: 22%; transform: rotate(-4deg); }
+  20%, 82% { opacity: 1; }
+  100% { opacity: 0; offset-distance: 72%; transform: rotate(5deg); }
 }

@@ -12,6 +12,7 @@ One public page for Vail, Colorado and nearby ski areas (Beaver Creek, Copper Mo
 - Season so far: new snow vs. the 10-season average, biggest storm, days since the last 4″+ day
 - Drive time from EGE to West Vail on the airport button
 - Backcountry avalanche danger for the Vail & Summit County zone (CAIC, via avalanche.org)
+- Rolling two-week Vail events calendar from Discover Vail and Vail Public Library
 - Add to Home Screen on phones
 - Links to each resort's cams, CDOT road cameras and the EGE flight board
 

@@ -9,12 +9,12 @@ from pathlib import Path
 
 import httpx
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
 
-from app import airport, avalanche, chart, drive, i70, snow_history, weather
+from app import airport, avalanche, chart, drive, events, i70, snow_history, weather
 from app.cache import Cached
 from app.places import EXTRA_LINKS, PLACES
 
@@ -38,6 +38,8 @@ def _setup_caches():
     caches["airport"] = Cached("the FAA", 5 * 60, lambda: airport.fetch_airport(client))
     caches["models"] = Cached("the forecast models", 60 * 60, lambda: weather.fetch_models(client, PLACES[0]))
     caches["avalanche"] = Cached("the avalanche forecast", 30 * 60, lambda: avalanche.fetch_avalanche(client))
+    caches["vail_events"] = Cached("Discover Vail", 30 * 60, lambda: events.fetch_discover(client))
+    caches["library_events"] = Cached("Vail Public Library", 30 * 60, lambda: events.fetch_library(client))
     if COTRIP_API_KEY:
         caches["i70"] = Cached("CDOT", 5 * 60, lambda: i70.fetch_i70(client, COTRIP_API_KEY))
         caches["drive"] = Cached("CDOT travel times", 5 * 60, lambda: drive.fetch_drive(client, COTRIP_API_KEY))
@@ -86,6 +88,11 @@ async def health():
     return "ok"
 
 
+@app.get("/events")
+async def vail_events():
+    return RedirectResponse("/#vail-events")
+
+
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request, measure: str = "depth", compare: str = "", sky: str = ""):
     """`sky` lets you preview a background, e.g. /?sky=snow or /?sky=clear-night"""
@@ -95,7 +102,10 @@ async def home(request: Request, measure: str = "depth", compare: str = "", sky:
 
     keys = list(caches)
     results = dict(zip(keys, await asyncio.gather(*(caches[k].get() for k in keys))))
-    errors = [err for _, err in results.values() if err]
+    errors = [err for key, (_, err) in results.items() if err and key not in events.SOURCES]
+    event_feeds = {key: results.get(key, (None, None))[0] for key in events.SOURCES}
+    event_days = events.calendar(events.vail_today(), event_feeds["vail_events"] or [], event_feeds["library_events"] or [])
+    event_notes = [caches[key].error for key in events.SOURCES if key in caches and caches[key].error]
 
     places = []
     for p in PLACES:
@@ -176,4 +186,8 @@ async def home(request: Request, measure: str = "depth", compare: str = "", sky:
         "places": PLACES,
         "scene": scene,
         "vail_closing_date": VAIL_CLOSING_DATE,
+        "event_days": event_days,
+        "event_notes": event_notes,
+        "event_sources": events.SOURCES.values(),
+        "event_feeds_available": any(feed is not None for feed in event_feeds.values()),
     })

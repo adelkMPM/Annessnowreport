@@ -1,0 +1,54 @@
+<section class="card vail-events" id="vail-events" aria-labelledby="vail-events-title">
+  <div class="card-head">
+    <div>
+      <h2 id="vail-events-title">Vail events</h2>
+      <p class="small vail-events-range">{{ event_days[0].label }} – {{ event_days[-1].label }} · Mountain Time</p>
+    </div>
+  </div>
+  {% if event_notes %}
+    <ul class="vail-event-notes small" aria-label="Calendar updates">
+      {% for note in event_notes %}<li>{{ note }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+  {% if event_feeds_available %}
+    <nav class="vail-event-dates" aria-label="Jump to an event date">
+      {% for day in event_days %}
+        <a class="vail-event-date{% if day.today %} vail-event-today{% endif %}" href="#vail-event-{{ day.id }}"
+           {% if day.today %}aria-current="date"{% endif %}>
+          <span>{{ day.weekday }}</span>
+          <time datetime="{{ day.id }}" aria-label="{{ day.label }}">{{ day.date.day }}</time>
+          <span>{{ day.entries|length }} <span class="vail-event-count-label">{{ 'event' if day.entries|length == 1 else 'events' }}</span></span>
+        </a>
+      {% endfor %}
+    </nav>
+    <div class="vail-event-agenda">
+      {% for day in event_days %}
+        <section class="vail-event-day" id="vail-event-{{ day.id }}" aria-labelledby="vail-heading-{{ day.id }}">
+          <h3 id="vail-heading-{{ day.id }}"><time datetime="{{ day.id }}">{{ day.label }}</time></h3>
+          {% if day.entries %}
+            <ul>
+              {% for item in day.entries %}
+                <li>
+                  <span class="vail-event-time">{{ item.time }}</span>
+                  <div>
+                    <a href="{{ item.event.url }}">{{ item.event.title }}</a>
+                    {% if item.event.detail %}<span class="vail-event-detail">{{ item.event.detail }}</span>{% endif %}
+                    {% if item.event.location %}<span class="vail-event-detail">{{ item.event.location }}</span>{% endif %}
+                  </div>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="small">No events listed.</p>
+          {% endif %}
+        </section>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>The event feeds are unavailable right now. Check the source calendars for upcoming events.</p>
+  {% endif %}
+  <p class="small vail-event-sources">
+    {% for label, url in event_sources %}<a href="{{ url }}">{{ label }}</a><span aria-hidden="true">·</span>{% endfor %}
+    <a href="https://www.vail.gov/government/calendar-month-view">Town of Vail calendar</a>
+  </p>
+</section>

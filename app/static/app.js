@@ -183,6 +183,40 @@
   // They show up at random: trotting along the mountains at the top, or peeking
   // over the edge of a section. Click them to say hi. Click the snowflake logo to call one.
   var hero = document.querySelector(".hero");
+  // Convert the SVG snowbank to a shared CSS motion path in hero coordinates.
+  var footpath = hero && hero.querySelector(".ridge-footpath");
+  if (footpath && CSS.supports("offset-path", 'path("M0 0L1 1")')) {
+    var alignSnowTrail = function () {
+      var matrix = footpath.getScreenCTM();
+      if (!matrix || !hero.clientWidth) return;
+      var bounds = hero.getBoundingClientRect();
+      var length = footpath.getTotalLength();
+      var samples = Array.from({ length: 97 }, function (_, i) {
+        var point = footpath.getPointAtLength(length * i / 96).matrixTransform(matrix);
+        return { x: point.x - bounds.left, y: point.y - bounds.top };
+      });
+      var width = hero.clientWidth;
+      var visible = samples.filter(function (point) { return point.x > 0 && point.x < width; });
+      var groundAt = function (x) {
+        var next = samples.findIndex(function (point) { return point.x >= x; });
+        if (next < 0) return samples[samples.length - 1].y;
+        if (next === 0) return samples[0].y;
+        var left = samples[next - 1], right = samples[next];
+        return left.y + (right.y - left.y) * (x - left.x) / (right.x - left.x);
+      };
+      visible.unshift({ x: -94, y: groundAt(0) }, { x: 0, y: groundAt(0) });
+      visible.push({ x: width, y: groundAt(width) }, { x: width + 94, y: groundAt(width) });
+      var path = visible.map(function (point, i) {
+        return (i === 0 ? "M" : "L") + point.x.toFixed(1) + " " + point.y.toFixed(1);
+      }).join(" ");
+      hero.style.setProperty("--ridge-trail", 'path("' + path + '")');
+      hero.classList.add("has-snow-trail");
+    };
+    alignSnowTrail();
+    if (window.ResizeObserver) new ResizeObserver(alignSnowTrail).observe(hero);
+    else window.addEventListener("resize", alignSnowTrail);
+  }
+
   var rand = function (a, b) { return a + Math.random() * (b - a); };
   var pick = function (arr) { return arr[Math.floor(Math.random() * arr.length)]; };
   var drawing = function (id) {
@@ -348,11 +382,10 @@
   };
 
   // one animal walking across the skyline
-  var walker = function (kind, drawingKind, dir, bottom, dur, delay, extraClass) {
+  var walker = function (kind, drawingKind, dir, dur, delay, extraClass) {
     var el = document.createElement("div");
     el.className = "trotter " + kind + (dir === "left" ? " leftward" : "") + (extraClass ? " " + extraClass : "");
     el.appendChild(drawing("tpl-" + drawingKind + "-side"));
-    el.style.bottom = bottom + "px";
     el.style.setProperty("--dur", dur + "s");
     el.style.animationDelay = delay + "s";
     el.addEventListener("click", function () {
@@ -374,15 +407,14 @@
     if (!hero) return;
     kind = kind || (Math.random() < .2 ? "bears" : pick(["dog", "fox"]));
     var dir = Math.random() < .5 ? "left" : "right";
-    var bottom = rand(48, 70);
     if (kind === "bears") {
       var dur = rand(20, 24);
-      walker("bear", "bear", dir, bottom, dur, 0);
+      walker("bear", "bear", dir, dur, 0);
       // cubs trail behind mama, one a little more eager than the others
-      [1.6, 2.9, 4.1].forEach(function (lag) { walker("cub", "bear", dir, bottom - 2, dur, lag + rand(-.15, .15)); });
+      [1.6, 2.9, 4.1].forEach(function (lag) { walker("cub", "bear", dir, dur, lag + rand(-.15, .15)); });
       return;
     }
-    walker(kind, kind, dir, bottom, kind === "fox" ? rand(8, 11) : rand(13, 17), 0);
+    walker(kind, kind, dir, kind === "fox" ? rand(8, 11) : rand(13, 17), 0);
   };
 
   var peek = function () {
@@ -437,7 +469,7 @@
           burst.appendChild(flake);
         }
         hero.appendChild(burst);
-        walker("dog", "dog", Math.random() < .5 ? "left" : "right", 57, 4.8, 0, "zoomie");
+        walker("dog", "dog", Math.random() < .5 ? "left" : "right", 4.8, 0, "zoomie");
         storageSet("snow-report:powder-party", ymd);
         setTimeout(function () { burst.remove(); }, 2000);
       }, 600);
