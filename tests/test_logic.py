@@ -286,3 +286,38 @@ def test_drive_nice_name():
     assert drive.nice_name("070W260 DEN/C-470 (VMS) to Vail") == "Denver → Vail"
     assert drive.nice_name("Eagle to Vail") == "Eagle → Vail"
     assert drive.nice_name("Silverthorne") == "Silverthorne"
+
+
+def _segment(conditions, name="I-70, between Exit 205: Silverthorne and Exit 228: Georgetown"):
+    return {"type": "Feature", "properties": {
+        "name": name, "routeName": "I-70", "primaryMP": 212.5, "secondaryMP": 226.9,
+        "currentConditions": conditions}}
+
+
+def test_road_conditions_use_reported_condition_not_forecast():
+    forecast = {"conditionId": 47, "conditionDescription": "forecast text included", "sourceType": "NDFD",
+                "additionalData": "Patchy Blowing Snow. Wind gusts of up to 40 mph are expected."}
+    dry = {"conditionId": 17, "conditionDescription": "3 - dry", "sourceType": "OPERATOR"}
+    icy = {"conditionId": 5, "conditionDescription": "icy spots", "sourceType": "OPERATOR"}
+    # dry road with a snowy forecast: no alert (this was the false alarm)
+    assert i70.to_alert("roadConditions", _segment([forecast, dry])) is None
+    a = i70.to_alert("roadConditions", _segment([icy, forecast]))
+    assert a["level"] == "caution"
+    assert a["text"] == "Icy spots. Forecast: Patchy Blowing Snow. Wind gusts of up to 40 mph are expected."
+    assert a["where"] == "Between Exit 205: Silverthorne and Exit 228: Georgetown"
+    # west of Eagle (mile 100): ignored
+    far = _segment([icy]); far["properties"]["primaryMP"], far["properties"]["secondaryMP"] = 100, 110
+    assert i70.to_alert("roadConditions", far) is None
+
+
+def test_drive_real_cdot_shape():
+    data = {"type": "FeatureCollection", "features": [
+        {"properties": {"name": "070E177 Vail (VMS) to DEN/C-470", "travelTime": 4680,
+                        "segmentParts": [{"route": "I-70E", "startMarker": 177.0, "endMarker": 259.8}]}},
+        {"properties": {"name": "070W260 DEN/C-470 (VMS) to Vail", "travelTime": 4980,
+                        "segmentParts": [{"route": "I-70W", "startMarker": 260.0, "endMarker": 177.0}]}},
+    ]}
+    h = drive.headline(drive.routes(data))
+    # westbound wins; 4980 s = 83 min; usual = 83 miles at 60 mph = 83 min
+    assert h["name"] == "Denver → Vail"
+    assert h["now"] == "1 hr 23 min" and h["usual"] == "1 hr 23 min" and h["slow"] is False

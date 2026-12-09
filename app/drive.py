@@ -48,6 +48,21 @@ def fmt(minutes: float | None) -> str:
     return f"{m // 60} hr {m % 60:02d} min" if m % 60 else f"{m // 60} hr"
 
 
+# CDOT gives only the current time. For "usually", assume ~60 mph through the
+# mountains over the route's mile markers.
+USUAL_MPH = 60
+
+
+def usual_from_miles(p: dict) -> float | None:
+    miles = 0.0
+    for part in p.get("segmentParts") or []:
+        try:
+            miles += abs(float(part["endMarker"]) - float(part["startMarker"]))
+        except (KeyError, TypeError, ValueError):
+            return None
+    return miles / USUAL_MPH * 60 if miles else None
+
+
 def routes(data) -> list[dict]:
     out = []
     for item in features(data):
@@ -59,6 +74,8 @@ def routes(data) -> list[dict]:
         usual = next((m for m in (_minutes(p.get(k)) for k in USUAL_KEYS) if m is not None), None)
         if now is None:
             continue
+        if usual is None:
+            usual = usual_from_miles(p)
         out.append({"name": name.strip(), "now": now, "usual": usual})
     return out
 
@@ -111,9 +128,10 @@ def headline(found: list[dict]) -> dict | None:
         return None
 
     def score(r):
-        n = r["name"].lower()
-        return (("vail" in n) * 4 + any(w in n for w in ("denver", "golden", "470")) * 2
-                + ("west" in n or "wb" in n), r["now"])
+        # "<start> to <end>": we want routes that END at Vail and START near Denver
+        start, _, end = r["name"].lower().partition(" to ")
+        return (("vail" in end) * 4 + any(w in start for w in ("den", "c-470", "golden", "kipling")) * 2
+                + ("070w" in start), r["now"])
 
     return _show(max(found, key=score))
 

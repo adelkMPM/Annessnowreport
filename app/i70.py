@@ -19,8 +19,8 @@ WEST_MM, EAST_MM = 145, 285
 LON_W, LON_E, LAT_S, LAT_N = -106.85, -104.85, 39.40, 39.90
 
 ROUTE_KEYS = ("routeName", "route", "roadName", "road", "primaryRoute")
-MARKER_KEYS = ("startMarker", "endMarker", "startMileMarker", "endMileMarker",
-               "mileMarker", "milepost", "startMile", "endMile")
+MARKER_KEYS = ("startMarker", "endMarker", "primaryMP", "secondaryMP", "startMileMarker",
+               "endMileMarker", "mileMarker", "milepost", "startMile", "endMile")
 TEXT_KEYS = ("travelerInformationMessage", "description", "headline", "message",
              "comment", "summary", "name")
 
@@ -112,7 +112,50 @@ def classify(text: str) -> str:
     return "info"
 
 
+# Road condition codes CDOT uses for the weather forecast note on each stretch
+# ("forecast text included"); that's a forecast, not what the road is like now.
+FORECAST_CONDITION = 47
+
+
+def road_condition(props: dict) -> tuple[str, str]:
+    """From a roadConditions segment: what operators report the road is like
+    now (e.g. "Icy spots, Snow packed"), and the weather forecast note, if any."""
+    now, forecast = [], ""
+    for c in props.get("currentConditions") or []:
+        if not isinstance(c, dict):
+            continue
+        if c.get("conditionId") == FORECAST_CONDITION or c.get("sourceType") == "NDFD":
+            if isinstance(c.get("additionalData"), str):
+                forecast = c["additionalData"].strip()
+            continue
+        desc = c.get("conditionDescription")
+        if isinstance(desc, str) and desc.strip():
+            desc = re.sub(r"^\s*\d+\s*-\s*", "", desc).strip()  # "3 - dry" -> "dry"
+            now.append(desc[:1].upper() + desc[1:])
+    return ", ".join(now), forecast
+
+
+def segment_alert(item: dict) -> dict | None:
+    """A roadConditions segment becomes an alert only when the reported road
+    condition (not the forecast) is closed, chain/traction law, or wintry."""
+    props = _props(item)
+    if not is_i70(props) or not in_corridor(item):
+        return None
+    now, forecast = road_condition(props)
+    if not now:
+        return None
+    level = classify(now)
+    if level == "info":
+        return None
+    where = props.get("name") if isinstance(props.get("name"), str) else ""
+    where = re.sub(r"^I-70,\s*", "", where)
+    text = now + (f". Forecast: {forecast}" if forecast else "")
+    return {"level": level, "text": text, "where": where[:1].upper() + where[1:], "direction": ""}
+
+
 def to_alert(feed: str, item: dict) -> dict | None:
+    if feed == "roadConditions" and "currentConditions" in _props(item):
+        return segment_alert(item)
     props = _props(item)
     if not is_i70(props) or not in_corridor(item):
         return None

@@ -79,15 +79,6 @@ async def manifest():
     return JSONResponse(MANIFEST, media_type="application/manifest+json")
 
 
-@app.get("/cdot-shape-temp")
-async def cdot_shape_temp():
-    """TEMPORARY, see app/cdot_debug.py."""
-    from app import cdot_debug
-    if not COTRIP_API_KEY:
-        return JSONResponse({"error": "no key"})
-    return JSONResponse(await cdot_debug.shape(client, COTRIP_API_KEY))
-
-
 @app.get("/health", response_class=PlainTextResponse)
 async def health():
     return "ok"
