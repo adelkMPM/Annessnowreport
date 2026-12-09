@@ -158,12 +158,14 @@ async def home(request: Request, measure: str = "depth", compare: str = "", sky:
     drive_info = (results["drive"][0] if "drive" in results else None) or {"denver": None, "ege": drive.from_airport([])}
 
     scene = main_w["scene"] if main_w else {"name": "cloudy", "night": False}
+    sky_preview = False
     if sky:  # preview override
         name, _, when = sky.partition("-")
         if name == "heavy":
             name, _, when = "heavy-snow", "", when.replace("snow", "").strip("-")
         if name in set(weather.SCENES.values()):
             scene = {"name": name, "night": when == "night"}
+            sky_preview = True
 
     return templates.TemplateResponse(request, "index.html", {
         "main": places[0],
@@ -184,6 +186,7 @@ async def home(request: Request, measure: str = "depth", compare: str = "", sky:
         "links": EXTRA_LINKS,
         "places": PLACES,
         "scene": scene,
+        "sky_preview": sky_preview,
         "vail_closing_date": VAIL_CLOSING_DATE,
         "event_days": event_days,
         "event_notes": event_notes,

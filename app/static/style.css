@@ -124,6 +124,15 @@ h2 { margin: 0; font-size: 1.15rem; font-weight: 650; letter-spacing: -.01em; }
 .scene-rain .cloud { --cloud-tint: rgba(176, 199, 218, .69); }
 .scene-storm .cloud { --cloud-tint: rgba(110, 131, 158, .66); }
 .night .cloud { --cloud-tint: rgba(119, 146, 174, .42); }
+.night.scene-cloudy .cloud { --cloud-tint: rgba(140, 166, 190, .64); }
+.night.scene-cloudy .clouds::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: min(420px, 70vh);
+  mask-image: linear-gradient(#000 60%, transparent);
+  background:
+    radial-gradient(ellipse at 14% 46%, rgba(130, 154, 177, .35), transparent 57%),
+    radial-gradient(ellipse at 78% 20%, rgba(152, 173, 194, .35), transparent 58%),
+    radial-gradient(ellipse at 61% 68%, rgba(102, 128, 154, .4), transparent 60%);
+}
 
 /* fog */
 .scene-fog .fogbank { display: block; }
@@ -493,6 +502,8 @@ svg.chart.compact .ylab, svg.chart.compact .xlab { font-size: 15px; }
 
 /* ---------- wind, drive time, avalanche ---------- */
 .now-sub { font-size: .92rem; opacity: .85; margin-top: 2px; }
+.sky-preview { margin-bottom: 0; }
+.sky-preview a { margin-inline-start: 6px; color: inherit; text-decoration: underline; }
 .day { position: relative; }
 .days { padding-top: 10px; }
 .dmeta.gusty { color: var(--amber); font-weight: 700; }
@@ -592,8 +603,6 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
 .moon svg { width: 100%; height: 100%; overflow: visible; }
 .moon-disc { fill: #576f87; opacity: .52; }
 .moon-light { fill: #fff4d8; filter: drop-shadow(0 0 9px rgba(248, 230, 191, .34)); }
-.night .stars { display: block; opacity: .42; }
-.night.scene-clear .stars, .night.scene-partly .stars { opacity: .9; }
 .shooting-star { display: none; pointer-events: none; }
 .night.scene-clear .shooting-star { display: block; position: absolute; right: 18vw; top: 110px;
   width: clamp(40px, 8vw, 106px); height: 2px; border-radius: 50%;
@@ -707,6 +716,7 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
 .yard-reading.is-unavailable { font-size: .87rem; font-weight: 600; letter-spacing: 0; }
 .winter-yard-art { display: block; width: 100%; height: auto; background: linear-gradient(var(--yard-sky), var(--yard-sky-low)); }
 .yard-sky-disk { fill: var(--yard-sun); opacity: .91; }
+.scene-cloudy .yard-sky-disk { display: none; }
 .yard-mountains { fill: var(--yard-ridge); }
 .yard-mountain-snow { fill: var(--yard-ridge-snow); }
 .yard-hills { fill: var(--yard-hill); }

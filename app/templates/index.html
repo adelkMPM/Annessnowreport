@@ -6,7 +6,7 @@
   <title>Anne’s Snow Report</title>
   <meta name="description" content="Snow, forecasts, I-70 and EGE airport status for Vail, Colorado and nearby ski areas.">
   <meta name="color-scheme" content="light dark">
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=31">
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=32">
   <link rel="icon" href="{{ url_for('static', path='icons/anne.svg') }}" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="{{ url_for('static', path='icons/anne-180.png') }}">
@@ -95,7 +95,12 @@
           <div class="now-temp">{{ main.w.temp }}°</div>
           <div class="now-text">{{ main.w.text }}{% if main.w.feels is not none %} · feels like {{ main.w.feels }}°{% endif %}</div>
           <div class="now-sub">Wind {{ main.w.wind }} mph{% if main.w.gust is not none %}, gusts {{ main.w.gust }}{% endif %}</div>
-          {% if scene.night %}<div class="now-sub moon-caption" hidden></div>{% endif %}
+          {% if sky_preview %}
+            <p class="now-sub sky-preview">Sky preview · {{ scene.name|replace('-', ' ')|capitalize }}{% if scene.night %} night{% endif %}
+              <a href="{{ request.url.remove_query_params('sky') }}">Show live sky</a>
+            </p>
+          {% endif %}
+          {% if scene.night and scene.name in ('clear', 'partly') %}<div class="now-sub moon-caption" hidden></div>{% endif %}
           {% if main.w.sun %}
             <div class="now-sub sun">
               <span class="sun-times">{{ icon("clear", "tiny") }} Sunrise {{ main.w.sun.rise }} · Sunset {{ main.w.sun.set }}</span>
