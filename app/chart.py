@@ -84,3 +84,92 @@ def line_chart(lines: list[dict], unit: str, marker: int | None = None, compact:
     parts.append(f'<line class="hover-line" x1="0" x2="0" y1="{top}" y2="{top + h}" visibility="hidden"/>')
     parts.append("</svg>")
     return "".join(parts)
+
+
+def _hour_label(t) -> str:
+    return {0: "mid", 12: "noon"}.get(t.hour) or (f"{t.hour % 12}{'a' if t.hour < 12 else 'p'}")
+
+
+def hourly_chart(hours: list[dict], compact: bool = False) -> str:
+    """Next 48 hours: blue bars for snow per hour, an orange temperature line,
+    night hours shaded. Each hour has a hover/tap label."""
+    if not hours:
+        return ""
+    if compact:
+        width, height, left, right, top, bottom = 420, 250, 34, 8, 30, 40
+    else:
+        width, height, left, right, top, bottom = 900, 230, 44, 12, 30, 40
+    w, h = width - left - right, height - top - bottom
+    n = len(hours)
+    slot = w / n
+    snow = [hr["snow"] for hr in hours]
+    smax = max(0.5, math.ceil(max(snow) / 0.25) * 0.25)
+    temps = [hr["temp"] for hr in hours if hr["temp"] is not None]
+    tlo, thi = (min(temps), max(temps)) if temps else (0, 1)
+    tlo, thi = tlo - 4, thi + 4
+
+    def x(i):
+        return left + i * slot
+
+    def ysnow(v):
+        return top + (1 - v / smax) * h
+
+    def ytemp(v):
+        return top + 6 + (1 - (v - tlo) / (thi - tlo)) * (h * .55)
+
+    parts = [f'<svg viewBox="0 0 {width} {height}" class="hourly{" compact" if compact else ""}" role="img" '
+             f'aria-label="Snow and temperature for the next 48 hours">']
+    # night shading (5 pm to 7 am)
+    i = 0
+    while i < n:
+        if hours[i]["time"].hour >= 17 or hours[i]["time"].hour < 7:
+            j = i
+            while j < n and (hours[j]["time"].hour >= 17 or hours[j]["time"].hour < 7):
+                j += 1
+            parts.append(f'<rect class="hc-night" x="{x(i):.1f}" y="{top}" width="{(j - i) * slot:.1f}" height="{h}"/>')
+            i = j
+        else:
+            i += 1
+    # snow scale
+    for v in (0, smax / 2, smax):
+        yy = ysnow(v)
+        parts.append(f'<line class="hc-grid" x1="{left}" x2="{width - right}" y1="{yy:.1f}" y2="{yy:.1f}"/>')
+        label = "0" if v == 0 else f'{v:g}″'
+        parts.append(f'<text class="hc-axis" x="{left - 6}" y="{yy + 4:.1f}" text-anchor="end">{label}</text>')
+    parts.append(f'<text class="hc-axis" x="2" y="{top - 12}">snow per hour</text>')
+    # snow bars
+    for i, hr in enumerate(hours):
+        if hr["snow"] > 0:
+            yy = ysnow(hr["snow"])
+            parts.append(f'<rect class="hc-bar" x="{x(i) + slot * .15:.1f}" y="{yy:.1f}" '
+                         f'width="{slot * .7:.1f}" height="{top + h - yy:.1f}" rx="1.5"/>')
+    # temperature line, labelled every 6 hours
+    pts = [(x(i) + slot / 2, ytemp(hr["temp"])) for i, hr in enumerate(hours) if hr["temp"] is not None]
+    if pts:
+        parts.append('<polyline class="hc-temp" points="' + " ".join(f"{a:.1f},{b:.1f}" for a, b in pts) + '"/>')
+    for i, hr in enumerate(hours):
+        if hr["temp"] is not None and hr["time"].hour % 6 == 0:
+            cx, cy = x(i) + slot / 2, ytemp(hr["temp"])
+            parts.append(f'<circle class="hc-dot" cx="{cx:.1f}" cy="{cy:.1f}" r="3"/>')
+            parts.append(f'<text class="hc-tlabel" x="{cx:.1f}" y="{cy - 8:.1f}" text-anchor="middle">{hr["temp"]}°</text>')
+    # time labels: every 6 hours, day names at midnight
+    every = 12 if compact else 6
+    for i, hr in enumerate(hours):
+        t = hr["time"]
+        if t.hour % every == 0:
+            parts.append(f'<line class="hc-tick" x1="{x(i):.1f}" x2="{x(i):.1f}" y1="{top + h}" y2="{top + h + 5}"/>')
+            parts.append(f'<text class="hc-axis" x="{x(i):.1f}" y="{top + h + 17}" text-anchor="middle">{_hour_label(t)}</text>')
+        if t.hour == 0 or i == 0:
+            parts.append(f'<text class="hc-day" x="{x(i) + 2:.1f}" y="{top + h + 34}">{"Now" if i == 0 else f"{t:%a}"}</text>')
+    # hover/tap labels for each hour
+    for i, hr in enumerate(hours):
+        t = hr["time"]
+        bits = [f'{t:%a} {t.hour % 12 or 12} {"AM" if t.hour < 12 else "PM"}', f'{hr["snow"]:g}″ snow']
+        if hr["temp"] is not None:
+            bits.append(f'{hr["temp"]}°')
+        if hr["gust"] is not None:
+            bits.append(f'gusts {hr["gust"]} mph')
+        parts.append(f'<rect class="hc-hit" x="{x(i):.1f}" y="{top}" width="{slot:.1f}" height="{h}">'
+                     f'<title>{escape(", ".join(bits))}</title></rect>')
+    parts.append("</svg>")
+    return "".join(parts)

@@ -323,3 +323,96 @@ def test_drive_real_cdot_shape():
     # westbound wins; 4980 s = 83 min; usual = 83 miles at 60 mph = 83 min
     assert h["name"] == "Denver → Vail"
     assert h["now"] == "1 hr 23 min" and h["usual"] == "1 hr 23 min" and h["slow"] is False
+
+
+# ---------- sunrise, next 48 hours ----------
+
+def test_sun_times():
+    from datetime import date
+    daily = {"time": ["2026-12-07", "2026-12-08"], "sunrise": ["2026-12-07T07:12", "2026-12-08T07:13"],
+             "sunset": ["2026-12-07T16:41", "2026-12-08T16:41"]}
+    # 7:13 AM to 4:41 PM = 9 h 28 m
+    assert weather.sun_times(daily, date(2026, 12, 8)) == {"rise": "7:13 AM", "set": "4:41 PM", "daylight": "9 h 28 m"}
+    assert weather.sun_times({}, date(2026, 12, 8)) is None
+
+
+def test_next_hours_starts_at_current_hour():
+    from datetime import datetime
+    hourly = {"time": ["2026-12-08T16:00", "2026-12-08T17:00", "2026-12-08T18:00", "2026-12-08T19:00"],
+              "snowfall": [9, 0.25, None, 0.5], "temperature_2m": [20, 19.6, 18, 17], "wind_gusts_10m": [5, 6, 7, 8]}
+    hours = weather.next_hours(hourly, datetime(2026, 12, 8, 17, 30), count=2)
+    assert [h["time"].hour for h in hours] == [17, 18]       # 4 pm is past; stops after 2
+    assert [h["snow"] for h in hours] == [0.25, 0]            # missing snow counts as 0
+    assert hours[0]["temp"] == 20 and hours[0]["gust"] == 6
+
+
+# ---------- forecast confidence ----------
+
+def test_agreement_levels():
+    assert weather.agreement([0.2, 0.5, 0.0])[0] == "none"       # nobody has 1"
+    assert weather.agreement([4, 5, 6])[0] == "agree"            # spread 2 <= 45% of 5 = 2.25
+    assert weather.agreement([0.5, 1, 1.5])[0] == "agree"        # spread 1 <= the 1" minimum
+    assert weather.agreement([3, 5, 7])[0] == "mostly"           # spread 4 <= 80% of 5 = 4
+    assert weather.agreement([1, 5, 9])[0] == "disagree"         # spread 8 > 4
+
+
+def test_models_summary():
+    data = {"daily": {
+        "time": ["2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12"],
+        "snowfall_sum_gfs_seamless": [5, 1, 2, 3, 4],
+        "snowfall_sum_ecmwf_ifs025": [5, 2, 2, 2, 0],
+        "snowfall_sum_gem_seamless": [5, None, 2, 2, 2],   # missing a day: left out
+    }}
+    out = weather.models_summary(data)
+    three = out["windows"][0]
+    # today (index 0) is skipped: GFS 1+2+3 = 6, ECMWF 2+2+2 = 6
+    assert three["label"] == "Next 3 days" and three["span"] == "Wed–Fri"
+    assert [(m["short"], m["total"]) for m in three["models"]] == [("GFS", 6), ("ECMWF", 6)]
+    assert three["range"] == "6" and three["level"] == "agree"
+    seven = out["windows"][1]           # only 4 days left in the data: Wed-Sat
+    assert seven["span"] == "Wed–Sat"
+    assert [m["total"] for m in seven["models"]] == [10, 6]
+    assert seven["range"] == "6–10" and [m["bar"] for m in seven["models"]] == [100, 60]
+
+
+# ---------- season so far ----------
+
+def test_season_date_round_trip():
+    from datetime import date
+    for d in (date(2026, 10, 1), date(2026, 12, 8), date(2028, 2, 28), date(2028, 3, 1), date(2027, 6, 30)):
+        assert sh.season_date(sh.season_start_year(d), sh.season_day(d)) == d
+
+
+def test_daily_gains_ignores_wobble_and_long_gaps():
+    vals = [0, 2, 2.5, None, 6, 5, 5.8, None, None, None, None, 20]
+    # +2 (day 1); +0.5 ignored; 2.5 -> 6 across one gap = +3.5 (day 4); +0.8 ignored;
+    # 5.8 -> 20 is 5 days later: too long a gap, ignored
+    assert sh.daily_gains(vals, 11) == [(1, 2), (4, 3.5)]
+    assert sh.daily_gains(vals, 3) == [(1, 2)]
+
+
+def test_season_stats():
+    from datetime import date, timedelta
+    depth = {}
+    # this season (2026-27): 0 on Oct 1, storm of 3+5 = 8" ending Oct 3, then +2" on Oct 6
+    for d, v in [(1, 0), (2, 3), (3, 8), (4, 8), (5, 7), (6, 9)]:
+        depth[date(2026, 10, d)] = v
+    # one past season with 4" by the same date (normal = 4)
+    for d, v in [(1, 0), (2, 4), (3, 4), (4, 4), (5, 4), (6, 4), (7, 4)]:
+        depth[date(2025, 10, d)] = v
+    out = sh.season_stats({"SNWD": depth}, date(2026, 10, 6))
+    assert out["new_snow"] == 10 and out["normal"] == 4 and out["pct"] == 250
+    assert out["storm"] == {"amount": 8, "ending": date(2026, 10, 3)}
+    # last 4"+ day: Oct 3 (+5), 3 days ago
+    assert out["powder"] == {"date": date(2026, 10, 3), "amount": 5, "days_ago": 3}
+    assert out["as_of"] == date(2026, 10, 6)
+
+
+def test_snow_window():
+    from datetime import datetime, timedelta
+    start = datetime(2026, 12, 9, 0)
+    snow = [0, 0.1, 0.3, 0.4, 0.2, 0, 0, 0, 0, 0]        # 1 am - 5 am is the snowy stretch
+    hours = [{"time": start + timedelta(hours=i), "snow": s} for i, s in enumerate(snow)]
+    # best 3-hour stretch: 2-4 am = 0.3 + 0.4 + 0.2 = 0.9 (1-3 am is only 0.8)
+    assert weather.snow_window(hours, span=3) == "Wed 2 AM–5 AM"
+    assert weather.snow_window([{"time": start, "snow": 0.2}], span=3) is None   # under 1/2 inch

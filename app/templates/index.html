@@ -6,7 +6,7 @@
   <title>Anne's Snow Report</title>
   <meta name="description" content="Snow, forecasts, I-70 and EGE airport status for Vail, Colorado and nearby ski areas.">
   <meta name="color-scheme" content="light dark">
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=8">
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=9">
   <link rel="icon" href="{{ url_for('static', path='icons/icon.svg') }}" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="{{ url_for('static', path='icons/icon-180.png') }}">
@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow Report">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#3b82f6">
-  <script src="{{ url_for('static', path='app.js') }}?v=8" defer></script>
+  <script src="{{ url_for('static', path='app.js') }}?v=9" defer></script>
 </head>
 <body class="scene-{{ scene.name }}{% if scene.night %} night{% endif %}">
 {% include "icons.html" %}
@@ -89,6 +89,9 @@
           <div class="now-temp">{{ main.w.temp }}°</div>
           <div class="now-text">{{ main.w.text }}{% if main.w.feels is not none %} · feels like {{ main.w.feels }}°{% endif %}</div>
           <div class="now-sub">Wind {{ main.w.wind }} mph{% if main.w.gust is not none %}, gusts {{ main.w.gust }}{% endif %}</div>
+          {% if main.w.sun %}
+            <div class="now-sub sun">{{ icon("clear", "tiny") }} Sunrise {{ main.w.sun.rise }} · Sunset {{ main.w.sun.set }} · {{ main.w.sun.daylight }} of daylight</div>
+          {% endif %}
         </div>
       </div>
       <div class="hero-stats">
@@ -201,6 +204,43 @@
     {% if main.w %}
       {{ forecast_cards(main.w.days) }}
       <p class="small">Bars show expected snow. Percent is the chance of precipitation.</p>
+
+      {% if hourly %}
+        <div class="subsection">
+          <h3>Next 48 hours</h3>
+          <p class="small">
+            {% if hourly.total >= 0.1 %}<b>{{ hourly.total }}″ of snow expected</b>{% if hourly.window %}, heaviest {{ hourly.window }}{% endif %}.
+            {% else %}No snow expected.{% endif %}
+            Blue bars are snow per hour, the orange line is temperature, shaded hours are night. Hover or tap for details.
+          </p>
+          <div class="hourly-wrap">{{ hourly.svg }}{{ hourly.svg_small }}</div>
+        </div>
+      {% endif %}
+
+      {% if models %}
+        <div class="subsection">
+          <h3>Forecast confidence</h3>
+          <p class="small">Snow totals from four of the main weather models. When they agree, the forecast is more reliable.</p>
+          <div class="models">
+            {% for win in models.windows %}
+              <div class="model-win">
+                <div class="model-head">
+                  <span><b>{{ win.label }}</b> <span class="small">{{ win.span }}</span></span>
+                  <span class="model-range">{{ win.range }}″</span>
+                </div>
+                <div class="agree {{ win.level }}">{{ win.words }}</div>
+                {% for m in win.models %}
+                  <div class="model-row" title="{{ m.who }} model ({{ m.short }}): {{ m.text }} inches">
+                    <span class="model-name">{{ m.who }} <span class="small">{{ m.short }}</span></span>
+                    <span class="model-bar"><span style="width: {{ m.bar }}%"></span></span>
+                    <span class="model-val">{{ m.text }}″</span>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
     {% else %}
       <p>Forecast unavailable right now.</p>
     {% endif %}
@@ -256,6 +296,29 @@
       <h2>This season vs. past seasons</h2>
       <span class="links small">{{ station }} snow station</span>
     </div>
+    {% if season %}
+      <div class="season-stats">
+        <div>
+          <span class="big">{{ season.new_snow }}″</span>
+          <span>new snow this season{% if season.pct is not none %} · <b>{{ season.pct }}%</b> of the 10-season average ({{ season.normal }}″){% endif %}</span>
+        </div>
+        {% if season.storm %}
+          <div>
+            <span class="big">{{ season.storm.amount }}″</span>
+            <span>biggest storm, ending {{ season.storm.ending.strftime("%b") }} {{ season.storm.ending.day }}</span>
+          </div>
+        {% endif %}
+        <div>
+          {% if season.powder %}
+            <span class="big">{{ season.powder.days_ago }}</span>
+            <span>day{{ 's' if season.powder.days_ago != 1 }} since the last 4″+ day ({{ season.powder.date.strftime("%b") }} {{ season.powder.date.day }}, {{ season.powder.amount }}″)</span>
+          {% else %}
+            <span class="big">—</span><span>no 4″+ day yet this season</span>
+          {% endif %}
+        </div>
+      </div>
+      <p class="small">New snow is added up from daily rises in snow depth at the station, through {{ season.as_of.strftime("%b") }} {{ season.as_of.day }}. Snow settles as it piles up, so this runs a little below the resort's official snowfall.</p>
+    {% endif %}
     {% if graph %}
       <div class="seg">
         {% for key, m in measures.items() %}

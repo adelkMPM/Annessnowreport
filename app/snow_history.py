@@ -9,7 +9,7 @@ A "season" runs Oct 1 to Jun 30 and is named by its starting year
 (2026 = the 2026-27 season).
 """
 import statistics
-from datetime import date
+from datetime import date, timedelta
 
 import httpx
 
@@ -167,3 +167,67 @@ def _day_label(idx: int | None) -> str | None:
     d = date(2001, 10, 1).toordinal() + idx
     d = date.fromordinal(d)
     return f"{d:%b} {d.day}"
+
+
+# ---------- season so far ----------
+
+def season_date(start_year: int, idx: int) -> date:
+    """The calendar date for a season day number (the reverse of season_day)."""
+    d = date(start_year, 10, 1) + timedelta(days=idx)
+    feb_end = date(start_year + 1, 3, 1) - timedelta(days=1)
+    if feb_end.day == 29 and d >= feb_end:
+        d += timedelta(days=1)
+    return d
+
+
+def daily_gains(values: list, upto: int, min_gain: float = 1.0) -> list[tuple[int, float]]:
+    """Days the snow depth went up by at least min_gain inches: [(day, inches)].
+    The station's depth wobbles by a fraction of an inch, so smaller rises are
+    ignored. A reading is compared with the previous one up to 3 days back."""
+    out, prev_i, prev = [], None, None
+    for i in range(min(upto, len(values) - 1) + 1):
+        v = values[i]
+        if v is None:
+            continue
+        if prev is not None and i - prev_i <= 3 and v - prev >= min_gain:
+            out.append((i, round(v - prev, 1)))
+        prev_i, prev = i, v
+    return out
+
+
+def season_stats(history: dict, today: date) -> dict | None:
+    """New snow so far this season (from depth gains at the station), compared
+    with the same date in the last 10 seasons; biggest storm; last powder day."""
+    seasons = by_season(history.get("SNWD", {}))
+    year = season_start_year(today)
+    current = seasons.get(year)
+    if not current:
+        return None
+    idx = last_index(current)
+    if idx is None:
+        return None
+    gains = daily_gains(current, idx)
+    total = round(sum(g for _, g in gains))
+
+    past = [round(sum(g for _, g in daily_gains(seasons[y], idx)))
+            for y in range(year - 10, year) if y in seasons and (last_index(seasons[y]) or 0) >= idx]
+    normal = round(sum(past) / len(past)) if past else None
+    pct = round(100 * total / normal) if normal and normal >= 3 else None
+
+    # a storm is a run of back-to-back days with gains
+    storm, run, last_i = None, 0.0, None
+    for i, g in gains:
+        run = run + g if last_i is not None and i - last_i == 1 else g
+        last_i = i
+        if storm is None or run > storm["amount"]:
+            storm = {"amount": round(run), "ending": season_date(year, i)}
+
+    powder = None
+    for i, g in reversed(gains):
+        if g >= 4:
+            d = season_date(year, i)
+            powder = {"date": d, "amount": round(g), "days_ago": (today - d).days}
+            break
+
+    return {"new_snow": total, "normal": normal, "pct": pct, "storm": storm, "powder": powder,
+            "as_of": season_date(year, idx)}

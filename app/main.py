@@ -35,6 +35,7 @@ def _setup_caches():
     caches["history"] = Cached("the Vail Mountain snow station", 6 * 60 * 60,
                                lambda: snow_history.fetch_history(client, date.today()))
     caches["airport"] = Cached("the FAA", 5 * 60, lambda: airport.fetch_airport(client))
+    caches["models"] = Cached("the forecast models", 60 * 60, lambda: weather.fetch_models(client, PLACES[0]))
     caches["avalanche"] = Cached("the avalanche forecast", 30 * 60, lambda: avalanche.fetch_avalanche(client))
     if COTRIP_API_KEY:
         caches["i70"] = Cached("CDOT", 5 * 60, lambda: i70.fetch_i70(client, COTRIP_API_KEY))
@@ -117,10 +118,34 @@ async def home(request: Request, measure: str = "depth", compare: str = "", sky:
             "lines": [{"label": l["label"], "color": l["color"], "values": l["values"]} for l in graph["lines"]],
         }).replace("</", "<\\/"))
 
+    hourly = None
+    main_w = places[0]["w"]
+    if main_w and main_w["hours"]:
+        hours = main_w["hours"]
+        hourly = {
+            "svg": Markup(chart.hourly_chart(hours)),
+            "svg_small": Markup(chart.hourly_chart(hours, compact=True)),
+            "total": round(sum(h["snow"] for h in hours), 1),
+            "window": weather.snow_window(hours),
+        }
+
+    models = None
+    if results["models"][0]:
+        try:
+            models = weather.models_summary(results["models"][0])
+        except (KeyError, ValueError, TypeError):
+            logging.exception("could not read the forecast models")
+
+    season = None
+    if history:
+        try:
+            season = snow_history.season_stats(history, date.today())
+        except (KeyError, ValueError, TypeError):
+            logging.exception("could not work out season stats")
+
     i70_data = results["i70"][0] if "i70" in results else None
     drive_info = (results["drive"][0] if "drive" in results else None) or {"denver": None, "ege": drive.from_airport([])}
 
-    main_w = places[0]["w"]
     scene = main_w["scene"] if main_w else {"name": "cloudy", "night": False}
     if sky:  # preview override
         name, _, when = sky.partition("-")
@@ -133,6 +158,9 @@ async def home(request: Request, measure: str = "depth", compare: str = "", sky:
         "main": places[0],
         "others": places[1:],
         "graph": graph,
+        "hourly": hourly,
+        "models": models,
+        "season": season,
         "station": snow_history.STATION_NAME,
         "measures": snow_history.MEASURES,
         "airport": results["airport"][0],

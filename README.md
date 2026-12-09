@@ -8,6 +8,8 @@ One public page for Vail, Colorado and nearby ski areas (Beaver Creek, Copper Mo
 - Eagle County Airport (EGE) FAA delay status
 - Denver to Vail drive time vs. usual (CDOT COtrip, same key)
 - Wind gusts and a lift-hold warning
+- Next 48 hours hour by hour, forecast confidence across four weather models, sunrise and sunset
+- Season so far: new snow vs. the 10-season average, biggest storm, days since the last 4″+ day
 - Drive time from EGE to West Vail on the airport button
 - Backcountry avalanche danger for the Vail & Summit County zone (CAIC, via avalanche.org)
 - Add to Home Screen on phones

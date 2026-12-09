@@ -53,9 +53,10 @@ async def fetch_open_meteo(client: httpx.AsyncClient, place: Place) -> dict:
         "longitude": place.lon,
         "elevation": place.elevation_m,
         "current": "temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,is_day",
-        "hourly": "snowfall",
+        "hourly": "snowfall,temperature_2m,wind_gusts_10m",
         "daily": "weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,"
-                 "precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max",
+                 "precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,"
+                 "sunrise,sunset,daylight_duration",
         "past_days": 7,
         "forecast_days": 7,
         "timezone": "America/Denver",
@@ -126,7 +127,127 @@ def summarize(data: dict) -> dict:
         "snow_7d": total(now - timedelta(days=7), now),
         "snow_next_7d": total(now, now + timedelta(days=7)),
         "days": days,
+        "sun": sun_times(data.get("daily", {}), now.date()),
+        "hours": next_hours(data.get("hourly", {}), now),
     }
+
+
+def _clock(t: datetime) -> str:
+    return t.strftime("%I:%M %p").lstrip("0")
+
+
+def sun_times(daily: dict, today: date) -> dict | None:
+    """Sunrise, sunset and hours of daylight for today."""
+    try:
+        i = daily["time"].index(today.isoformat())
+        rise = datetime.fromisoformat(daily["sunrise"][i])
+        sets = datetime.fromisoformat(daily["sunset"][i])
+    except (KeyError, ValueError, IndexError, TypeError):
+        return None
+    minutes = int((sets - rise).total_seconds() // 60)
+    return {"rise": _clock(rise), "set": _clock(sets), "daylight": f"{minutes // 60} h {minutes % 60:02d} m"}
+
+
+def next_hours(hourly: dict, now: datetime, count: int = 48) -> list[dict]:
+    """Hour-by-hour snow, temperature and gusts, starting with the current hour."""
+    start = now.replace(minute=0, second=0, microsecond=0)
+    out = []
+    temps = hourly.get("temperature_2m") or []
+    gusts = hourly.get("wind_gusts_10m") or []
+    for i, t in enumerate(hourly.get("time", [])):
+        t = datetime.fromisoformat(t)
+        if t < start:
+            continue
+        if len(out) == count:
+            break
+        out.append({
+            "time": t,
+            "snow": round(hourly["snowfall"][i] or 0, 2),
+            "temp": _round(temps[i]) if i < len(temps) else None,
+            "gust": _round(gusts[i]) if i < len(gusts) else None,
+        })
+    return out
+
+
+# ---------- forecast confidence: several weather models side by side ----------
+
+MODELS = [  # (Open-Meteo model, who runs it, short name)
+    ("gfs_seamless", "American", "GFS"),
+    ("ecmwf_ifs025", "European", "ECMWF"),
+    ("gem_seamless", "Canadian", "GEM"),
+    ("icon_seamless", "German", "ICON"),
+]
+
+
+async def fetch_models(client: httpx.AsyncClient, place: Place) -> dict:
+    params = {
+        "latitude": place.lat,
+        "longitude": place.lon,
+        "elevation": place.elevation_m,
+        "daily": "snowfall_sum",
+        "models": ",".join(m for m, _, _ in MODELS),
+        "forecast_days": 8,
+        "timezone": "America/Denver",
+        "precipitation_unit": "inch",
+    }
+    r = await client.get(OPEN_METEO, params=params)
+    r.raise_for_status()
+    return r.json()
+
+
+def inches(x: float) -> str:
+    return f"{x:.1f}" if x < 1 else f"{x:.0f}"
+
+
+def agreement(totals: list[float]) -> tuple[str, str]:
+    """('agree' | 'mostly' | 'disagree' | 'none', words). The spread between
+    models is compared with their average: 4 to 6 inches agrees, 1 to 9 doesn't."""
+    low, high = min(totals), max(totals)
+    if high < 1:
+        return "none", "Little or no snow in any model"
+    mean = sum(totals) / len(totals)
+    spread = high - low
+    if spread <= max(1.0, 0.45 * mean):
+        return "agree", "Models agree"
+    if spread <= max(2.0, 0.8 * mean):
+        return "mostly", "Models mostly agree"
+    return "disagree", "Models disagree: low confidence"
+
+
+def models_summary(data: dict) -> dict | None:
+    """Snow totals per model for the next 3 and 7 days (starting tomorrow)."""
+    daily = data.get("daily") or {}
+    days = [date.fromisoformat(t) for t in daily.get("time", [])]
+    if len(days) < 4:
+        return None
+    windows = []
+    for n in (3, 7):
+        idx = range(1, min(n, len(days) - 1) + 1)
+        models = []
+        for key, who, short in MODELS:
+            vals = daily.get(f"snowfall_sum_{key}")
+            if not vals or any(vals[i] is None for i in idx):
+                continue
+            models.append({"who": who, "short": short, "total": round(sum(vals[i] for i in idx), 1)})
+        if len(models) < 2:
+            continue
+        totals = [m["total"] for m in models]
+        top = max(max(totals), 1.0)
+        for m in models:
+            m["bar"] = round(100 * m["total"] / top)
+            m["text"] = inches(m["total"])
+        level, words = agreement(totals)
+        low, high = inches(min(totals)), inches(max(totals))
+        windows.append({
+            "label": f"Next {n} days",
+            "span": f"{days[idx[0]]:%a}–{days[idx[-1]]:%a}",
+            "range": low if low == high else f"{low}–{high}",
+            "level": level,
+            "words": words,
+            "models": models,
+        })
+    return {"windows": windows} if windows else None
+
 
 
 def wind_note(gust) -> str:
@@ -147,3 +268,21 @@ def wind_warning(gust) -> str | None:
         return f"Gusts to {gust} mph today: lift closures likely"
     return f"Gusts to {gust} mph today: lift holds possible"
 
+
+def snow_window(hours: list[dict], span: int = 6) -> str | None:
+    """When the most snow falls: the snowiest `span`-hour stretch, e.g.
+    "Wed 2 AM–8 AM". None if less than 1/2 inch falls in any such stretch."""
+    best, best_i = 0.0, None
+    for i in range(0, max(1, len(hours) - span + 1)):
+        amount = sum(h["snow"] for h in hours[i:i + span])
+        if amount > best:
+            best, best_i = amount, i
+    if best_i is None or best < 0.5:
+        return None
+    start = hours[best_i]["time"]
+    end = hours[min(best_i + span, len(hours)) - 1]["time"].replace(minute=0)
+    end_hour = (end.hour + 1) % 24
+
+    def clock(h):
+        return f"{h % 12 or 12} {'AM' if h < 12 else 'PM'}"
+    return f"{start:%a} {clock(start.hour)}–{clock(end_hour)}"
