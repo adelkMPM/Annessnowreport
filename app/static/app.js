@@ -7,10 +7,11 @@
   var sky = document.querySelector(".sky");
   var canvas = document.getElementById("precip");
   var scene = sky ? sky.dataset.scene : "";
-  if (canvas && ["snow", "heavy-snow", "rain", "storm"].indexOf(scene) >= 0) {
+  var alertFlurries = Boolean(sky && sky.hasAttribute("data-alert-flurries"));
+  if (canvas && (alertFlurries || ["snow", "heavy-snow", "rain", "storm"].indexOf(scene) >= 0)) {
     var ctx = canvas.getContext("2d");
     if (ctx) {
-      var isSnow = scene.indexOf("snow") >= 0;
+      var isSnow = alertFlurries || scene.indexOf("snow") >= 0;
       var heavy = scene === "heavy-snow";
       var width, height, parts = [];
       var previousFrame;
@@ -36,7 +37,7 @@
         canvas.height = Math.round(height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         var density = Math.max(.4, width * height / (1280 * 800));
-        var base = heavy ? 290 : isSnow ? 155 : scene === "storm" ? 220 : 150;
+        var base = alertFlurries ? 46 : heavy ? 290 : isSnow ? 155 : scene === "storm" ? 220 : 150;
         parts = Array.from({ length: Math.min(520, Math.round(base * density)) }, function () {
           return particle(false);
         });
@@ -50,10 +51,10 @@
           ctx.beginPath();
           if (isSnow) {
             p.phase += .015 * step;
-            p.y += (.55 + p.depth * 1.1) * (heavy ? 1.32 : 1) * step;
+            p.y += (.55 + p.depth * 1.1) * (alertFlurries ? .68 : heavy ? 1.32 : 1) * step;
             p.x += (Math.sin(p.phase) * (.25 + p.depth * .7) + (heavy ? 1.05 : .28)) * step;
             var radius = .7 + p.depth * 2.45;
-            ctx.globalAlpha = .36 + p.depth * .58;
+            ctx.globalAlpha = alertFlurries ? .28 + p.depth * .38 : .36 + p.depth * .58;
             if (p.depth > .82) {
               ctx.strokeStyle = "#f5fbff";
               ctx.lineWidth = .85;

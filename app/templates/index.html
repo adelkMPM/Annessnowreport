@@ -36,7 +36,7 @@
       }
     })();
   </script>
-  <script src="{{ url_for('static', path='app.js') }}?v=28" defer></script>
+  <script src="{{ url_for('static', path='app.js') }}?v=29" defer></script>
 </head>
 {% set vail_report = official_reports.get(main.place.key) %}
 {% set reported_vail_snow = vail_report.inches if vail_report else none %}
@@ -62,7 +62,7 @@
 {% macro icon(name, cls="") %}<svg class="icon {{ cls }}" aria-hidden="true"><use href="#i-{{ name }}"/></svg>{% endmacro %}
 
 {# Animated sky behind everything: clouds, sun/moon, stars, falling snow or rain #}
-<div class="sky" aria-hidden="true" data-scene="{{ scene.name }}">
+<div class="sky" aria-hidden="true" data-scene="{{ scene.name }}"{% if scene.name == 'cloudy' and i70 and i70.alerts %} data-alert-flurries{% endif %}>
   <div class="sun"></div>
   <div class="moon"><svg viewBox="0 0 72 72" focusable="false">
     <circle class="moon-disc" cx="36" cy="36" r="30"/><path class="moon-light"/>
