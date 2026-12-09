@@ -12,22 +12,17 @@ MOUNTAIN = ZoneInfo("America/Denver")
 EPIC_IDS = {"vail": 15, "beaver-creek": 3}
 EPIC_WEATHER = "https://digital-gw.azmtn.com/uiservice/api/v1/resorts/{}/weather"
 COPPER_REPORT = "https://api.coppercolorado.com/api/v1/dor/agent-friendly/snow-reports"
-REPORT_SOURCES = (*EPIC_IDS, "copper", "ski-cooper")
+ASPEN_REPORT = "https://www.aspensnowmass.com/AspenSnowmass/SnowReport/Feed"
+REPORT_SOURCES = (*EPIC_IDS, "copper", "aspen-mountain")
 
 COPPER_DATE = re.compile(r"^Published Date:\s*(\d{4}-\d{2}-\d{2})\b", re.M)
 COPPER_SNOW = re.compile(r"^24 Hour Total:[ \t]*(\d+(?:\.\d+)?)[ \t]+inch(?:es)?[ \t]*\r?$", re.M)
-COOPER_IMAGE = re.compile(
-    r"""\bsrc=["'](https://www\.skicooper\.com/wp-content/uploads/\d{4}/\d{2}/"""
-    r"""SNOW_CONDITIONS_(\d{4}-\d{2}-\d{2})(?:-\d+)?\.jpg)["']""",
-    re.I,
-)
 
 
 @dataclass(frozen=True)
 class ResortReport:
     reported_on: date
-    inches: str | None = None
-    image_url: str | None = None
+    inches: str
 
     @property
     def date_label(self) -> str:
@@ -56,12 +51,12 @@ def parse_copper(text: str) -> ResortReport:
     return ResortReport(date.fromisoformat(published[1]), inches=amount[1])
 
 
-def parse_cooper(html: str) -> ResortReport:
-    images = COOPER_IMAGE.findall(html)
-    if not images:
-        raise ValueError("Ski Cooper report has no dated snow report image")
-    image_url, date_text = max(images, key=lambda image: image[1])
-    return ResortReport(date.fromisoformat(date_text), image_url=image_url)
+def parse_aspen(data: dict) -> ResortReport:
+    amount = str(data["snow24Hours"]["inches"]).strip()
+    if not re.fullmatch(r"\d+(?:\.\d+)?", amount):
+        raise ValueError("Aspen Mountain report has no numeric 24-hour snowfall")
+    published = datetime.strptime(data["lastUpdated"], "%I:%M %p %b %d, %Y").date()
+    return ResortReport(published, inches=amount)
 
 
 async def fetch_report(client: httpx.AsyncClient, place: Place) -> ResortReport:
@@ -73,8 +68,8 @@ async def fetch_report(client: httpx.AsyncClient, place: Place) -> ResortReport:
         response = await client.get(COPPER_REPORT, timeout=5)
         response.raise_for_status()
         return parse_copper(response.text)
-    if place.key == "ski-cooper":
-        response = await client.get(place.snow_report_url, timeout=5, follow_redirects=True)
+    if place.key == "aspen-mountain":
+        response = await client.get(ASPEN_REPORT, params={"mountain": "AspenMountain"}, timeout=5)
         response.raise_for_status()
-        return parse_cooper(response.text)
+        return parse_aspen(response.json())
     raise ValueError(f"No resort report configured for {place.key}")

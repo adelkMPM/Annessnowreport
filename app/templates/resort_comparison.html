@@ -24,12 +24,8 @@
             {% set report = official_reports.get(resort.key) %}
             <div class="resort-observed">
               <p class="resort-observed-label">Reported last 24h</p>
-              {% if report and report.inches is not none %}
+              {% if report %}
                 <strong class="resort-observed-total">{{ report.inches }}″</strong>
-              {% elif report and report.image_url %}
-                <a class="resort-observed-image" href="{{ resort.report_url }}" aria-label="Read Ski Cooper’s 24-hour total on its snow report">
-                  <img src="{{ report.image_url }}" loading="lazy" decoding="async" alt="">
-                </a>
               {% else %}
                 <span class="resort-observed-unavailable">Unavailable</span>
               {% endif %}

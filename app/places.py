@@ -34,9 +34,9 @@ PLACES = [
         "https://www.coppercolorado.com/the-mountain/webcams/",
     ),
     Place(
-        "ski-cooper", "Ski Cooper", 39.3606, -106.3011, 3350,
-        "https://www.skicooper.com/snow-trail-report/",
-        "https://www.skicooper.com/weather-webcams/",
+        "aspen-mountain", "Aspen Mountain", 39.1680, -106.8240, 2930,
+        "https://www.aspensnowmass.com/four-mountains/aspen-mountain/snow-and-grooming-report",
+        "https://www.aspensnowmass.com/four-mountains/aspen-mountain/mountain-cams/aspen-mountain-snow-stake",
     ),
 ]
 

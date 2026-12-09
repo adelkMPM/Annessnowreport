@@ -1,8 +1,8 @@
 # Anne's Snow Report
 
-One public page for Vail, Colorado and nearby ski areas (Beaver Creek, Copper Mountain, Ski Cooper):
+One public page for Vail, Colorado and nearby ski areas (Beaver Creek, Copper Mountain, Aspen Mountain):
 
-- New snow (24 hours, 7 days), expected snow and a 7-day forecast for each area (Open-Meteo)
+- Resort-reported 24-hour snow alongside modeled 7-day snowfall, base depth and forecasts (Open-Meteo)
 - This season vs. past seasons graph from the USDA Vail Mountain snow station (SNOTEL #842)
 - I-70 closures and chain laws from Denver to Eagle (CDOT COtrip, needs a free key)
 - Eagle County Airport (EGE) FAA delay status
