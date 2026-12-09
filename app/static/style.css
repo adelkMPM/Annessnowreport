@@ -804,10 +804,10 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
 
 /* The chalet in the mountain skyline uses its own day and night palette. */
 .ridge-chalet {
-  --chalet-wall: #a69d75; --chalet-side: #817858; --chalet-roof: #544a45;
+  --chalet-wall: #d9d3bc; --chalet-side: #a49b81; --chalet-roof: #544a45;
   --chalet-eave: #342f33; --chalet-edge: #bebcb0; --chalet-rafter: #6b4540;
   --chalet-glass: #90aab2; --chalet-light: #c4c9bc; --chalet-frame: #36383a;
-  --chalet-wood: #554b46; --chalet-rail: #423d3d;
+  --chalet-wood: #716d62; --chalet-rail: #79766c;
   --chalet-shadow: #7995a8;
 }
 .night .ridge-chalet {
@@ -833,3 +833,14 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
 .chalet-deck, .chalet-planter { fill: var(--chalet-wood); }
 .chalet-rail { fill: none; stroke: var(--chalet-rail); stroke-width: 1.3; stroke-linecap: round; }
 .chalet-flowers { fill: none; stroke: #9c566d; stroke-linecap: round; stroke-width: 1.15; }
+
+.chalet-lower { fill: var(--chalet-side); }
+.chalet-foundation { fill: var(--chalet-roof); }
+.chalet-lower-glass, .chalet-wing-glass { fill: var(--chalet-glass); opacity: .72; }
+.chalet-lower-frames, .chalet-posts { fill: none; stroke: var(--chalet-frame); stroke-width: 1.15; }
+.chalet-posts { stroke: var(--chalet-wood); stroke-width: 2.1; }
+.chalet-tub-shell { fill: #77827f; stroke: var(--chalet-frame); stroke-width: .8; }
+.chalet-tub-rim { fill: #c9d8db; stroke: var(--chalet-rail); stroke-width: .65; }
+.chalet-tub-water { fill: #60b5c5; }
+.chalet-tub-steam { fill: none; stroke: #e2f2f4; stroke-opacity: .76; stroke-width: .85; stroke-linecap: round; }
+.night .chalet-tub-water { fill: #72c5d0; }
