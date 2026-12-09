@@ -233,7 +233,6 @@
   })();
   var ymd = [localDate.year, localDate.month, localDate.day].join("-");
   var body = document.body;
-  var petStation = document.querySelector(".winter-pet");
   var petCounter = document.querySelector(".winter-pet-count");
   var seasonYear = Number(localDate.year) - (Number(localDate.month) < 10 ? 1 : 0);
   var petKey = "snow-report:dog-pets:" + seasonYear;
@@ -268,11 +267,7 @@
     });
     setTimeout(function () { host.classList.remove("petted"); }, 850);
   };
-  if (petStation) {
-    petStation.insertBefore(drawing("tpl-dog-face"), petStation.firstChild);
-    petStation.addEventListener("click", function () { petDog(petStation); });
-    showPets();
-  }
+  showPets();
 
   var hasSnow = Boolean(document.getElementById("tpl-fox-trail")) || Number(body.dataset.baseDepth) > 0;
   var leaveTracks = function (walker, kind, dir) {

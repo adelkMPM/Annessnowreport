@@ -651,12 +651,12 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
 
 .fox-trail { display: flex; align-items: center; gap: 9px 14px; flex-wrap: wrap; margin-top: 12px;
   padding-top: 10px; border-top: 1px solid var(--line); }
-.fox-trail-button, .winter-pet { display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+.fox-trail-button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
   padding: 5px 11px; border: 1px solid var(--line); border-radius: 12px;
   background: var(--soft); color: var(--ink); font-family: inherit; line-height: 1.2;
   font-size: .87rem; font-weight: 600; cursor: pointer; }
 .fox-trail-button svg { flex: 0 0 auto; width: 76px; fill: var(--snow-base); }
-.fox-trail-button:hover, .winter-pet:hover { background: var(--blue-soft); }
+.fox-trail-button:hover { background: var(--blue-soft); }
 .fox-trail-reveal { width: 72px; align-self: center; animation: fox-pounce .5s ease-out both; }
 @keyframes fox-pounce { 0% { opacity: 0; transform: translate(-16px, 8px) rotate(-12deg); }
   55% { opacity: 1; transform: translate(0, -10px) rotate(4deg); }
@@ -709,10 +709,8 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
 .snowman-goggles { fill: #f2b76f; stroke: #33485e; stroke-width: 1.5; }
 .yard-valentine { display: none; fill: #bf466b; font-size: 15px; }
 .is-valentine .yard-valentine { display: inline; }
-.winter-pet-station { grid-column: 1 / -1; position: relative; display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
-.winter-pet { position: relative; overflow: visible; }
-.winter-pet > .critter-svg { width: 35px; }
-.winter-pet-count { margin: 0; }
+.winter-pet-count { grid-column: 1 / -1; margin: 0; }
+.winter-pet-count:empty { position: absolute; }
 @media (prefers-color-scheme: dark) {
   .winter-yard { --yard-back: #23394f; --yard-snow: #b2cee0; --yard-ink: #172f45;
     --yard-hill: #3e5c76; --yard-pine: #67869b; --yard-frame: #587a97; --yard-stake: #25719a; }
