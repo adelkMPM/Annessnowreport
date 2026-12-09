@@ -838,14 +838,19 @@
     lines.fox.push("*dives into the snow*");
   }
 
+  var sharedLines = ["I want my cuddles!", "I wonder if Bobby and Cuddles are home?"];
+
   var say = function (host, kind) {
     var previous = host.querySelector(".bubble");
     if (previous) previous.remove();
     var b = document.createElement("div");
     var cameos = familyLines[kind];
-    var isFamily = Boolean(cameos && Math.random() < .03);
+    var roll = Math.random();
+    var isFamily = Boolean(cameos && roll < .03);
+    var pool = isFamily ? cameos : lines[kind];
+    if (!isFamily && roll < (cameos ? .13 : .10)) pool = sharedLines;
     b.className = isFamily ? "bubble family-bubble" : "bubble";
-    b.textContent = pick(isFamily ? cameos : lines[kind]);
+    b.textContent = pick(pool);
     var duration = isFamily ? Math.max(6500, Math.min(10500, 2500 + b.textContent.split(/\s+/).length * 370)) : 1800;
     host.classList.toggle("is-speaking", isFamily);
     host.appendChild(b);
