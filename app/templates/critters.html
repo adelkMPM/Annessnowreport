@@ -2,7 +2,7 @@
 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
   <defs>
     <linearGradient id="critter-black" x2=".24" y2="1" gradientUnits="objectBoundingBox">
-      <stop stop-color="#565864"/><stop offset=".42" stop-color="#2c2d34"/><stop offset="1" stop-color="#111218"/>
+      <stop stop-color="#625f61"/><stop offset=".2" stop-color="#424047"/><stop offset=".56" stop-color="#27262b"/><stop offset="1" stop-color="#141317"/>
     </linearGradient>
     <linearGradient id="critter-rust" x2=".2" y2="1">
       <stop stop-color="#d29359"/><stop offset=".55" stop-color="#a85a30"/><stop offset="1" stop-color="#69331d"/>
@@ -11,13 +11,13 @@
       <stop stop-color="#fff9eb"/><stop offset=".52" stop-color="#e7e0d5"/><stop offset="1" stop-color="#a79e95"/>
     </linearGradient>
     <linearGradient id="critter-red" x2=".25" y2="1">
-      <stop stop-color="#ecab66"/><stop offset=".42" stop-color="#c66a34"/><stop offset="1" stop-color="#86391f"/>
+      <stop stop-color="#d5a372"/><stop offset=".24" stop-color="#c08452"/><stop offset=".54" stop-color="#a75a31"/><stop offset="1" stop-color="#694033"/>
     </linearGradient>
     <linearGradient id="critter-brush" x1="0" y1=".75" x2="1" y2=".25">
       <stop stop-color="#eee5d7"/><stop offset=".18" stop-color="#bdb0a4"/><stop offset=".31" stop-color="#81482d"/><stop offset=".72" stop-color="#be693d"/><stop offset="1" stop-color="#a3502b"/>
     </linearGradient>
     <linearGradient id="critter-bear" x2=".22" y2="1">
-      <stop stop-color="#746257"/><stop offset=".42" stop-color="#473b36"/><stop offset="1" stop-color="#211c1e"/>
+      <stop stop-color="#6d655d"/><stop offset=".26" stop-color="#4d453e"/><stop offset=".6" stop-color="#37302d"/><stop offset="1" stop-color="#211c1c"/>
     </linearGradient>
     <linearGradient id="critter-muzzle" x2=".22" y2="1">
       <stop stop-color="#be9c7a"/><stop offset=".57" stop-color="#8b6a55"/><stop offset="1" stop-color="#4e3b35"/>
@@ -28,36 +28,37 @@
 <template id="tpl-dog-side">
   <svg class="critter-svg dog-side" viewBox="0 0 172 112" aria-hidden="true">
     <g class="tail">
-      <path d="M47 49 C31 48 25 56 18 64 C13 70 8 74 2 73 C5 79 12 81 20 78 L17 82 C32 78 39 64 49 61Z" fill="url(#critter-black)"/>
-      <path d="M3 74 Q12 76 20 69 L16 76 L21 75 Q11 84 3 74Z" fill="url(#critter-cream)"/>
+      <path d="M46 47 C31 49 26 63 18 72 Q11 79 2 77 L7 82 L4 82 Q12 88 23 82 Q35 72 49 59Z" fill="url(#critter-black)"/>
+      <path d="M3 78 Q9 80 16 77 L13 81 20 80 Q12 87 4 82Z" fill="url(#critter-cream)"/>
       <path d="M20 72 Q31 62 41 56 M22 76 Q32 68 36 63" fill="none" stroke="#99949a" stroke-width=".9" opacity=".45"/>
     </g>
-    <g class="leg lb2">
+    <g class="leg lb2"><g class="limb-rest">
       <path d="M54 59 C67 61 67 75 59 85 L55 97 Q64 98 65 103 L48 103 L47 96 L50 85 L44 74Z" fill="#242126"/>
       <path d="M50 86 L59 85 L55 97 L48 98Z" fill="#75482f"/><path d="M48 97 Q63 96 65 103 L48 103Z" fill="#bdb6ad"/>
-    </g>
-    <g class="leg lf2">
+    </g><path class="stride-path stride-upper" fill="#332d2c"/><path class="stride-path stride-lower" fill="#75492f"/><path class="stride-path stride-paw" fill="#aaa399"/></g>
+    <g class="leg lf2"><g class="limb-rest">
       <path d="M113 58 L124 63 L119 86 L118 97 Q127 97 128 103 L111 103 L110 96 L109 79Z" fill="#242126"/>
       <path d="M110 85 L119 85 L118 97 L110 97Z" fill="#75482f"/><path d="M110 97 Q126 96 128 103 L111 103Z" fill="#bdb6ad"/>
-    </g>
+    </g><path class="stride-path stride-upper" fill="#332d2c"/><path class="stride-path stride-lower" fill="#75492f"/><path class="stride-path stride-paw" fill="#aaa399"/></g>
     <g class="bod">
-      <path d="M35 53 Q41 39 60 40 C77 40 90 39 105 35 Q117 31 127 38 L137 55 Q138 68 132 80 L126 79 L127 85 L117 81 L113 85 Q103 78 91 79 L77 81 L79 78 Q67 80 55 77 L52 81 L47 77 L44 80 Q34 69 35 53Z" fill="url(#critter-black)"/>
+      <path d="M34 54 C37 46 46 42 56 40 C75 39 94 43 106 36 Q119 29 128 39 L137 51 Q140 66 132 78 L124 82 L120 79 L115 84 Q108 78 97 76 Q88 74 76 77 L68 80 L66 77 L60 81 L53 78 L50 81 Q35 75 34 54Z" fill="url(#critter-black)"/>
       <path d="M117 37 Q130 42 137 54 Q138 67 132 79 L126 78 L127 83 L120 79 L116 81 Q120 73 115 64 L119 66 Q116 58 112 57 Q119 50 117 37Z" fill="url(#critter-cream)"/>
       <path d="M42 52 Q52 44 68 45 M61 51 Q72 46 82 47 M79 45 Q91 44 102 42 M83 69 Q96 69 104 64 M52 57 Q62 53 71 54 M98 47 Q105 44 113 43" fill="none" stroke="#9a9aa1" stroke-width="1.15" stroke-linecap="round" opacity=".42"/>
       <path d="M120 48 Q125 55 126 63 M124 65 L128 75" fill="none" stroke="#928685" stroke-width=".9" opacity=".65"/>
+      <path d="M42 54q8-6 18-7m-16 10q6-5 15-6m-15 10q9-7 18-8m7-4q10-3 20-1m-16 5q12-4 20-2m10-7q8-4 14-3m-11 6q7-3 12-3m-53 21q5-3 12-4m13 6q8-3 14-5" fill="none" stroke="#b1a89e" stroke-width=".84" stroke-linecap="round" opacity=".45"/>
     </g>
-    <g class="leg lb1">
+    <g class="leg lb1"><g class="limb-rest">
       <path d="M42 54 C52 48 65 54 66 64 C67 74 61 80 55 85 L51 98 Q60 98 62 104 Q57 107 44 105 L41 101 L44 86 Q45 82 41 77 Q36 67 42 54Z" fill="url(#critter-black)"/>
       <path d="M43 88 L49 85 L50 88 L55 85 L51 98 L43 99Z" fill="url(#critter-rust)"/>
       <path d="M43 98 Q58 96 62 104 Q59 107 44 105 L41 101Z" fill="url(#critter-cream)"/>
       <path d="M46 58 Q56 56 60 63 M47 62 Q51 60 56 62 M53 102 L54 105 M57 102 L58 105" fill="none" stroke="#79747a" stroke-width=".9" opacity=".68"/>
-    </g>
-    <g class="leg lf1">
+    </g><path class="stride-path stride-upper" fill="url(#critter-black)"/><path class="stride-path stride-lower" fill="url(#critter-rust)"/><path class="stride-path stride-paw" fill="url(#critter-cream)"/></g>
+    <g class="leg lf1"><g class="limb-rest">
       <path d="M109 56 Q121 53 124 65 Q123 72 119 82 L116 98 Q127 97 129 104 Q124 107 111 105 L107 102 L108 86 Q105 75 109 56Z" fill="url(#critter-black)"/>
       <path d="M108 86 L112 89 L119 83 L116 98 L108 99Z" fill="url(#critter-rust)"/>
       <path d="M108 98 Q125 96 129 104 Q124 107 111 105 L107 102Z" fill="url(#critter-cream)"/>
       <path d="M113 65 Q111 73 113 79 M120 102 L121 105 M124 102 L125 105" fill="none" stroke="#79747a" stroke-width=".9" opacity=".68"/>
-    </g>
+    </g><path class="stride-path stride-upper" fill="url(#critter-black)"/><path class="stride-path stride-lower" fill="url(#critter-rust)"/><path class="stride-path stride-paw" fill="url(#critter-cream)"/></g>
     <g class="head">
       <path d="M111 40 Q112 27 122 20 Q133 12 145 19 Q151 22 153 30 L159 35 L169 37 L168 43 Q166 46 159 47 L150 48 Q145 53 139 52 L131 58 L129 53 L123 57 L124 50 L118 52Z" fill="url(#critter-black)"/>
       <path d="M136 37 Q144 35 151 40 L153 46 Q146 54 135 49 L138 46 L134 46Z" fill="url(#critter-rust)"/>
@@ -70,6 +71,7 @@
         <path d="M128 21 Q120 19 117 28 Q114 39 117 48 Q120 51 126 46 Q130 41 134 28Z" fill="url(#critter-black)" stroke="#1d1d23" stroke-width=".85"/>
         <path d="M126 24 Q120 29 119 40 M128 27 Q124 34 123 41" fill="none" stroke="#77747e" stroke-width="1" opacity=".54"/>
       </g>
+      <path d="M122 27q3-3 8-4m-12 6q4-2 7-3m-4 7q4-3 7-3m11 6 3-2m9 13 5 .6m-2-2 5 .2" fill="none" stroke="#a7a09c" stroke-width=".84" stroke-linecap="round" opacity=".5"/>
     </g>
     <g class="critter-outfit outfit-cold">
       <path fill="#a63643" d="M115 48 136 54 132 64 121 60 118 74 111 72 115 58 109 55Z"/><path d="M113 55 132 61" stroke="#ecb8b0" stroke-width="1.5"/>
@@ -112,6 +114,7 @@
       <path d="M47 49 Q52 47 56 49" stroke="#79747a" stroke-width="1.1" fill="none" stroke-linecap="round"/>
       <path d="M52 55 V59 Q47 63 42 58 M52 59 Q57 63 62 58" stroke="#544644" stroke-width="1" fill="none" stroke-linecap="round"/>
       <path d="M41 54 h1 m1 2 h1 m17 -2 h1 m-3 2 h1" stroke="#8c7e77" stroke-linecap="round"/>
+      <path d="M21 30q4-7 8-9m-8 14q4-5 8-7m45-6q5 3 8 9m-9-4q6 3 8 9m-51 9q3 6 8 7m28-7q-3 5-7 7m-18 7q1 3 3 4m13-4q-1 3-3 5" fill="none" stroke="#a9a09a" stroke-width=".84" stroke-linecap="round" opacity=".56"/>
     </g>
     <path d="M16 78 Q17 71 24 71 L37 73 Q42 75 43 82 H16Z M88 78 Q87 71 80 71 L67 73 Q62 75 61 82 H88Z" fill="url(#critter-cream)"/>
     <path d="M22 78 l-1 4 M28 77 v5 M82 78 l1 4 M76 77 v5" stroke="#918780" stroke-width="1" stroke-linecap="round"/>
@@ -140,27 +143,28 @@
 <template id="tpl-fox-side">
   <svg class="critter-svg fox-side" viewBox="0 0 160 92" aria-hidden="true">
     <g class="tail">
-      <path d="M52 43 Q35 39 24 49 C15 56 10 59 2 60 Q5 65 12 66 L8 68 Q23 69 37 60 L34 64 Q46 57 54 51Z" fill="url(#critter-brush)"/>
+      <path d="M53 42 C38 36 26 42 15 48 Q6 55 1 55 Q4 62 11 65 L7 67 Q25 73 42 60 L39 63 Q51 56 55 50Z" fill="url(#critter-brush)"/>
       <path d="M13 62 Q26 58 37 50 M19 64 Q33 58 42 51 M25 60 Q34 55 39 54" fill="none" stroke="#ead2b5" stroke-width=".85" stroke-linecap="round" opacity=".55"/>
     </g>
-    <g class="leg lb2"><path d="M56 50 Q67 54 60 65 L55 73 L57 82 Q63 82 63 86 H51 L50 74 L53 64 L50 58Z" fill="#453031"/></g>
-    <g class="leg lf2"><path d="M105 49 Q113 49 113 56 L107 69 L104 83 Q111 82 111 86 H99 L100 67Z" fill="#453031"/></g>
+    <g class="leg lb2"><g class="limb-rest"><path d="M56 50 Q67 54 60 65 L55 73 L57 82 Q63 82 63 86 H51 L50 74 L53 64 L50 58Z" fill="#453031"/></g><path class="stride-path stride-upper" fill="#623d31"/><path class="stride-path stride-lower" fill="#352c30"/><path class="stride-path stride-paw" fill="#282329"/></g>
+    <g class="leg lf2"><g class="limb-rest"><path d="M105 49 Q113 49 113 56 L107 69 L104 83 Q111 82 111 86 H99 L100 67Z" fill="#453031"/></g><path class="stride-path stride-upper" fill="#623d31"/><path class="stride-path stride-lower" fill="#352c30"/><path class="stride-path stride-paw" fill="#282329"/></g>
     <g class="bod">
-      <path d="M43 45 Q50 35 68 36 Q85 37 99 32 Q109 28 118 35 L119 47 Q115 59 105 61 L99 58 Q85 62 74 59 Q60 63 51 58 L46 59 Q41 53 43 45Z" fill="url(#critter-red)"/>
+      <path d="M40 46 Q46 35 64 35 Q82 37 98 32 Q110 25 121 35 L120 46 Q118 56 108 59 L101 57 Q89 59 78 55 Q72 55 67 58 L55 60 L52 57 L47 59 Q40 54 40 46Z" fill="url(#critter-red)"/>
       <path d="M64 57 Q83 56 95 51 Q105 48 114 43 Q111 55 104 59 L98 57 Q80 62 64 57Z" fill="url(#critter-cream)"/>
       <path d="M48 44 Q57 38 69 40 M64 44 Q76 40 84 41 M79 47 Q92 44 99 39 M54 48 Q60 45 67 45" fill="none" stroke="#f2bd80" stroke-width=".9" stroke-linecap="round" opacity=".68"/>
+      <path d="M45 46q8-7 17-7m-12 9q7-4 15-5m-10 8q6-3 11-4m-12 7q6-2 12-3m14-6q8-2 14-4m-4 7q6-2 13-5m-37 9 8-.4" fill="none" stroke="#f2c699" stroke-width=".84" stroke-linecap="round" opacity=".45"/>
     </g>
-    <g class="leg lb1">
+    <g class="leg lb1"><g class="limb-rest">
       <path d="M47 47 Q53 42 61 47 Q66 52 61 60 L53 69 L53 78 L56 84 Q63 84 63 88 H51 L47 80 L46 71 L50 63 Q43 59 47 47Z" fill="url(#critter-red)"/>
       <path d="M46 71 L50 73 L53 69 L53 78 L56 84 Q63 84 63 88 H51 L47 80Z" fill="url(#critter-black)"/>
-    </g>
-    <g class="leg lf1">
+    </g><path class="stride-path stride-upper" fill="url(#critter-red)"/><path class="stride-path stride-lower" fill="#312a2b"/><path class="stride-path stride-paw" fill="#241f22"/></g>
+    <g class="leg lf1"><g class="limb-rest">
       <path d="M96 47 Q104 43 108 49 Q109 57 102 66 L100 83 Q107 83 108 88 H96 L94 84 L96 66 Q93 58 96 47Z" fill="url(#critter-red)"/>
       <path d="M96 65 L99 68 L102 66 L100 83 Q107 83 108 88 H96 L94 84Z" fill="url(#critter-black)"/>
-    </g>
+    </g><path class="stride-path stride-upper" fill="url(#critter-red)"/><path class="stride-path stride-lower" fill="#312a2b"/><path class="stride-path stride-paw" fill="#241f22"/></g>
     <g class="head">
       <path d="M119 24 L125 7 Q127 4 129 8 L134 25Z" fill="#563938"/><path d="M124 23 L127 11 L131 23Z" fill="#b99080"/>
-      <path d="M101 38 Q108 26 119 22 Q130 19 137 26 L143 31 L157 36 L155 40 L144 44 Q137 47 130 46 L120 49 L122 45 L113 51 L114 46 L104 53 L105 48 L99 49Z" fill="url(#critter-red)"/>
+      <path d="M102 37 Q108 29 118 24 Q127 21 134 26 Q144 32 158 35 L156 39 L143 43 Q138 46 128 44 L119 49 L120 45 L112 50 L112 46 L103 50 L104 46 L100 47Z" fill="url(#critter-red)"/>
       <path d="M101 47 Q110 39 115 39 L113 43 L121 39 Q125 37 130 40 Q141 43 156 38 L154 42 L144 45 L132 47 L121 50 L123 46 L113 52 L114 47 L104 53 L105 49Z" fill="url(#critter-cream)"/>
       <path d="M110 30 L110 10 Q110 5 113 7 L125 22 Q116 24 110 30Z" fill="url(#critter-red)"/>
       <path d="M110 14 L110 9 Q110 5 113 7 L116 11Z" fill="#3d2b30"/>
@@ -169,6 +173,7 @@
       <circle cx="134" cy="30.8" r=".55" fill="#fff0d5"/>
       <path d="M153 35 Q159 34 159 37 Q158 40 155 39Z" fill="#211c23"/>
       <path d="M138 40 Q144 45 155 39 M144 38 l1 .1 m2 .6 l1 .2" fill="none" stroke="#6f574b" stroke-width=".75" stroke-linecap="round"/>
+      <path d="M110 34q7-7 16-7m-13 9q5-4 11-5m-16 9 7-3m20-2 5 .7m5 2 5 .5m-3 1 6 .5" fill="none" stroke="#eac399" stroke-width=".84" stroke-linecap="round" opacity=".5"/>
     </g>
     <g class="critter-outfit outfit-santa" transform="translate(119 14) scale(.65)">
       <path d="M-14 3Q-10-11 0-14Q10-19 17-8L20-4 13-4 7-8 13 3Z" fill="#b63e46"/>
@@ -196,6 +201,7 @@
       <circle cx="37.5" cy="35.3" r=".85" fill="#fff0d5"/><circle cx="68.5" cy="35.3" r=".85" fill="#fff0d5"/>
       <path d="M45 57 Q52 53 59 57 Q58 61 52 62 Q46 61 45 57Z" fill="#282328"/>
       <path d="M49 57 L53 56 M52 62 V64 Q48 66 45 62 M52 64 Q56 66 59 62 M43 58 Q33 55 26 56 M44 60 Q35 59 29 61 M61 58 Q71 55 78 56 M60 60 Q69 59 75 61" fill="none" stroke="#7a6660" stroke-width=".65" stroke-linecap="round"/>
+      <path d="M18 39q7-3 13 0m-13 4q7-2 12 0m56-4q-7-3-13 0m13 4q-7-2-12 0M41 45l5 3m17-3-5 3m-32 7 13 4m39-4-13 4" fill="none" stroke="#f5cf9f" stroke-width=".84" stroke-linecap="round" opacity=".56"/>
     </g>
     <path d="M22 82 Q22 75 28 72 Q39 71 43 79 L43 82Z M82 82 Q82 75 76 72 Q65 71 61 79 L61 82Z" fill="url(#critter-black)"/>
     <path d="M28 78 L27 82 M34 78 V82 M76 78 L77 82 M70 78 V82" stroke="#6c6268" stroke-width=".9"/>
@@ -209,30 +215,32 @@
 
 <template id="tpl-bear-side">
   <svg class="critter-svg bear-side" viewBox="0 0 160 104" aria-hidden="true">
-    <g class="leg lb2"><path d="M45 62 Q54 54 65 63 L63 77 L56 89 L57 95 Q67 94 70 99 H50 L46 91 L48 81Z" fill="#30272a"/></g>
-    <g class="leg lf2"><path d="M106 61 Q112 55 124 62 L121 80 L116 94 Q128 94 129 99 H108 L105 95 L106 82Z" fill="#30272a"/></g>
+    <g class="leg lb2"><g class="limb-rest"><path d="M45 62 Q54 54 65 63 L63 77 L56 89 L57 95 Q67 94 70 99 H50 L46 91 L48 81Z" fill="#30272a"/></g><path class="stride-path stride-upper" fill="#342a28"/><path class="stride-path stride-lower" fill="#2d2728"/><path class="stride-path stride-paw" fill="#242126"/></g>
+    <g class="leg lf2"><g class="limb-rest"><path d="M106 61 Q112 55 124 62 L121 80 L116 94 Q128 94 129 99 H108 L105 95 L106 82Z" fill="#30272a"/></g><path class="stride-path stride-upper" fill="#342a28"/><path class="stride-path stride-lower" fill="#2d2728"/><path class="stride-path stride-paw" fill="#242126"/></g>
     <g class="bod">
-      <path d="M21 58 Q19 51 26 49 Q29 40 40 36 Q59 28 79 35 Q94 31 104 33 Q121 35 131 48 Q134 61 128 74 L121 79 L119 77 L114 81 L105 78 Q88 84 65 81 L63 83 L58 80 Q37 82 28 72 L24 65 L21 66Z" fill="url(#critter-bear)"/>
+      <path d="M20 58 Q18 52 23 51 Q26 42 36 37 Q45 32 58 33 Q77 36 90 33 Q110 29 122 42 Q132 49 134 63 L127 75 L122 77 L119 81 L112 78 Q105 76 99 79 Q79 85 66 81 L62 83 L56 81 Q37 83 27 72 L24 65 L20 66Z" fill="url(#critter-bear)"/>
       <path d="M33 50 Q46 38 65 39 M40 54 Q53 44 66 45 M63 41 Q79 40 92 42 M80 45 Q98 40 112 46 M99 52 Q111 48 119 54 M58 51 Q67 47 76 49" fill="none" stroke="#ac9080" stroke-width="1.1" stroke-linecap="round" opacity=".5"/>
       <path d="M73 73 Q91 76 106 69 M78 77 Q87 79 95 75" fill="none" stroke="#1e191c" stroke-width="1.2" opacity=".6"/>
+      <path d="M31 48q7-7 15-7m-12 10q8-6 17-7m-17 10q8-5 16-6m10-8q11-1 21 1m-21 2q9-1 20 1m9-7q9-2 16 1m-15 2q12-3 23 2m-22 3q11-2 21 1m-53 9q7-1 15 1" fill="none" stroke="#aa9581" stroke-width=".84" stroke-linecap="round" opacity=".45"/>
     </g>
-    <g class="leg lb1">
+    <g class="leg lb1"><g class="limb-rest">
       <path d="M32 52 Q40 43 54 48 Q66 54 64 66 Q61 77 53 85 L52 95 Q64 94 66 100 Q57 103 43 101 L39 97 L39 86 Q44 79 37 73 Q29 65 32 52Z" fill="url(#critter-bear)"/>
       <path d="M37 56 Q45 49 54 55 M39 59 Q45 55 51 57 M53 98 L54 101 M58 98 L59 101 M62 98 L63 100" fill="none" stroke="#a0897c" stroke-width="1" stroke-linecap="round" opacity=".66"/>
-    </g>
-    <g class="leg lf1">
+    </g><path class="stride-path stride-upper" fill="url(#critter-bear)"/><path class="stride-path stride-lower" fill="#3c302d"/><path class="stride-path stride-paw" fill="#2a2424"/></g>
+    <g class="leg lf1"><g class="limb-rest">
       <path d="M103 53 Q111 46 121 53 Q128 61 124 76 L119 94 Q130 94 133 100 Q125 103 112 101 L107 98 L108 85 Q105 76 103 70Z" fill="url(#critter-bear)"/>
       <path d="M108 56 Q116 52 121 59 M111 62 Q116 59 120 63 M120 98 L121 101 M125 98 L126 101 M129 98 L130 100" fill="none" stroke="#a0897c" stroke-width="1" stroke-linecap="round" opacity=".66"/>
-    </g>
+    </g><path class="stride-path stride-upper" fill="url(#critter-bear)"/><path class="stride-path stride-lower" fill="#3c302d"/><path class="stride-path stride-paw" fill="#2a2424"/></g>
     <g class="head">
       <path d="M135 37 Q134 23 141 24 Q149 24 148 34 L144 39Z" fill="#3b2e2e"/>
-      <path d="M111 46 Q120 33 135 33 Q146 34 149 43 L151 46 L158 51 L157 59 Q154 65 146 66 Q140 70 132 69 L126 72 L126 69 L120 71 L122 66 L114 65Z" fill="url(#critter-bear)"/>
+      <path d="M111 45 Q121 36 132 35 Q144 35 148 44 L151 47 L158 50 L159 55 Q156 63 147 65 Q141 69 133 67 L128 70 L126 67 L119 70 L120 66 L113 64Z" fill="url(#critter-bear)"/>
       <path d="M133 52 Q139 46 147 46 L154 49 L158 51 L157 58 Q154 64 145 65 Q138 65 135 61 L130 61Z" fill="url(#critter-muzzle)"/>
       <path d="M119 41 Q114 34 118 28 Q122 23 128 27 Q133 31 129 38Z" fill="url(#critter-bear)" stroke="#3b2e2e"/>
       <path d="M120 36 Q119 30 124 30 Q128 31 126 36Z" fill="#8f7165"/>
       <path d="M135 43.5 Q139 39.5 143 43 Q140 47 136 45.8Z" fill="#221b1e"/><circle cx="140.3" cy="42.8" r=".75" fill="#c4a58b"/>
       <path d="M151 52 Q155 49 159 51 L159 55 Q157 57 154 56Z" fill="#252027"/>
       <path d="M153 52 L156 52 M141 59 Q148 65 156 56 M126 45 Q129 41 134 40 M124 49 Q128 46 132 46" fill="none" stroke="#4c3c39" stroke-width=".9" stroke-linecap="round"/>
+      <path d="M126 44q6-4 12-4m-17 7q6-4 10-4m-10 8 7-4m-5 8 6-4m10 7 5-.5m-3 2 5-.3" fill="none" stroke="#a28d7a" stroke-width=".84" stroke-linecap="round" opacity=".5"/>
     </g>
     <g class="critter-outfit outfit-santa" transform="translate(132 34) scale(.74)">
       <path d="M-14 3Q-10-11 0-14Q10-19 17-8L20-4 13-4 7-8 13 3Z" fill="#b63e46"/>

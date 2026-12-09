@@ -303,27 +303,107 @@
   showPets();
 
   var hasSnow = Boolean(document.getElementById("tpl-fox-trail")) || Number(body.dataset.baseDepth) > 0;
-  var leaveTracks = function (walker, kind, dir) {
-    if (reduceMotion || !hasSnow) return;
-    var leftFoot = false;
-    // Delayed bear cubs should only stamp after they enter the visible ridge.
-    var timer = setInterval(function () {
-      if (!walker.isConnected) { clearInterval(timer); return; }
-      if (document.hidden) return;
-      var bounds = hero.getBoundingClientRect();
-      var animal = walker.getBoundingClientRect();
-      if (bounds.bottom <= 0 || bounds.top >= window.innerHeight || animal.right <= bounds.left || animal.left >= bounds.right) return;
-      leftFoot = !leftFoot;
-      var print = document.createElement("span");
-      print.className = "critter-print" + (kind === "bear" ? " bear-print" : "");
-      print.setAttribute("aria-hidden", "true");
-      print.style.left = (animal.left - bounds.left + animal.width * (dir === "left" ? .68 : .32)) + "px";
-      print.style.top = (animal.bottom - bounds.top - (leftFoot ? 10 : 4)) + "px";
-      print.style.setProperty("--print-angle", (dir === "left" ? -61 : 61) + (leftFoot ? "deg" : ".5deg"));
-      hero.appendChild(print);
-      setTimeout(function () { print.remove(); }, 2650);
-    }, kind === "fox" ? 195 : 260);
+  // In SVG units: shoulder/hip, neutral paw position, bone lengths, leg widths, and phase.
+  var gaits = {
+    dog: { stride: 78, stance: .57, lift: 10, ground: 106, speed: 1.24, legs: {
+      lb1: [49, 61, 51, 24, 25, 9, 4.4, 7, 0], lf1: [116, 59, 115, 25, 26, 7.6, 4.1, 6.5, .5],
+      lb2: [54, 62, 56, 23, 25, 7.7, 3.6, 6, .5], lf2: [120, 60, 120, 24, 25, 6.4, 3.4, 5.7, 0]
+    } },
+    fox: { stride: 71, stance: .54, lift: 11, ground: 88, speed: 1.66, legs: {
+      lb1: [52, 49, 54, 21, 23, 7, 2.8, 4.1, 0], lf1: [103, 48, 101, 21, 24, 4.8, 2.3, 3.8, .5],
+      lb2: [57, 50, 58, 20, 21, 5.5, 2.25, 3.7, .5], lf2: [108, 50, 106, 20, 22, 4, 2, 3.4, 0]
+    } },
+    bear: { stride: 61, stance: .72, lift: 7, ground: 101, speed: .82, legs: {
+      lb1: [46, 62, 49, 22, 24, 12, 6, 8.5, 0], lf1: [116, 60, 116, 22, 25, 10, 5.5, 8, .73],
+      lb2: [54, 64, 55, 22, 23, 9, 4.8, 7, .5], lf2: [122, 61, 121, 21, 25, 8, 4.6, 7, .23]
+    } }
   };
+
+  var coordinates = function (x, y) { return x.toFixed(1) + " " + y.toFixed(1); };
+
+  function taperedLimb(a, b, startWidth, endWidth) {
+    var dx = b.x - a.x, dy = b.y - a.y;
+    var size = Math.hypot(dx, dy) || 1;
+    var nx = -dy / size, ny = dx / size;
+    return "M" + coordinates(a.x + nx * startWidth, a.y + ny * startWidth)
+      + "L" + coordinates(b.x + nx * endWidth, b.y + ny * endWidth)
+      + "Q" + coordinates(b.x + dx / size * endWidth, b.y + dy / size * endWidth)
+      + " " + coordinates(b.x - nx * endWidth, b.y - ny * endWidth)
+      + "L" + coordinates(a.x - nx * startWidth, a.y - ny * startWidth)
+      + "Q" + coordinates(a.x - dx / size * startWidth, a.y - dy / size * startWidth)
+      + " " + coordinates(a.x + nx * startWidth, a.y + ny * startWidth) + "Z";
+  }
+
+  function stampPaw(x, y, bounds, kind, leftward) {
+    if (!hasSnow || reduceMotion || x < bounds.left || x > bounds.right) return;
+    var print = document.createElement("span");
+    print.className = "critter-print " + kind + "-print";
+    print.setAttribute("aria-hidden", "true");
+    print.style.left = (x - bounds.left) + "px";
+    print.style.top = (y - bounds.top) + "px";
+    print.style.setProperty("--print-angle", (leftward ? -65 : 65) + "deg");
+    hero.appendChild(print);
+    setTimeout(function () { print.remove(); }, 2600);
+  }
+
+  function animateGait(walker, kind, leftward, running) {
+    if (reduceMotion) return;
+    var gait = gaits[kind === "cub" ? "bear" : kind];
+    var side = walker.querySelector(".critter-svg");
+    var stride = gait.stride * (running ? 1.34 : kind === "cub" ? 1.13 : 1);
+    var stance = running ? .44 : gait.stance;
+    var legs = Object.keys(gait.legs).map(function (name) {
+      var leg = side.querySelector("." + name);
+      return { name: name, numbers: gait.legs[name], paths: leg.querySelectorAll(".stride-path"), phase: null };
+    });
+    var origin, width, lastFrame = -Infinity;
+
+    var pose = function (now) {
+      if (!walker.isConnected) return;
+      requestAnimationFrame(pose);
+      if (document.hidden || now - lastFrame < 30) return;
+      var rect = walker.getBoundingClientRect();
+      var bounds = hero.getBoundingClientRect();
+      var ratio = rect.width / side.viewBox.baseVal.width;
+      if (!ratio) return;
+      if (width === undefined || Math.abs(width - rect.width) > .2) { origin = rect.left; width = rect.width; }
+      if (rect.right <= bounds.left || rect.left >= bounds.right || bounds.bottom <= 0 || bounds.top >= window.innerHeight) return;
+      lastFrame = now;
+      var traveled = Math.abs((rect.left - origin) / ratio);
+      legs.forEach(function (leg) {
+        var [hipX, hipY, neutral, upper, lower, thickness, shin, paw, offset] = leg.numbers;
+        var near = leg.name.endsWith("1");
+        var cycle = traveled / stride + offset;
+        var index = Math.floor(cycle), progress = cycle - index;
+        var swing = progress >= stance ? (progress - stance) / (1 - stance) : 0;
+        var lift = swing ? Math.sin(swing * Math.PI) * gait.lift * (running ? 1.25 : 1) : 0;
+        // During stance, the paw moves back in local space at the same rate the torso moves forward.
+        var x = neutral + stride * (progress < stance ? stance / 2 - progress
+          : stance * (swing * swing * (3 - 2 * swing) - .5));
+        var ground = gait.ground - (near ? 0 : 2.5) - lift;
+        var hip = { x: hipX, y: hipY };
+        var ankle = { x: x - paw * .17, y: ground - paw * .61 };
+        var dx = ankle.x - hip.x, dy = ankle.y - hip.y;
+        var reach = Math.hypot(dx, dy) || 1;
+        var d = Math.min(reach, upper + lower - .02);
+        var run = (upper * upper - lower * lower + d * d) / (2 * d);
+        var bend = Math.sqrt(Math.max(0, upper * upper - run * run)) * (leg.name.startsWith("lf") ? 1 : -1);
+        var joint = { x: hip.x + (dx * run - dy * bend) / reach, y: hip.y + (dy * run + dx * bend) / reach };
+        leg.paths[0].setAttribute("d", taperedLimb(hip, joint, thickness, shin + 1));
+        leg.paths[1].setAttribute("d", taperedLimb(joint, ankle, shin + 1, shin * .82));
+        leg.paths[2].setAttribute("d", "M" + coordinates(x - paw * .72, ground)
+          + "Q" + coordinates(x - paw * .94, ground - paw * .48) + " " + coordinates(x - paw * .33, ground - paw * .65)
+          + "Q" + coordinates(x + paw * .76, ground - paw * .77) + " " + coordinates(x + paw, ground - paw * .24)
+          + "Q" + coordinates(x + paw * .92, ground) + " " + coordinates(x + paw * .45, ground) + "Z");
+        if (near && leg.phase !== null && index > leg.phase) {
+          stampPaw((leftward ? rect.right - x * ratio : rect.left + x * ratio), rect.top + ground * ratio, bounds, kind, leftward);
+        }
+        leg.phase = index;
+      });
+      walker.classList.add("is-posed");
+    };
+    requestAnimationFrame(pose);
+  }
 
   var foxTemplate = document.getElementById("tpl-fox-trail");
   if (foxTemplate) {
@@ -414,20 +494,20 @@
     var el = document.createElement("div");
     el.className = "trotter " + kind + (dir === "left" ? " leftward" : "") + (extraClass ? " " + extraClass : "");
     el.appendChild(drawing("tpl-" + drawingKind + "-side"));
-    el.style.setProperty("--dur", dur + "s");
     el.style.animationDelay = delay + "s";
     el.addEventListener("click", function () {
       var old = el.querySelector(".bubble");
       if (old) old.remove();
       say(el, kind);
       if (kind === "dog") petDog(el);
-      el.classList.remove("happy");
-      void el.offsetWidth;  // restart the hop
-      el.classList.add("happy");
     });
     el.addEventListener("animationend", function (e) { if (e.target === el) el.remove(); });
     hero.appendChild(el);
-    leaveTracks(el, kind, dir);
+    var speed = gaits[drawingKind].speed * el.offsetWidth * (extraClass === "zoomie" ? 2.25 : 1);
+    var duration = dur || ((hero.clientWidth + 188) / speed);
+    el.style.setProperty("--dur", duration.toFixed(2) + "s");
+    animateGait(el, kind, dir === "left", extraClass === "zoomie");
+    return duration;
   };
 
   // dog or fox most of the time; now and then the whole bear family
@@ -436,13 +516,12 @@
     kind = kind || (Math.random() < .2 ? "bears" : pick(["dog", "fox"]));
     var dir = Math.random() < .5 ? "left" : "right";
     if (kind === "bears") {
-      var dur = rand(20, 24);
-      walker("bear", "bear", dir, dur, 0);
+      var dur = walker("bear", "bear", dir, null, 0);
       // cubs trail behind mama, one a little more eager than the others
       [1.6, 2.9, 4.1].forEach(function (lag) { walker("cub", "bear", dir, dur, lag + rand(-.15, .15)); });
       return;
     }
-    walker(kind, kind, dir, kind === "fox" ? rand(8, 11) : rand(13, 17), 0);
+    walker(kind, kind, dir, null, 0);
   };
 
   var peek = function () {
@@ -497,7 +576,7 @@
           burst.appendChild(flake);
         }
         hero.appendChild(burst);
-        walker("dog", "dog", Math.random() < .5 ? "left" : "right", 4.8, 0, "zoomie");
+        walker("dog", "dog", Math.random() < .5 ? "left" : "right", null, 0, "zoomie");
         storageSet("snow-report:powder-party", ymd);
         setTimeout(function () { burst.remove(); }, 2000);
       }, 600);
@@ -518,7 +597,7 @@
   }
   if (!reduceMotion) {
     var nextTrot = function () {
-      setTimeout(function () { if (!document.hidden) trot(); nextTrot(); }, rand(20000, 42000));
+      setTimeout(function () { if (!document.hidden && hero && !hero.querySelector(".trotter")) trot(); nextTrot(); }, rand(19000, 35000));
     };
     var nextPeek = function () {
       setTimeout(function () { if (!document.hidden) peek(); nextPeek(); }, rand(24000, 48000));
