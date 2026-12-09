@@ -189,7 +189,9 @@ def _comparison_row(item: dict, dates: list[date]) -> dict:
         return choose(values) if all(value is not None for value in values) else None
 
     return {
+        "key": item["place"].key,
         "name": item["place"].name,
+        "report_url": item["place"].snow_report_url,
         "snow": round(sum(day["snow"] for day in days), 1) if all(day.get("has_snowfall") for day in days) else None,
         "high": extreme("high", max),
         "low": extreme("low", min),

@@ -4,7 +4,7 @@ import json
 import logging
 import os
 from contextlib import asynccontextmanager
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 import httpx
@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
 
-from app import airport, avalanche, chart, drive, events, i70, snow_history, weather
+from app import airport, avalanche, chart, drive, events, i70, resort_reports, snow_history, weather
 from app.cache import Cached
 from app.places import EXTRA_LINKS, PLACES
 
@@ -31,6 +31,9 @@ caches: dict[str, Cached] = {}
 
 def _setup_caches():
     for p in PLACES:
+        if p.key in resort_reports.REPORT_SOURCES:
+            caches[f"report:{p.key}"] = Cached(f"the {p.name} snow report", 30 * 60,
+                                               lambda p=p: resort_reports.fetch_report(client, p))
         caches[p.key] = Cached(f"the {p.name} forecast", 20 * 60,
                                lambda p=p: weather.fetch_open_meteo(client, p))
     caches["history"] = Cached("the Vail Mountain snow station", 6 * 60 * 60,
@@ -102,7 +105,14 @@ async def home(request: Request, measure: str = "depth", compare: str = "", sky:
 
     keys = list(caches)
     results = dict(zip(keys, await asyncio.gather(*(caches[k].get() for k in keys))))
-    errors = [err for key, (_, err) in results.items() if err and key not in events.SOURCES]
+    errors = [err for key, (_, err) in results.items()
+              if err and key not in events.SOURCES and not key.startswith("report:")]
+    report_date = datetime.now(resort_reports.MOUNTAIN).date()
+    official_reports = {}
+    for p in PLACES:
+        report, _ = results.get(f"report:{p.key}", (None, None))
+        if report and report.is_recent(report_date):
+            official_reports[p.key] = report
     event_feeds = {key: results.get(key, (None, None))[0] for key in events.SOURCES}
     event_days = events.calendar(events.vail_today(), event_feeds["vail_events"] or [], event_feeds["library_events"] or [])
     event_notes = [caches[key].error for key in events.SOURCES if key in caches and caches[key].error]
@@ -170,6 +180,7 @@ async def home(request: Request, measure: str = "depth", compare: str = "", sky:
     return templates.TemplateResponse(request, "index.html", {
         "main": places[0],
         "comparison_periods": weather.comparison_periods(places),
+        "official_reports": official_reports,
         "graph": graph,
         "hourly": hourly,
         "models": models,

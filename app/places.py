@@ -35,7 +35,7 @@ PLACES = [
     ),
     Place(
         "ski-cooper", "Ski Cooper", 39.3606, -106.3011, 3350,
-        "https://www.skicooper.com/weather-webcams/",
+        "https://www.skicooper.com/snow-trail-report/",
         "https://www.skicooper.com/weather-webcams/",
     ),
 ]

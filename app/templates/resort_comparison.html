@@ -21,11 +21,25 @@
         {% for resort in period.rows %}
           <article class="resort-compare-card{% if resort.lead %} most-snow{% endif %}">
             <h3>{{ resort.name }}</h3>
-            <div>
+            {% set report = official_reports.get(resort.key) %}
+            <div class="resort-observed">
+              <p class="resort-observed-label">Reported last 24h</p>
+              {% if report and report.inches is not none %}
+                <strong class="resort-observed-total">{{ report.inches }}″</strong>
+              {% elif report and report.image_url %}
+                <a class="resort-observed-image" href="{{ resort.report_url }}" aria-label="Read Ski Cooper’s 24-hour total on its snow report">
+                  <img src="{{ report.image_url }}" loading="lazy" decoding="async" alt="">
+                </a>
+              {% else %}
+                <span class="resort-observed-unavailable">Unavailable</span>
+              {% endif %}
+              <a class="resort-observed-source" href="{{ resort.report_url }}">Resort report{% if report %} · {{ report.date_label }}{% endif %}</a>
+            </div>
+            <div class="resort-forecast">
               <div class="resort-snow-total">{{ measurement(resort.snow, '″') }}</div>
-              <p class="resort-snow-label">New snow forecast</p>
+              <p class="resort-snow-label">{% if period.key == 'today' %}Today’s{% elif period.key == 'tomorrow' %}Tomorrow’s{% else %}Weekend{% endif %} snow forecast</p>
               <div class="resort-snow-track" aria-hidden="true"><span style="width: {{ resort.bar }}%"></span></div>
-              <p class="resort-standout">{% if resort.lead %}Most snow{% endif %}</p>
+              <p class="resort-standout">{% if resort.lead %}Most forecast snow{% endif %}</p>
             </div>
             <dl class="resort-compare-metrics">
               <div><dt>High / low</dt><dd>{{ measurement(resort.high, '°') }} / {{ measurement(resort.low, '°F') }}</dd></div>
@@ -41,6 +55,6 @@
     <p>Resort forecasts are unavailable right now.</p>
   {% endfor %}
   {% if comparison_periods %}
-    <p class="small resort-compare-source">Open-Meteo mid-mountain estimates. Base depth is modeled snow on the ground. Forecasts cover full calendar days in Mountain Time.</p>
+    <p class="small resort-compare-source">Reported totals come from each resort’s latest snow report. Forecasts cover full calendar days in Mountain Time. Forecast snowfall, base depth and 7-day totals are Open-Meteo estimates.</p>
   {% endif %}
 </section>
