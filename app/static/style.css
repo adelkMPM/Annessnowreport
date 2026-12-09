@@ -587,3 +587,139 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
   .model-win, .season-stats > div { background: rgba(255, 255, 255, .04); }
   .model-bar { background: rgba(255, 255, 255, .08); }
 }
+
+/* Weather-reactive winter details */
+.powder-flag { display: inline-flex; align-items: center; gap: 7px; margin: 0 0 10px;
+  padding: 5px 12px; color: #174362; background: #e5f4ff; border-radius: 999px;
+  font-size: .92rem; font-weight: 750; text-shadow: none; text-transform: uppercase; }
+.powder-flag[hidden], .moon-caption[hidden], .fox-trail-reveal[hidden] { display: none; }
+.powder-burst { position: absolute; inset: 0; overflow: hidden; z-index: 3; pointer-events: none; }
+.powder-burst span { position: absolute; top: var(--top); left: var(--left); color: #e6f7ff; opacity: 0;
+  font-size: var(--size); animation: powder-burst 1.35s var(--delay) ease-out forwards; }
+@keyframes powder-burst {
+  12% { opacity: .94; }
+  100% { opacity: 0; transform: translate(var(--drift), -46px) rotate(95deg); }
+}
+.trotter.zoomie .leg { animation-duration: .15s; }
+.trotter.zoomie .critter-svg { animation: bound .3s ease-in-out infinite; --lift: -7px; }
+.trotter.zoomie.leftward .critter-svg { animation-name: bound-left; }
+
+.sky .moon { background: none; box-shadow: none; }
+.moon svg { width: 100%; height: 100%; overflow: visible; }
+.moon-disc { fill: #576f87; opacity: .52; }
+.moon-light { fill: #fff4d8; filter: drop-shadow(0 0 9px rgba(248, 230, 191, .34)); }
+.night .stars { display: block; opacity: .42; }
+.night.scene-clear .stars, .night.scene-partly .stars { opacity: .9; }
+.shooting-star { display: none; pointer-events: none; }
+.night.scene-clear .shooting-star { display: block; position: absolute; right: 18vw; top: 110px;
+  width: clamp(40px, 8vw, 106px); height: 2px; border-radius: 50%;
+  background: linear-gradient(90deg, transparent, #f9efd6);
+  animation: shooting-star 1.15s 6s ease-out both; }
+@keyframes shooting-star {
+  from { opacity: 0; transform: translate(-28vw, -59px) rotate(19deg); }
+  16% { opacity: .9; }
+  to { opacity: 0; transform: translate(11vw, 72px) rotate(19deg); }
+}
+.winter-slider { position: absolute; left: 27%; bottom: 76px; width: 62px; z-index: 2;
+  pointer-events: none; animation: slide-cub 2.65s ease-in both; }
+.winter-slider::before { content: ""; position: absolute; inset: auto 21px -3px -22px; height: 24px;
+  background: radial-gradient(circle at 21% 76%, #fff 0 2px, transparent 3px),
+    radial-gradient(circle at 47% 45%, #e7f7ff 0 2px, transparent 3px),
+    radial-gradient(circle at 61% 70%, #fff 0 3px, transparent 4px); opacity: .7; }
+@keyframes slide-cub {
+  0% { opacity: 0; transform: translate(0, -22px) rotate(5deg); }
+  16%, 79% { opacity: 1; }
+  100% { opacity: 0; transform: translate(39vw, 35px) rotate(9deg); }
+}
+.winter-slider.pond-skim { bottom: 52px; animation: pond-skim 2.5s ease-in-out both; }
+.winter-slider.pond-skim::before { height: 36px; background:
+  radial-gradient(ellipse at 20% 45%, #a3e0f2 0 2px, transparent 4px),
+  radial-gradient(ellipse at 43% 67%, #bbeaff 0 3px, transparent 5px),
+  radial-gradient(ellipse at 65% 75%, #82c8eb 0 4px, transparent 7px),
+  radial-gradient(ellipse at 68% 91%, #bbf2ff 0 7px, transparent 11px); }
+@keyframes pond-skim {
+  0% { opacity: 0; transform: translate(-12vw, -12px) rotate(-4deg); }
+  20%, 82% { opacity: 1; }
+  100% { opacity: 0; transform: translate(41vw, 7px) rotate(5deg); }
+}
+
+.critter-outfit { display: none; }
+.is-cold .outfit-cold, .is-powder .outfit-goggles, .is-bluebird:not(.is-powder) .outfit-sun,
+.is-rainy .outfit-rain, .is-december .outfit-santa, .is-march .outfit-shamrock { display: inline; }
+.is-rainy .dog-side .outfit-santa, .is-rainy .dog-face .outfit-santa { display: none; }
+.trotter.petted .tail { animation: wag .13s ease-in-out infinite alternate; }
+
+.fox-trail { display: flex; align-items: center; gap: 9px 14px; flex-wrap: wrap; margin-top: 12px;
+  padding-top: 10px; border-top: 1px solid var(--line); }
+.fox-trail-button, .winter-pet { display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+  padding: 5px 11px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--soft); color: var(--ink); font-family: inherit; line-height: 1.2;
+  font-size: .87rem; font-weight: 600; cursor: pointer; }
+.fox-trail-button svg { flex: 0 0 auto; width: 76px; fill: var(--snow-base); }
+.fox-trail-button:hover, .winter-pet:hover { background: var(--blue-soft); }
+.fox-trail-reveal { width: 72px; align-self: center; animation: fox-pounce .5s ease-out both; }
+@keyframes fox-pounce { 0% { opacity: 0; transform: translate(-16px, 8px) rotate(-12deg); }
+  55% { opacity: 1; transform: translate(0, -10px) rotate(4deg); }
+  100% { opacity: 1; transform: none; } }
+.fox-trail-message { margin: 0; color: var(--ink); font-size: .88rem; }
+.fox-trail-message:empty { display: none; }
+
+.critter-print { pointer-events: none; position: absolute; z-index: 1; width: 13px; height: 14px;
+  color: #536f87; transform: rotate(var(--print-angle)); opacity: .62; animation: print-fade 2.55s ease-in forwards; }
+.critter-print::before { content: ""; position: absolute; width: 6px; height: 5px; border-radius: 56% 55% 42% 40%;
+  background: currentColor; top: 6px; left: 4px; }
+.critter-print::after { content: ""; position: absolute; width: 2px; height: 3px; border-radius: 50%;
+  top: 3px; left: 2.5px; background: currentColor; box-shadow: 2.6px -1.1px currentColor, 5.2px -1px currentColor, 7.7px .25px currentColor; }
+.critter-print.bear-print { width: 15px; color: #426078; }
+@keyframes print-fade { 34% { opacity: .58; } 100% { opacity: 0; } }
+.pet-heart { position: absolute; z-index: 5; bottom: 84%; left: 48%; color: #c84068; font-size: var(--size, 16px);
+  pointer-events: none; opacity: 0; animation: pet-heart 1.1s var(--delay, 0s) ease-out both;
+  filter: drop-shadow(0 0 2px rgba(255, 233, 240, .65)); }
+@keyframes pet-heart { 10% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--drift), -43px) rotate(-8deg); } }
+
+.winter-yard { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 19px;
+  --yard-back: #e1eff6; --yard-snow: #f4fbff; --yard-ink: #274a62;
+  --yard-hill: #bed7e6; --yard-pine: #5d8498; --yard-frame: #879faf; --yard-stake: #23688f; }
+.winter-yard-card { margin: 0; overflow: hidden; border-radius: 14px; border: 1px solid var(--line); background: var(--soft); }
+.winter-yard-art { display: block; width: 100%; height: auto; max-height: 185px; background: var(--yard-back); }
+.winter-yard-card figcaption { display: grid; gap: 2px; padding: 10px 12px 12px; color: var(--muted); font-size: .83rem; }
+.winter-yard-card strong { color: var(--ink); font-size: .96rem; }
+.yard-hills { fill: var(--yard-hill); }
+.yard-pine { fill: var(--yard-pine); }
+.yard-ground, .yard-roof-snow, .snowman-snow { fill: var(--yard-snow, #eaf5fc); }
+.yard-cabin-wall { fill: #996d52; }
+.yard-cabin-roof { fill: #62453c; }
+.yard-cabin-log { fill: none; stroke: #674638; stroke-width: 1; }
+.cabin-window { fill: #7da7bf; }
+.night .cabin-window { fill: #ffd58a; filter: drop-shadow(0 0 3px #efaf64); }
+.yard-tracks { fill: var(--yard-frame); opacity: .72; }
+.stake-board { fill: var(--yard-snow); stroke: var(--yard-frame); }
+.stake-track { fill: none; stroke: var(--yard-frame); stroke-width: 7; stroke-linecap: round; opacity: .45; }
+.stake-fill { fill: none; stroke: var(--yard-stake); stroke-width: 7; stroke-linecap: round; }
+.stake-mark, .stake-tick { stroke: var(--yard-ink); stroke-width: 1.15; }
+.stake-unit { fill: var(--yard-ink); font-size: 12px; }
+.snowman-shadow { fill: var(--yard-frame); opacity: .45; }
+.snowman-snow { stroke: var(--yard-frame); stroke-width: 1.35; }
+.snowman-coal { fill: #1f354b; }
+.snowman-carrot { fill: #dd834b; }
+.snowman-smile, .snowman-arms { fill: none; stroke: #795440; stroke-width: 2; stroke-linecap: round; }
+.snowman-hat { fill: #30465d; }
+.snowman-trim { fill: #bd5766; }
+.snowman-scarf-detail { fill: none; stroke: #efacb3; stroke-width: 1.6; stroke-linecap: round; }
+.snowman-goggles { fill: #f2b76f; stroke: #33485e; stroke-width: 1.5; }
+.yard-valentine { display: none; fill: #bf466b; font-size: 15px; }
+.is-valentine .yard-valentine { display: inline; }
+.winter-pet-station { grid-column: 1 / -1; position: relative; display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+.winter-pet { position: relative; overflow: visible; }
+.winter-pet > .critter-svg { width: 35px; }
+.winter-pet-count { margin: 0; }
+@media (prefers-color-scheme: dark) {
+  .winter-yard { --yard-back: #23394f; --yard-snow: #b2cee0; --yard-ink: #172f45;
+    --yard-hill: #3e5c76; --yard-pine: #67869b; --yard-frame: #587a97; --yard-stake: #25719a; }
+  .fox-trail-button svg { fill: var(--snow-top); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .night.scene-clear .shooting-star, .powder-burst, .winter-slider, .critter-print { display: none; }
+  .fox-trail-reveal, .trotter.petted .tail, .pet-heart { animation: none; }
+  .pet-heart { opacity: 1; transform: translate(var(--drift), -12px); }
+}

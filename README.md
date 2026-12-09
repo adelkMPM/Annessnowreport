@@ -43,6 +43,10 @@ $env:COTRIP_API_KEY = "your-key"
 
 Sign up at https://manage-api.cotrip.org. Once approved, the key is on your account page. Add it in Render under the service's **Environment** tab as `COTRIP_API_KEY`.
 
+## Closing-day pond skim
+
+Set `VAIL_CLOSING_DATE` to Vail Mountain’s confirmed closing day in `YYYY-MM-DD` format in Render’s environment settings. The pond-skim animation runs on that date in Mountain Time. Leave it unset until the resort confirms the date.
+
 ## Change the ski areas
 
 Edit `app/places.py`.

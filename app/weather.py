@@ -82,8 +82,11 @@ def summarize(data: dict) -> dict:
     times = [datetime.fromisoformat(t) for t in data["hourly"]["time"]]
     snow = data["hourly"]["snowfall"]
 
+    def readings(start: datetime, end: datetime) -> list:
+        return [value for t, value in zip(times, snow) if start < t <= end]
+
     def total(start: datetime, end: datetime) -> float:
-        return round(sum((s or 0) for t, s in zip(times, snow) if start < t <= end), 1)
+        return round(sum(value or 0 for value in readings(start, end)), 1)
 
     daily = data["daily"]
     today = now.date()
@@ -118,8 +121,10 @@ def summarize(data: dict) -> dict:
         d["bar"] = round(100 * d["snow"] / top)
 
     current = data["current"]
-    past_week_start = now - timedelta(days=7)
-    past_snow = [s for t, s in zip(times, snow) if past_week_start < t <= now]
+    past_day = readings(now - timedelta(days=1), now)
+    past_snow = readings(now - timedelta(days=7), now)
+    day_complete = len(past_day) == 24 and all(value is not None for value in past_day)
+    snow_24h = round(sum(value or 0 for value in past_day), 1)
     is_day = bool(current.get("is_day", 1))
     text, icon = describe(current["weather_code"])
     if icon in ("clear", "partly") and not is_day:
@@ -134,7 +139,8 @@ def summarize(data: dict) -> dict:
         "text": text,
         "icon": icon,
         "scene": scene(current["weather_code"], is_day),
-        "snow_24h": total(now - timedelta(hours=24), now),
+        "snow_24h": snow_24h,
+        "snow_24h_complete": day_complete,
         "snow_7d": round(sum(s or 0 for s in past_snow), 1),
         "snow_7d_complete": len(past_snow) == 7 * 24 and all(s is not None for s in past_snow),
         "base_depth": _base_depth_inches(data),

@@ -6,7 +6,7 @@
   <title>Anne's Snow Report</title>
   <meta name="description" content="Snow, forecasts, I-70 and EGE airport status for Vail, Colorado and nearby ski areas.">
   <meta name="color-scheme" content="light dark">
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=12">
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=13">
   <link rel="icon" href="{{ url_for('static', path='icons/icon.svg') }}" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="{{ url_for('static', path='icons/icon-180.png') }}">
@@ -15,9 +15,15 @@
   <meta name="apple-mobile-web-app-title" content="Snow Report">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#214a6b">
-  <script src="{{ url_for('static', path='app.js') }}?v=12" defer></script>
+  <script src="{{ url_for('static', path='app.js') }}?v=13" defer></script>
 </head>
-<body class="scene-{{ scene.name }}{% if scene.night %} night{% endif %}">
+{% set powder = main.w and main.w.snow_24h_complete and main.w.snow_24h >= 6 and 5 <= main.w.as_of.hour < 12 %}
+<body class="scene-{{ scene.name }}{% if scene.night %} night{% endif %}{% if powder %} is-powder{% endif %}"
+      data-weather="{{ main.w.scene.name if main.w else '' }}"
+      data-temp="{{ main.w.temp if main.w and main.w.temp is not none else '' }}"
+      data-base-depth="{{ main.w.base_depth if main.w and main.w.base_depth is not none else '' }}"
+      data-weather-time="{{ main.w.as_of.isoformat() if main.w else '' }}"
+      data-closing-date="{{ vail_closing_date }}">
 {% include "icons.html" %}
 {% include "critters.html" %}
 
@@ -26,8 +32,11 @@
 {# Animated sky behind everything: clouds, sun/moon, stars, falling snow or rain #}
 <div class="sky" aria-hidden="true" data-scene="{{ scene.name }}">
   <div class="sun"></div>
-  <div class="moon"></div>
+  <div class="moon"><svg viewBox="0 0 72 72" focusable="false">
+    <circle class="moon-disc" cx="36" cy="36" r="30"/><path class="moon-light"/>
+  </svg></div>
   <div class="stars"></div>
+  <div class="shooting-star"></div>
   <div class="clouds">
     {% for i in range(7) %}<div class="cloud c{{ i }}"></div>{% endfor %}
   </div>
@@ -82,6 +91,7 @@
 
 <header class="hero" id="top">
   <div class="hero-inner">
+    {% if powder %}<p class="powder-flag">{{ icon("flake") }} Powder day!</p>{% endif %}
     <p class="eyebrow">Vail, Colorado{% if main.w %} · {{ main.w.as_of.strftime('%a %b') }} {{ main.w.as_of.day }}, {{ main.w.as_of.strftime('%I:%M %p').lstrip('0') }}{% endif %}</p>
     {% if main.w %}
       <div class="now">
@@ -90,6 +100,7 @@
           <div class="now-temp">{{ main.w.temp }}°</div>
           <div class="now-text">{{ main.w.text }}{% if main.w.feels is not none %} · feels like {{ main.w.feels }}°{% endif %}</div>
           <div class="now-sub">Wind {{ main.w.wind }} mph{% if main.w.gust is not none %}, gusts {{ main.w.gust }}{% endif %}</div>
+          {% if scene.night %}<div class="now-sub moon-caption" hidden></div>{% endif %}
           {% if main.w.sun %}
             <div class="now-sub sun">{{ icon("clear", "tiny") }} Sunrise {{ main.w.sun.rise }} · Sunset {{ main.w.sun.set }} · {{ main.w.sun.daylight }} of daylight</div>
           {% endif %}
@@ -147,6 +158,9 @@
   </div>
 
   {% include "ridge.html" %}
+  {% if scene.name in ("snow", "heavy-snow") or (main.w and main.w.snow_24h_complete and main.w.snow_24h >= 0.1) %}
+    {% include "fox_trail.html" %}
+  {% endif %}
 </header>
 
 <main>
@@ -356,6 +370,7 @@
     {% else %}
       <p>Snow history unavailable right now.</p>
     {% endif %}
+    {% include "winter_yard.html" %}
   </section>
 
   <!-- Cameras & links -->

@@ -1,0 +1,81 @@
+{% set fresh = main.w.snow_24h if main.w and main.w.snow_24h_complete else none %}
+{% set scale = [12, ((fresh or 0) / 12)|round(0, 'ceil')|int * 12]|max %}
+{% set fill_y = 132 - 93 * (fresh or 0) / scale %}
+{% set total = season.new_snow if season else none %}
+<div class="winter-yard">
+  <figure class="winter-yard-card">
+    <svg class="winter-yard-art" viewBox="0 0 310 155" aria-hidden="true" focusable="false">
+      <path class="yard-hills" d="M0 108 29 87 51 98 80 76 109 94 139 82 176 102 209 85 235 94 264 78 310 100V155H0Z"/>
+      <path class="yard-pine" d="M29 59 37 77H33L44 93H39L49 110H10L21 93H17L27 77H22ZM135 71 143 83H140L150 100H145L154 113H116L125 100H121L131 83H127Z"/>
+      <path class="yard-cabin-wall" d="M52 84H121V126H52Z"/>
+      <path class="yard-cabin-log" d="M52 96H121M52 104H121M52 113H121M52 122H121"/>
+      <path class="yard-cabin-roof" d="M45 89 84 56 126 86 121 92 85 65 51 94Z"/>
+      <path class="yard-roof-snow" d="M43 87 81 54Q84 51 89 55L128 84 125 88 105 77 84 61 67 77 48 92Z"/>
+      <path class="yard-cabin-log" d="M85 105V126H101V105Z"/>
+      <rect class="cabin-window" x="62" y="99" width="15" height="14" rx="1"/>
+      <path class="yard-cabin-log" d="M69.5 99V113M62 106H77"/>
+      <path class="yard-ground" d="M0 133Q55 118 103 129T209 132Q261 143 310 126V155H0Z"/>
+      <g class="yard-tracks">
+        <ellipse cx="118" cy="137" rx="3.2" ry="2.4"/><circle cx="116" cy="133" r="1.25"/><circle cx="120" cy="133" r="1.25"/>
+        <ellipse cx="137" cy="139" rx="3.2" ry="2.4"/><circle cx="135" cy="135" r="1.25"/><circle cx="139" cy="135" r="1.25"/>
+        <ellipse cx="155" cy="134" rx="3.2" ry="2.4"/><circle cx="153" cy="130" r="1.25"/><circle cx="157" cy="130" r="1.25"/>
+      </g>
+      <rect class="stake-board" x="199" y="29" width="32" height="115" rx="5"/>
+      <path class="stake-track" d="M214 39V132"/>
+      {% if fresh is not none and fresh > 0 %}
+        <path class="stake-fill" d="M214 132V{{ fill_y }}"/>
+        <path class="stake-mark" d="M198 {{ fill_y }}H229"/>
+      {% endif %}
+      {% for tick in range(4) %}
+        {% set y = 132 - tick * 31 %}
+        <path class="stake-tick" d="M223 {{ y }}H231"/>
+        <text class="stake-unit" x="237" y="{{ y + 4 }}">{{ tick * (scale // 3) }}</text>
+      {% endfor %}
+      <text class="stake-unit" x="237" y="27">in</text>
+      <text class="yard-valentine" x="49" y="47">♥</text>
+      <text class="yard-valentine" x="105" y="58">♥</text>
+    </svg>
+    <figcaption><strong>Vail snow stake</strong>
+      <span>{% if fresh is not none %}{{ fresh }}″ new snow in the last 24 hours{% else %}Recent snowfall unavailable{% endif %}</span>
+    </figcaption>
+  </figure>
+  <figure class="winter-yard-card">
+    <svg class="winter-yard-art" viewBox="0 0 310 155" aria-hidden="true" focusable="false">
+      <path class="yard-hills" d="M0 105 27 90 49 100 78 85 113 103 146 89 180 108 213 84 244 98 274 80 310 106V155H0Z"/>
+      <path class="yard-pine" d="M47 72 55 86H52L63 102H58L69 117H26L37 102H33L43 86H39ZM255 65 262 82H260L269 98H265L277 116H233L243 98H240L249 82H246Z"/>
+      <path class="yard-ground" d="M0 128Q56 121 108 133T216 134Q258 131 310 122V155H0Z"/>
+      {% if total is not none %}
+        {% set size = 0.42 + 0.64 * ([total, 260]|min / 260) %}
+        <g transform="translate(154 138) scale({{ size }})">
+          <ellipse class="snowman-shadow" cx="0" cy="-3" rx="41" ry="5"/>
+          {% if total >= 150 %}<path class="snowman-arms" d="M-23-54-47-68M-42-65-45-78M22-55 48-72M42-68 47-80"/>{% endif %}
+          <circle class="snowman-snow" cy="-29" r="28"/>
+          <circle class="snowman-snow" cy="-67" r="21"/>
+          <circle class="snowman-snow" cy="-96" r="17"/>
+          <circle class="snowman-coal" cx="-5" cy="-100" r="2.8"/>
+          <circle class="snowman-coal" cx="6" cy="-100" r="2.8"/>
+          <path class="snowman-carrot" d="M1-96 18-93 2-91Z"/>
+          <path class="snowman-smile" d="M-5-91Q0-87 5-90"/>
+          <circle class="snowman-coal" cy="-65" r="2.9"/>
+          <circle class="snowman-coal" cy="-55" r="2.9"/>
+          {% if total >= 50 %}
+            <path class="snowman-hat" d="M-15-113-11-126 12-125 15-112 22-112V-108H-21V-112Z"/>
+            <path class="snowman-trim" d="M-14-117 14-116 15-112-15-113Z"/>
+          {% endif %}
+          {% if total >= 100 %}
+            <path class="snowman-trim" d="M-18-85Q-2-80 17-85L18-77Q6-72-4-75L-1-52-12-54-14-77Z"/>
+            <path class="snowman-scarf-detail" d="M-17-81Q-3-76 15-81M-11-59-3-57"/>
+          {% endif %}
+          {% if total >= 200 %}<path class="snowman-goggles" d="M-12-104H12L10-97Q5-94 0-100-5-94-10-97Z"/>{% endif %}
+        </g>
+      {% endif %}
+    </svg>
+    <figcaption><strong>Season snowman</strong>
+      <span>{% if total is not none %}{{ total }}″ of estimated snow this season{% else %}Season snowfall unavailable{% endif %}</span>
+    </figcaption>
+  </figure>
+  <div class="winter-pet-station">
+    <button type="button" class="winter-pet">Pet the dog</button>
+    <p class="winter-pet-count small" role="status"></p>
+  </div>
+</div>

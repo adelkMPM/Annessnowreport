@@ -23,6 +23,7 @@ HERE = Path(__file__).parent
 templates = Jinja2Templates(directory=HERE / "templates")
 
 COTRIP_API_KEY = os.environ.get("COTRIP_API_KEY", "").strip()
+VAIL_CLOSING_DATE = os.environ.get("VAIL_CLOSING_DATE", "").strip()
 
 client: httpx.AsyncClient | None = None
 caches: dict[str, Cached] = {}
@@ -174,4 +175,5 @@ async def home(request: Request, measure: str = "depth", compare: str = "", sky:
         "links": EXTRA_LINKS,
         "places": PLACES,
         "scene": scene,
+        "vail_closing_date": VAIL_CLOSING_DATE,
     })

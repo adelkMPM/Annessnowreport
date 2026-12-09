@@ -189,6 +189,145 @@
     var t = document.getElementById(id);
     return t.content.firstElementChild.cloneNode(true);
   };
+  var mountainDate = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Denver", year: "numeric", month: "2-digit", day: "2-digit"
+  });
+  var localDate = (function () {
+    var parts = {};
+    mountainDate.formatToParts(new Date()).forEach(function (part) { parts[part.type] = part.value; });
+    return parts;
+  })();
+  var ymd = [localDate.year, localDate.month, localDate.day].join("-");
+  var body = document.body;
+  var petStation = document.querySelector(".winter-pet");
+  var petCounter = document.querySelector(".winter-pet-count");
+  var seasonYear = Number(localDate.year) - (Number(localDate.month) < 10 ? 1 : 0);
+  var petKey = "snow-report:dog-pets:" + seasonYear;
+  var storageGet = function (key) {
+    try { return window.localStorage.getItem(key); } catch (_) { return null; }
+  };
+  var storageSet = function (key, value) {
+    try { window.localStorage.setItem(key, value); } catch (_) { /* keep the current session working */ }
+  };
+  var pets = Math.max(0, Number(storageGet(petKey)) || 0);
+  var showPets = function () {
+    if (petCounter) {
+      petCounter.textContent = pets ? "Season pets: " + pets.toLocaleString() : "";
+    }
+  };
+  var petDog = function (host) {
+    pets = Math.max(pets, Number(storageGet(petKey)) || 0) + 1;
+    storageSet(petKey, String(pets));
+    showPets();
+    host.classList.add("petted");
+    host.querySelectorAll(".pet-heart").forEach(function (heart) { heart.remove(); });
+    [-23, -7, 11, 26].forEach(function (drift, i) {
+      var heart = document.createElement("span");
+      heart.className = "pet-heart";
+      heart.textContent = "♥";
+      heart.setAttribute("aria-hidden", "true");
+      heart.style.setProperty("--drift", drift + "px");
+      heart.style.setProperty("--delay", i * .065 + "s");
+      heart.style.setProperty("--size", 12 + i * 2 + "px");
+      host.appendChild(heart);
+      setTimeout(function () { heart.remove(); }, 1500);
+    });
+    setTimeout(function () { host.classList.remove("petted"); }, 850);
+  };
+  if (petStation) {
+    petStation.insertBefore(drawing("tpl-dog-face"), petStation.firstChild);
+    petStation.addEventListener("click", function () { petDog(petStation); });
+    showPets();
+  }
+
+  var hasSnow = Boolean(document.getElementById("tpl-fox-trail")) || Number(body.dataset.baseDepth) > 0;
+  var leaveTracks = function (walker, kind, dir) {
+    if (reduceMotion || !hasSnow) return;
+    var leftFoot = false;
+    // Delayed bear cubs should only stamp after they enter the visible ridge.
+    var timer = setInterval(function () {
+      if (!walker.isConnected) { clearInterval(timer); return; }
+      if (document.hidden) return;
+      var bounds = hero.getBoundingClientRect();
+      var animal = walker.getBoundingClientRect();
+      if (bounds.bottom <= 0 || bounds.top >= window.innerHeight || animal.right <= bounds.left || animal.left >= bounds.right) return;
+      leftFoot = !leftFoot;
+      var print = document.createElement("span");
+      print.className = "critter-print" + (kind === "bear" ? " bear-print" : "");
+      print.setAttribute("aria-hidden", "true");
+      print.style.left = (animal.left - bounds.left + animal.width * (dir === "left" ? .68 : .32)) + "px";
+      print.style.top = (animal.bottom - bounds.top - (leftFoot ? 10 : 4)) + "px";
+      print.style.setProperty("--print-angle", (dir === "left" ? -61 : 61) + (leftFoot ? "deg" : ".5deg"));
+      hero.appendChild(print);
+      setTimeout(function () { print.remove(); }, 2650);
+    }, kind === "fox" ? 195 : 260);
+  };
+
+  var foxTemplate = document.getElementById("tpl-fox-trail");
+  if (foxTemplate) {
+    var foxStops = Array.from(document.querySelectorAll("#compare-ski-areas, #conditions, #history, #cams"));
+    if (foxStops.length) {
+      var trail = foxTemplate.content.firstElementChild.cloneNode(true);
+      var foxButton = trail.querySelector("button");
+      var reveal = trail.querySelector(".fox-trail-reveal");
+      var found = trail.querySelector(".fox-trail-message");
+      reveal.appendChild(drawing("tpl-fox-face"));
+      foxButton.addEventListener("click", function () {
+        var wasHidden = reveal.hidden;
+        reveal.hidden = !wasHidden;
+        foxButton.setAttribute("aria-expanded", String(wasHidden));
+        found.textContent = wasHidden ? "You found the fox!" : "";
+      });
+      pick(foxStops).appendChild(trail);
+    }
+  }
+
+  var temp = body.dataset.temp;
+  var actualWeather = body.dataset.weather;
+  var powder = body.classList.contains("is-powder") && (body.dataset.weatherTime || "").slice(0, 10) === ymd;
+  body.classList.toggle("is-powder", powder);
+  var flag = document.querySelector(".powder-flag");
+  if (flag) flag.hidden = !powder;
+  body.classList.toggle("is-cold", Boolean(temp) && Number(temp) < 10);
+  body.classList.toggle("is-bluebird", actualWeather === "clear" && !body.classList.contains("night"));
+  body.classList.toggle("is-rainy", actualWeather === "rain" || actualWeather === "storm");
+  body.classList.toggle("is-december", localDate.month === "12");
+  body.classList.toggle("is-valentine", localDate.month === "02" && Math.abs(Number(localDate.day) - 14) <= 2);
+  body.classList.toggle("is-march", localDate.month === "03");
+
+  // Principal lunar longitude terms give an approximate phase without a network request.
+  if (body.classList.contains("night")) {
+    var days = (Date.now() - Date.UTC(2000, 0, 1, 12)) / 86400000;
+    var elongation = 297.8502 + 12.19074912 * days;
+    var solarAnomaly = 357.5291 + .98560028 * days;
+    var lunarAnomaly = 134.9634 + 13.06499295 * days;
+    var latitudeArgument = 93.2721 + 13.22935024 * days;
+    var sind = function (angle) { return Math.sin(angle * Math.PI / 180); };
+    var angle = elongation + 6.289 * sind(lunarAnomaly) + 1.274 * sind(2 * elongation - lunarAnomaly)
+      + .658 * sind(2 * elongation) + .214 * sind(2 * lunarAnomaly)
+      - 2.101 * sind(solarAnomaly) - .114 * sind(2 * latitudeArgument) - .020 * sind(2 * solarAnomaly);
+    var phase = ((angle % 360) + 360) % 360;
+    var cosine = Math.cos(phase * Math.PI / 180);
+    var waxing = phase < 180;
+    var radius = Math.abs(cosine) * 30;
+    var innerSweep = Number(waxing ? cosine < 0 : cosine > 0);
+    var terminator = radius < .01 ? "L36 6" : "A" + radius + " 30 0 0 " + innerSweep + " 36 6";
+    var moon = document.querySelector(".moon-light");
+    if (moon) moon.setAttribute("d", "M36 6 A30 30 0 0 " + Number(waxing) + " 36 66 " + terminator + "Z");
+    var phaseName = phase <= 8 || phase >= 352 ? "New moon"
+      : Math.abs(phase - 90) <= 8 ? "First quarter"
+      : Math.abs(phase - 180) <= 8 ? "Full moon"
+      : Math.abs(phase - 270) <= 8 ? "Last quarter"
+      : phase < 90 ? "Waxing crescent"
+      : phase < 180 ? "Waxing gibbous"
+      : phase < 270 ? "Waning gibbous" : "Waning crescent";
+    var moonCaption = document.querySelector(".moon-caption");
+    if (moonCaption) {
+      moonCaption.textContent = phaseName + " · " + Math.round((1 - cosine) * 50) + "% lit";
+      moonCaption.hidden = false;
+    }
+  }
+
   var lines = {
     dog: ["Woof!", "Powder day?!", "Snow! Snow! Snow!", "Fetch?", "*tail wags*", "Belly rub?", "Let's go up the mountain!"],
     fox: ["Yip!", "*pounce*", "Hi there!", "Hunting mice…", "Can't catch me!", "Nice snow, huh?"],
@@ -209,9 +348,9 @@
   };
 
   // one animal walking across the skyline
-  var walker = function (kind, drawingKind, dir, bottom, dur, delay) {
+  var walker = function (kind, drawingKind, dir, bottom, dur, delay, extraClass) {
     var el = document.createElement("div");
-    el.className = "trotter " + kind + (dir === "left" ? " leftward" : "");
+    el.className = "trotter " + kind + (dir === "left" ? " leftward" : "") + (extraClass ? " " + extraClass : "");
     el.appendChild(drawing("tpl-" + drawingKind + "-side"));
     el.style.bottom = bottom + "px";
     el.style.setProperty("--dur", dur + "s");
@@ -220,12 +359,14 @@
       var old = el.querySelector(".bubble");
       if (old) old.remove();
       say(el, kind);
+      if (kind === "dog") petDog(el);
       el.classList.remove("happy");
       void el.offsetWidth;  // restart the hop
       el.classList.add("happy");
     });
     el.addEventListener("animationend", function (e) { if (e.target === el) el.remove(); });
     hero.appendChild(el);
+    leaveTracks(el, kind, dir);
   };
 
   // dog or fox most of the time; now and then the whole bear family
@@ -261,6 +402,7 @@
     wrap.appendChild(p);
     card.appendChild(wrap);
     p.addEventListener("click", function () {
+      if (kind === "dog") petDog(wrap);
       // the peek window clips its contents, so the bubble gets its own holder just above it
       var holder = document.createElement("div");
       holder.className = "bubble-holder";
@@ -277,6 +419,43 @@
     return true;
   };
 
+  if (!reduceMotion && hero) {
+    if (powder && storageGet("snow-report:powder-party") !== ymd) {
+      setTimeout(function () {
+        if (document.hidden) return;
+        var burst = document.createElement("div");
+        burst.className = "powder-burst";
+        burst.setAttribute("aria-hidden", "true");
+        for (var i = 0; i < 27; i++) {
+          var flake = document.createElement("span");
+          flake.textContent = "❄";
+          flake.style.setProperty("--top", rand(16, 75) + "%");
+          flake.style.setProperty("--left", rand(3, 95) + "%");
+          flake.style.setProperty("--size", rand(11, 24) + "px");
+          flake.style.setProperty("--delay", rand(0, .45) + "s");
+          flake.style.setProperty("--drift", rand(-48, 48) + "px");
+          burst.appendChild(flake);
+        }
+        hero.appendChild(burst);
+        walker("dog", "dog", Math.random() < .5 ? "left" : "right", 57, 4.8, 0, "zoomie");
+        storageSet("snow-report:powder-party", ymd);
+        setTimeout(function () { burst.remove(); }, 2000);
+      }, 600);
+    }
+
+    var closingDay = body.dataset.closingDate === ymd;
+    if (closingDay || scene === "heavy-snow" || scene === "storm") {
+      setTimeout(function () {
+        if (document.hidden || hero.getBoundingClientRect().bottom <= 0) return;
+        var slide = document.createElement("div");
+        slide.className = "winter-slider" + (closingDay ? " pond-skim" : "");
+        slide.setAttribute("aria-hidden", "true");
+        slide.appendChild(drawing("tpl-bear-side"));
+        hero.appendChild(slide);
+        setTimeout(function () { slide.remove(); }, 2800);
+      }, 5700);
+    }
+  }
   if (!reduceMotion) {
     var nextTrot = function () {
       setTimeout(function () { if (!document.hidden) trot(); nextTrot(); }, rand(20000, 42000));
