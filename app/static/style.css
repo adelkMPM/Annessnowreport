@@ -265,6 +265,40 @@ main { max-width: 1100px; margin: -40px auto 0; padding: 0 16px; position: relat
 .seg .on { background: var(--card-solid); color: var(--blue); font-weight: 600; box-shadow: 0 1px 4px rgba(15, 23, 42, .1); }
 #snow-map { width: 100%; height: 480px; border: 0; border-radius: 14px; display: block; margin-top: 6px; background: var(--soft); box-shadow: 0 0 0 1px var(--line); }
 
+/* Side-by-side resort comparison */
+.resort-compare .card-head { margin-bottom: 4px; }
+.resort-compare-controls { margin-bottom: 0; }
+.resort-compare-controls[hidden] { display: none; }
+.resort-compare-dates { margin: 0 0 12px; }
+.resort-compare-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.resort-compare-card { position: relative; isolation: isolate; overflow: hidden; min-width: 0;
+  display: grid; align-content: start; gap: 9px; padding: 12px; border: 1px solid var(--line);
+  border-radius: 14px; background: var(--soft); }
+.resort-compare-card.most-snow { background: var(--blue-soft); border-color: var(--snow-top); }
+.resort-compare-card::before, .resort-compare-card::after { content: ""; position: absolute; inset: 0 0 auto auto;
+  z-index: -1; width: 86px; height: 38px; background: var(--snow-top); opacity: .18;
+  clip-path: polygon(0 100%, 24% 75%, 39% 83%, 59% 44%, 68% 64%, 84% 26%, 100% 54%, 100% 100%); }
+.resort-compare-card::after { opacity: .32; clip-path: polygon(56% 100%, 84% 26%, 100% 54%, 100% 100%); }
+.resort-compare-card h3 { margin: 0; min-height: 2.5em; font-size: .98rem; line-height: 1.25; }
+.resort-snow-total { color: var(--blue); font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 650; line-height: 1; }
+.resort-snow-label, .resort-compare-metrics dt { color: var(--muted); font-size: .76rem; }
+.resort-snow-label { margin: 4px 0 7px; }
+.resort-snow-track { height: 6px; border-radius: 8px; background: var(--line); overflow: hidden; }
+.resort-snow-track span { display: block; height: 100%; border-radius: inherit;
+  background: linear-gradient(90deg, var(--snow-base), var(--snow-top)); }
+.resort-standout { min-height: 1.4em; margin: 5px 0 0; color: var(--blue); font-size: .76rem; font-weight: 650; }
+.resort-compare-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+  margin: 0; padding-top: 8px; border-top: 1px solid var(--line); }
+.resort-compare-metrics dd { margin: 0; font-size: .9rem; font-weight: 600; }
+.resort-compare-source { margin: 12px 0 0; }
+@media (max-width: 760px) {
+  .resort-compare-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 400px) {
+  .resort-compare-metrics { grid-template-columns: 1fr; }
+  .resort-compare-controls button { padding-inline: 9px; }
+}
+
 /* nearby */
 .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
 .grid3 .card { margin-bottom: 0; display: flex; flex-direction: column; }

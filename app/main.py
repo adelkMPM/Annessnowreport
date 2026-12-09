@@ -157,6 +157,7 @@ async def home(request: Request, measure: str = "depth", compare: str = "", sky:
     return templates.TemplateResponse(request, "index.html", {
         "main": places[0],
         "others": places[1:],
+        "comparison_periods": weather.comparison_periods(places),
         "graph": graph,
         "hourly": hourly,
         "models": models,

@@ -47,12 +47,19 @@ def _round(value, digits=0):
     return round(value, digits) if digits else int(round(value))
 
 
+def _base_depth_inches(data: dict) -> int | None:
+    value = data["current"].get("snow_depth")
+    unit = data.get("current_units", {}).get("snow_depth")
+    # Open-Meteo returns feet when precipitation_unit=inch and meters for metric requests.
+    factor = {"ft": 12, "m": 1 / .0254}.get(unit)
+    return _round(value * factor) if value is not None and factor is not None else None
+
 async def fetch_open_meteo(client: httpx.AsyncClient, place: Place) -> dict:
     params = {
         "latitude": place.lat,
         "longitude": place.lon,
         "elevation": place.elevation_m,
-        "current": "temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,is_day",
+        "current": "temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,is_day,snow_depth",
         "hourly": "snowfall,temperature_2m,wind_gusts_10m",
         "daily": "weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,"
                  "precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,"
@@ -86,6 +93,7 @@ def summarize(data: dict) -> dict:
         if day < today:
             continue
         text, icon = describe(daily["weather_code"][i])
+        snowfall = daily["snowfall_sum"][i]
         days.append({
             "date": day,
             "name": "Today" if day == today else day.strftime("%a"),
@@ -94,7 +102,8 @@ def summarize(data: dict) -> dict:
             "icon": icon,
             "high": _round(daily["temperature_2m_max"][i]),
             "low": _round(daily["temperature_2m_min"][i]),
-            "snow": _round(daily["snowfall_sum"][i] or 0, 1),
+            "snow": _round(snowfall or 0, 1),
+            "has_snowfall": snowfall is not None,
             "chance": daily["precipitation_probability_max"][i],
             "wind": _round(daily["wind_speed_10m_max"][i]),
             "gust": _round((daily.get("wind_gusts_10m_max") or [None] * len(daily["time"]))[i]),
@@ -109,6 +118,8 @@ def summarize(data: dict) -> dict:
         d["bar"] = round(100 * d["snow"] / top)
 
     current = data["current"]
+    past_week_start = now - timedelta(days=7)
+    past_snow = [s for t, s in zip(times, snow) if past_week_start < t <= now]
     is_day = bool(current.get("is_day", 1))
     text, icon = describe(current["weather_code"])
     if icon in ("clear", "partly") and not is_day:
@@ -124,11 +135,61 @@ def summarize(data: dict) -> dict:
         "icon": icon,
         "scene": scene(current["weather_code"], is_day),
         "snow_24h": total(now - timedelta(hours=24), now),
-        "snow_7d": total(now - timedelta(days=7), now),
+        "snow_7d": round(sum(s or 0 for s in past_snow), 1),
+        "snow_7d_complete": len(past_snow) == 7 * 24 and all(s is not None for s in past_snow),
+        "base_depth": _base_depth_inches(data),
         "snow_next_7d": total(now, now + timedelta(days=7)),
         "days": days,
         "sun": sun_times(data.get("daily", {}), now.date()),
         "hours": next_hours(data.get("hourly", {}), now),
+    }
+
+
+def comparison_periods(places: list[dict]) -> list[dict]:
+    """Build comparable calendar-day windows from the same Mountain Time forecast date."""
+    dates = [item["w"]["as_of"].date() for item in places if item["w"]]
+    if not dates:
+        return []
+
+    today = max(dates)
+    tomorrow = today + timedelta(days=1)
+    saturday = today + timedelta(days=(5 - today.weekday()) % 7)
+    weekend = [today] if today.weekday() == 6 else [saturday, saturday + timedelta(days=1)]
+    windows = [("today", "Today", [today]), ("tomorrow", "Tomorrow", [tomorrow]),
+               ("weekend", "Weekend", weekend)]
+    periods = []
+    for key, label, dates in windows:
+        rows = [_comparison_row(item, dates) for item in places]
+        date_labels = " – ".join(day.strftime("%a, %b ") + str(day.day) for day in dates)
+        periods.append({"key": key, "label": label, "dates": date_labels, "rows": rows})
+
+    values = [row["snow"] for period in periods for row in period["rows"] if row["snow"] is not None]
+    scale = max([2.0, *values])
+    for period in periods:
+        highest = max((row["snow"] or 0 for row in period["rows"]), default=0)
+        for row in period["rows"]:
+            row["bar"] = round(100 * (row["snow"] or 0) / scale)
+            row["lead"] = highest > 0 and row["snow"] == highest
+    return periods
+
+
+def _comparison_row(item: dict, dates: list[date]) -> dict:
+    summary = item["w"] or {}
+    by_date = {day["date"]: day for day in summary.get("days", [])}
+    days = [by_date.get(day, {}) for day in dates]
+
+    def extreme(key, choose):
+        values = [day.get(key) for day in days]
+        return choose(values) if all(value is not None for value in values) else None
+
+    return {
+        "name": item["place"].name,
+        "snow": round(sum(day["snow"] for day in days), 1) if all(day.get("has_snowfall") for day in days) else None,
+        "high": extreme("high", max),
+        "low": extreme("low", min),
+        "gust": extreme("gust", max),
+        "base": summary.get("base_depth"),
+        "past_snow": summary["snow_7d"] if summary.get("snow_7d_complete") else None,
     }
 
 

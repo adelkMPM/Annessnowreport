@@ -6,7 +6,7 @@
   <title>Anne's Snow Report</title>
   <meta name="description" content="Snow, forecasts, I-70 and EGE airport status for Vail, Colorado and nearby ski areas.">
   <meta name="color-scheme" content="light dark">
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=11">
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=12">
   <link rel="icon" href="{{ url_for('static', path='icons/icon.svg') }}" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="{{ url_for('static', path='icons/icon-180.png') }}">
@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow Report">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#214a6b">
-  <script src="{{ url_for('static', path='app.js') }}?v=11" defer></script>
+  <script src="{{ url_for('static', path='app.js') }}?v=12" defer></script>
 </head>
 <body class="scene-{{ scene.name }}{% if scene.night %} night{% endif %}">
 {% include "icons.html" %}
@@ -73,6 +73,7 @@
   <div class="navlinks">
     <a href="#conditions">Conditions</a>
     <a href="#map">Map</a>
+    <a href="#compare-ski-areas">Compare</a>
     <a href="#nearby">Nearby</a>
     <a href="#history">History</a>
     <a href="#cams">Cams</a>
@@ -185,6 +186,8 @@
     {% endif %}
   </section>
   {% endif %}
+
+  {% include "resort_comparison.html" %}
 
   <!-- Vail -->
   <section class="card" id="conditions">

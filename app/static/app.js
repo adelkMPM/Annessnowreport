@@ -97,6 +97,26 @@
     }
   }
 
+  // ---------- side-by-side forecast periods ----------
+  var comparison = document.getElementById("compare-ski-areas");
+  if (comparison) {
+    var controls = comparison.querySelector(".resort-compare-controls");
+    if (controls) {
+      var periods = Array.from(controls.querySelectorAll("button"));
+      controls.hidden = false;
+      periods.forEach(function (button) {
+        button.addEventListener("click", function () {
+          periods.forEach(function (option) {
+            var active = option === button;
+            option.classList.toggle("on", active);
+            option.setAttribute("aria-pressed", String(active));
+            document.getElementById(option.getAttribute("aria-controls")).hidden = !active;
+          });
+        });
+      });
+    }
+  }
+
   // ---------- snow map layer buttons ----------
   var notes = {
     radar: "What's falling right now, updated every few minutes. Blank means nothing is falling. Press ▶ to replay the last hour.",

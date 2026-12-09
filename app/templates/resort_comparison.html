@@ -1,0 +1,46 @@
+{% macro measurement(value, unit) -%}
+  {% if value is none %}<span aria-label="Unavailable">—</span>{% else %}{{ value }}{{ unit }}{% endif %}
+{%- endmacro %}
+
+<section class="card resort-compare" id="compare-ski-areas" aria-labelledby="resort-compare-title">
+  <div class="card-head">
+    <h2 id="resort-compare-title">Compare ski areas</h2>
+    {% if comparison_periods %}
+      <div class="seg resort-compare-controls" role="group" aria-label="Forecast period" hidden>
+        {% for period in comparison_periods %}
+          <button type="button" class="{{ 'on' if loop.first else '' }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"
+                  aria-controls="resort-compare-{{ period.key }}">{{ period.label }}</button>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+  {% for period in comparison_periods %}
+    <div class="resort-compare-period" id="resort-compare-{{ period.key }}" {% if not loop.first %}hidden{% endif %}>
+      <p class="small resort-compare-dates">{{ period.dates }}</p>
+      <div class="resort-compare-grid">
+        {% for resort in period.rows %}
+          <article class="resort-compare-card{% if resort.lead %} most-snow{% endif %}">
+            <h3>{{ resort.name }}</h3>
+            <div>
+              <div class="resort-snow-total">{{ measurement(resort.snow, '″') }}</div>
+              <p class="resort-snow-label">New snow forecast</p>
+              <div class="resort-snow-track" aria-hidden="true"><span style="width: {{ resort.bar }}%"></span></div>
+              <p class="resort-standout">{% if resort.lead %}Most snow{% endif %}</p>
+            </div>
+            <dl class="resort-compare-metrics">
+              <div><dt>High / low</dt><dd>{{ measurement(resort.high, '°') }} / {{ measurement(resort.low, '°F') }}</dd></div>
+              <div><dt>Peak gusts</dt><dd>{{ measurement(resort.gust, ' mph') }}</dd></div>
+              <div><dt>Base depth</dt><dd>{{ measurement(resort.base, '″') }}</dd></div>
+              <div><dt>Snow last 7 days</dt><dd>{{ measurement(resort.past_snow, '″') }}</dd></div>
+            </dl>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  {% else %}
+    <p>Resort forecasts are unavailable right now.</p>
+  {% endfor %}
+  {% if comparison_periods %}
+    <p class="small resort-compare-source">Open-Meteo mid-mountain estimates. Base depth is modeled snow on the ground. Forecasts cover full calendar days in Mountain Time.</p>
+  {% endif %}
+</section>
