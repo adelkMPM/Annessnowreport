@@ -44,10 +44,11 @@ body {
 }
 a { color: var(--blue); text-decoration: none; }
 a:hover { text-decoration: underline; }
-h2 { margin: 0; font-size: 1.15rem; font-weight: 650; letter-spacing: -.01em; }
+main h2 { margin: 0; font-size: 1.35rem; line-height: 1.25; }
 .small { font-size: .84rem; color: var(--muted); font-weight: 400; }
 
-.card-head h2, .section-title, .winter-yard-card h3 {
+main h2, main h3, .section-title,
+.topnav .navlinks a, .topnav .mobile-sections summary, .topnav .phone-navlinks a {
   font-family: "Baskervville", Georgia, serif;
   font-weight: 500;
   letter-spacing: normal;
@@ -262,7 +263,6 @@ main { max-width: 1100px; margin: 0 auto; padding-inline: max(16px, env(safe-are
   backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); }
 .card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .links { display: flex; gap: 14px; font-size: .9rem; }
-.card-head h2 { font-size: 1.35rem; line-height: 1.25; }
 .mountain-status .card-head p { margin: 0; }
 .mountain-camera-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .mountain-camera-grid figure { min-width: 0; margin: 0; }
@@ -940,7 +940,7 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
   .topnav .navlinks { display: none; }
   .topnav .mobile-sections { display: block; }
   .mobile-sections summary { display: inline-flex; align-items: center; justify-content: center;
-    min-height: 44px; min-width: 44px; padding-inline: 8px; border-radius: 10px; font-size: .85rem; font-weight: 650; }
+    min-height: 44px; min-width: 44px; padding-inline: 8px; border-radius: 10px; font-size: .95rem; }
   .mobile-sections summary { gap: 5px; cursor: pointer; list-style: none; background: var(--soft); }
   .mobile-sections summary::-webkit-details-marker { display: none; }
   .mobile-sections summary::after { content: ""; width: 6px; height: 6px; border-right: 1.5px solid;
@@ -983,7 +983,7 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
   svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 14px; }
 }
 @media (max-width: 380px) {
-  .mobile-sections summary { padding-inline: 6px; font-size: .81rem; }
+  .mobile-sections summary { padding-inline: 6px; font-size: .9rem; }
   .card { padding: 12px; }
   .hero-stats > div { padding: 10px; }
 }
