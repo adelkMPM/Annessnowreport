@@ -14,6 +14,7 @@ from app.resort_reports import MOUNTAIN
 
 log = logging.getLogger("snow")
 CAMERAS_URL = "https://www.vail.com/the-mountain/mountain-conditions/mountain-cams.aspx"
+CAMERA_PLAYER = "https://player.brownrice.com"
 TERRAIN_URL = "https://www.vail.com/the-mountain/mountain-conditions/terrain-and-lift-status"
 STATUS_URL = "https://status.live/ski/vail"
 ACREAGE_URL = "https://www.onthesnow.com/colorado/vail/skireport"
@@ -112,7 +113,7 @@ class MountainReport:
 
     async def fetch_camera(self, client, key):
         stream = CAMERAS[key][1]
-        async with client.stream("GET", f"https://player.brownrice.com/snapshot/{stream}", timeout=8) as response:
+        async with client.stream("GET", f"{CAMERA_PLAYER}/snapshot/{stream}", timeout=8) as response:
             response.raise_for_status()
             if not response.headers.get("content-type", "").lower().startswith("image/jpeg"):
                 raise ValueError("Camera did not return a JPEG")
@@ -186,10 +187,11 @@ class MountainReport:
 
     def view(self, now):
         cameras = []
-        for key, (name, _) in CAMERAS.items():
+        for key, (name, stream) in CAMERAS.items():
             frame = next(iter(self.frames[key]), None)
             cameras.append({
                 "key": key, "name": name, "version": frame.version if frame else None,
+                "live_url": f"{CAMERA_PLAYER}/embed/{stream}",
                 "time": frame.timestamp.isoformat() if frame else None,
                 "when": time_label(frame.timestamp, now) if frame else None,
                 "stale": bool(frame and now - frame.timestamp > timedelta(minutes=75)),

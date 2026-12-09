@@ -5,15 +5,23 @@
   </div>
   <div class="mountain-camera-grid">
     {% for camera in mountain.cameras %}
+    {% set snapshot_url = url_for('mountain_camera', key=camera.key, version=camera.version) if camera.version else none %}
     <figure>
-      {% if camera.version %}
-      <img class="mountain-camera-frame" src="{{ url_for('mountain_camera', key=camera.key, version=camera.version) }}"
+      {% if snapshot_url %}
+      <img class="mountain-camera-frame" src="{{ snapshot_url }}"
            alt="Vail webcam view from {{ camera.name }}" loading="{{ 'eager' if loop.first else 'lazy' }}" decoding="async">
       {% else %}
       <div class="mountain-camera-frame mountain-camera-empty">Snapshot unavailable</div>
       {% endif %}
       <figcaption>
-        <strong>{{ camera.name }}</strong>
+        <strong>
+          {% if camera.key == 'snow-stake' %}
+          <a href="{{ snapshot_url or camera.live_url }}" target="_blank" rel="noopener"
+             aria-label="{{ camera.name }}, {{ 'open full-size snapshot' if snapshot_url else 'open live camera' }} in a new tab">{{ camera.name }}</a>
+          {% else %}
+          {{ camera.name }}
+          {% endif %}
+        </strong>
         {% if camera.time %}
         <span class="small">{{ 'Last available snapshot' if camera.stale else 'Snapshot' }} · <time datetime="{{ camera.time }}">{{ camera.when }}</time></span>
         {% endif %}
