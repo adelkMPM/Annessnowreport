@@ -6,10 +6,7 @@
     <linearGradient id="ridge-snow" x1=".15" y1="0" x2=".6" y2="1"><stop class="ridge-snow-light"/><stop offset="1" class="ridge-blue"/></linearGradient>
     <linearGradient id="ridge-foreground" x2="0" y2="1"><stop class="ridge-snow-light"/><stop offset="1" class="ridge-ground"/></linearGradient>
     <linearGradient id="ridge-pines" x2="0" y2="1"><stop class="ridge-tree-top"/><stop offset="1" class="ridge-tree-base"/></linearGradient>
-    <radialGradient id="ridge-chalet-glow">
-      <stop stop-color="#ffd9a1" stop-opacity=".56"/><stop offset="1" stop-color="#f3a566" stop-opacity="0"/>
-    </radialGradient>
-    <path id="ridge-pine" d="M0 0 4 9 2 8 7 15 4 14 10 23 2 21 2 26H-1V21L-10 23-5 16-7 16-3 9-4 10Z"/>
+      <path id="ridge-pine" d="M0 0 4 9 2 8 7 15 4 14 10 23 2 21 2 26H-1V21L-10 23-5 16-7 16-3 9-4 10Z"/>
     <g id="ridge-grove">
       <use href="#ridge-pine" transform="translate(0 10) scale(.62)"/>
       <use href="#ridge-pine" transform="translate(13 3) scale(.85)"/>
@@ -80,50 +77,8 @@
   <path fill="url(#ridge-foreground)" d="{{ snowbank_edge }}V260H0Z"/>
   <path class="ridge-trail-snow" d="M0 247C147 250 277 238 420 244S624 250 778 245 1004 239 1138 244 1320 251 1440 243V260H0Z"/>
   <path class="ridge-drifts" d="M0 233 C94 222 174 234 246 222 S365 234 409 234 M452 243 C563 226 640 237 710 244 S844 246 893 240 M962 236 C1114 227 1219 235 1303 227 S1397 215 1440 223 M1052 249 Q1170 238 1252 248"/>
-  <g class="ridge-chalet" transform="translate(730 229) scale(2.65 2.03)">
-    <ellipse class="chalet-light-on-snow" cx="78" cy="8.5" rx="57" ry="7.5" fill="url(#ridge-chalet-glow)"/>
-    <g class="ridge-chalet-art">
-      <path class="chalet-shadow" d="M3 8Q61 1 144 4L147 9Q72 13 8 11Z"/>
-      <path class="chalet-lower" d="M10-28H136V9H10Z"/>
-      <path class="chalet-foundation" d="M10 6H136V9H10Z"/>
-      <path class="chalet-walkout" d="M78-24H129V7H78Z"/>
-      <path class="chalet-wing-glass" d="M21-17H52V4H21ZM84-17H112V6H84ZM117-17H129V3H117Z"/>
-      <path class="chalet-interior" d="M24-15h9L44 2H24ZM87-16h9V4h-9Zm31 0h7V2h-7Z"/>
-      <path class="chalet-lower-frames" d="M21-17H52V4H21ZM84-17H112V6H84ZM117-17H129V3H117ZM29-17V4m8-21V4m8-21V4m48-21V6m10-23V6m20-23V3M21-9h31m32 0h28m5-1h12"/>
-      <path class="chalet-left-wall" d="M3-41 49-67 88-90 102-84 101-23H3Z"/>
-      <path class="chalet-rear-eave" d="M0-43 92-99 101-95 88-87 5-37Z"/>
-      <path class="chalet-roof" d="M0-44 92-100 101-96 96-92 5-40Z"/>
-      <path class="chalet-roof-edge" d="M0-44 92-100 101-96"/>
-      <path class="chalet-wall" d="M48-48 94-93 140-48V-23H48Z"/>
-      <path class="chalet-wall-side" d="M94-93 140-48V-23H94Z" opacity=".13"/>
-      <path class="chalet-roof" d="M46-48 94-100 142-48 137-44 94-91 51-44Z"/>
-      <path class="chalet-eave" d="M50-47 94-94 138-47 132-45 94-85 56-45Z"/>
-      <path class="chalet-roof-edge" d="M46-48 94-100 142-48"/>
-      <path class="chalet-rafter" d="M55-46 94-87 133-46M94-87v-6m-43 42-2-4m82 5 2-6"/>
-      <path class="chalet-wing-glass" d="M12-43h8v17h-8Zm14 0h27v17H26Zm34 2h9v15h-9Zm61 0h13v15h-13Z"/>
-      <path class="chalet-lower-frames" d="M12-43h8v17h-8Zm14 0h27v17H26Zm34 2h9v15h-9Zm61 0h13v15h-13ZM16-43v17m19-17v17m9-17v17m21-15v15m63-15v15M12-35h8m6 0h27m7 0h9m52 1h13"/>
-      <g transform="translate(71 -23) scale(1.02 1)">
-        <path class="chalet-glass" d="M12-41v-3c0-14 20-14 20 0v3ZM11-37H33V-14H11ZM0-14v-8q1-10 9-14v22ZM35-36q9 4 9 14v8h-9ZM6-10H37V5H6Z"/>
-        <path class="chalet-interior" d="M14-43v-3q2-5 7-7l6 10ZM13-15v-20h8l6 20ZM36-31q3 3 5 9v7h-5ZM8-9h9V4H8Z"/>
-        <path class="chalet-frames" d="M12-41v-3c0-14 20-14 20 0v3ZM11-37H33V-14H11ZM0-14v-8q1-10 9-14v22ZM35-36q9 4 9 14v8h-9ZM6-10H37V5H6Z"/>
-        <path class="chalet-muntins" d="M19-53v12m6-12v12m-12-7h18m-19 4h20M17-37v23m5-23v23m5-23v23m-16-15h22m-22 7h22M5-32v18m-4-8h8m30-10v18m-4-8h8M13-10V5m8-15V5m8-15V5M6-3h31"/>
-      </g>
-      <path class="chalet-supports" d="M9-24V9m10-33V9m49-33V9m61-33V9m8-33V9M19-9 31-22M19-9 9-22M68-9l13-13m48 13-13-13m13 13 8-13"/>
-      <path class="chalet-deck-return" d="M121-27 146-34 146-25 121-19Z"/>
-      <path class="chalet-deck" d="M2-29H142V-20H2Z"/>
-      <path class="chalet-deck-trim" d="M2-27H142M123-26l23-7"/>
-      <path class="chalet-rail" d="M2-38H141M2-30H141M123-37 146-44M123-30 146-37M127-38v7m5-8v7m5-9v8m5-9v7m4-9v7"/>
-      {% for x in range(4, 142, 5) %}
-        <path class="chalet-baluster" d="M{{ x }}-37h2.5v2.1l-.65 1.2.65 1.2v2.1h-2.5v-2.1l.65-1.2-.65-1.2Z"/>
-      {% endfor %}
-      <path class="chalet-stairs" d="M124-17h8v4h4v4h4v4h4v4h2v5h-5l-17-17Z"/>
-      <path class="chalet-rail" d="M128-23 145-6M128-23v7m6-1v7m6-1v6m5-1v8M26-1H63M26 7H63M27-1v8m7-8v8m7-8v8m7-8v8m7-8v8m7-8v8"/>
-      <path class="chalet-planter" d="M95-40h18l-1 4H96Z"/>
-      <path class="chalet-flowers" d="m97-40 2-2 2 1 2-2 2 2 2-2 4 2"/>
-      <circle class="chalet-lantern" cx="24" cy="-40" r="1.35"/>
-      <circle class="chalet-lantern" cx="119" cy="-40" r="1.5"/>
-      <circle class="chalet-lantern" cx="114" cy="-14" r="1.25"/>
-    </g>
-  </g>
   <path class="ridge-footpath" d="M0 252C126 251 283 239 421 246S623 253 778 249 1012 242 1142 247 1312 254 1440 245" fill="none" stroke="none"/>
 </svg>
+<img class="ridge-chalet-art" src="{{ url_for('static', path='chalet.webp') }}"
+     alt="The chalet at night, with warm windows and a wraparound deck"
+     width="1152" height="864" decoding="async">
