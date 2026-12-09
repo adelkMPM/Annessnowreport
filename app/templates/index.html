@@ -6,7 +6,7 @@
   <title>Anne's Snow Report</title>
   <meta name="description" content="Snow, forecasts, I-70 and EGE airport status for Vail, Colorado and nearby ski areas.">
   <meta name="color-scheme" content="light dark">
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=30">
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=31">
   <link rel="icon" href="{{ url_for('static', path='icons/anne.svg') }}" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="{{ url_for('static', path='icons/anne-180.png') }}">
@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow Report">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#214a6b">
-  <script src="{{ url_for('static', path='app.js') }}?v=21" defer></script>
+  <script src="{{ url_for('static', path='app.js') }}?v=22" defer></script>
 </head>
 {% set powder = main.w and main.w.snow_24h_complete and main.w.snow_24h >= 6 and 5 <= main.w.as_of.hour < 12 %}
 <body class="scene-{{ scene.name }}{% if scene.night %} night{% endif %}{% if powder %} is-powder{% endif %}"
@@ -97,7 +97,10 @@
           <div class="now-sub">Wind {{ main.w.wind }} mph{% if main.w.gust is not none %}, gusts {{ main.w.gust }}{% endif %}</div>
           {% if scene.night %}<div class="now-sub moon-caption" hidden></div>{% endif %}
           {% if main.w.sun %}
-            <div class="now-sub sun">{{ icon("clear", "tiny") }} Sunrise {{ main.w.sun.rise }} · Sunset {{ main.w.sun.set }} · {{ main.w.sun.daylight }} of daylight</div>
+            <div class="now-sub sun">
+              <span class="sun-times">{{ icon("clear", "tiny") }} Sunrise {{ main.w.sun.rise }} · Sunset {{ main.w.sun.set }}</span>
+              <span class="sun-light"><span class="sun-light-separator" aria-hidden="true">· </span>{{ main.w.sun.daylight }} of daylight</span>
+            </div>
           {% endif %}
         </div>
       </div>

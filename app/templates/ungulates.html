@@ -22,6 +22,22 @@
   </g>
 {% endmacro %}
 
+{% macro holiday_gear(hat, neckline) %}
+  <g class="critter-outfit outfit-santa" transform="{{ hat }}">
+    <path d="M-12 2q-1-8 7-15 9-8 15 0l6 6-5 3-6-5 4 11Z" fill="#b64048"/>
+    <path d="M-12 1Q0-2 10 1l1 4Q-1 3-12 6Z" fill="#fff0df"/>
+    <circle cx="15" cy="-6" r="3.5" fill="#fff0df"/>
+  </g>
+  <g class="critter-outfit outfit-valentine" transform="{{ neckline }}">
+    <path d="M-14-4q13 7 28 0l1 5q-6 4-14 3l5 6-5 3-5-8q-7 0-11-4Z" fill="#a83f61"/>
+    <path d="M0 1c-4-3-6 1 0 5 6-4 4-8 0-5Z" fill="#ffd5d8"/>
+  </g>
+  <g class="critter-outfit outfit-shamrock" transform="{{ neckline }}">
+    <path d="M-13-3Q0 4 13-3" fill="none" stroke="#7f8055" stroke-width="1.3"/>
+    <path d="M0 5q-8 2-7-3 1-3 5-1-3-7 2-7 5 0 2 7 5-2 6 2 0 4-6 2l-1 4-2-1Z" fill="#428a5a" stroke="#e2edbf" stroke-width=".6"/>
+  </g>
+{% endmacro %}
+
 <template id="tpl-moose-side">
   <svg class="critter-svg moose-side" viewBox="0 0 176 145" aria-hidden="true">
     {{ leg('lb2', 'M47 74h15l-6 25-6 17 1 22h-9l-2-24 6-18Z', '#4f4540', '#716459', '#372f2e') }}
@@ -43,6 +59,7 @@
       <path fill="#302828" d="M154 61q6-2 9 1 1 2-2 4l-6-1Z"/>
       <path d="M145 69q4 1 10 0" fill="none" stroke="#433630" stroke-width="1.2" stroke-linecap="round"/>
       <ellipse cx="137" cy="49" rx="2.6" ry="2.1" fill="#231c1c"/><circle cx="138" cy="48.3" r=".7" fill="#dfc395"/>
+      {{ holiday_gear('translate(128 38) scale(0.62)', 'translate(129 68) rotate(14) scale(0.62)') }}
     </g>
   </svg>
 </template>
@@ -65,6 +82,7 @@
       <path fill="#dbcab7" d="M114 35q8 4 16 4l10-2q2 5-5 7l-14-2Z"/>
       <path fill="#392d2d" d="M137 35q4 0 4 3l-2 2-4-2Z"/>
       <ellipse cx="125" cy="30" rx="2.75" ry="2.35" fill="#332829"/><circle cx="125.7" cy="29.2" r=".7" fill="#f5d9af"/>
+      {{ holiday_gear('translate(119 24) scale(0.63)', 'translate(108 42) rotate(-18) scale(0.64)') }}
     </g>
   </svg>
 </template>
@@ -92,6 +110,70 @@
       <path fill="#e6d3bd" d="M102 30q10 4 21 1l3-2q1 5-6 8l-12-3-7 1Z"/>
       <path fill="#483434" d="M121 27q5 0 6 3l-2 2-4-2Z"/>
       <ellipse cx="112" cy="24" rx="3" ry="2.5" fill="#372829"/><circle cx="112.7" cy="23.1" r=".84" fill="#f6e0b6"/>
+      {{ holiday_gear('translate(107 19) scale(0.58)', 'translate(97 39) rotate(-16) scale(0.56)') }}
+    </g>
+  </svg>
+</template>
+
+{# The face templates share an eye treatment, but keep each animal’s ears, muzzle and markings. #}
+{% macro eyes(spread, y) %}
+  {% for x in [52-spread, 52+spread] %}
+    <ellipse cx="{{ x }}" cy="{{ y }}" rx="3.1" ry="3.3" fill="#312527"/>
+    <circle cx="{{ x + 0.6 }}" cy="{{ y - 1 }}" r="0.85" fill="#ffdeb1"/>
+  {% endfor %}
+{% endmacro %}
+
+<template id="tpl-moose-face">
+  <svg class="critter-svg moose-face" viewBox="0 0 104 82" aria-hidden="true">
+    <g class="headtilt">
+      <path d="M23 81q1-23 15-34h27q13 8 16 34Z" fill="url(#moose-coat)"/>
+      <path d="M40 36 28 29Q10 29 8 19L6 9l4-4 4 10 5 3L17 5l4-3 5 14 5 3-1-13 6-2 2 14-1 9 8 7Zm23 0 13-7q17 0 20-10l2-10-4-4-4 10-5 3 2-13-4-3-5 14-5 3 1-13-6-2-2 14 1 9-8 7Z" fill="#b58c65" stroke="#866747" stroke-width="1.15" stroke-linejoin="round"/>
+      <path d="M36 34q-13-11-23-4 5 13 20 14m35-10q13-11 23-4-5 13-20 14" fill="#8b705a"/>
+      <path d="M33 47q-2-20 19-22 21 2 19 22l-1 12-11 12H44L33 59Z" fill="url(#moose-coat)"/>
+      <path d="M42 59q4 10 0 17l8 4q7-4 9-17Z" fill="#544235"/>
+      <path d="M44 32q8-6 16 0l-5 12h-6Z" fill="#8e735e" opacity=".75"/>
+      {{ eyes(13, 43) }}
+      <path d="M36 57q1-12 16-12t16 12q3 10-16 12-19-2-16-12Z" fill="#8e7159"/>
+      <path d="M40 56q-1-3 4-3 4 0 3 3-4 3-7 0Zm17 0q-1-3 3-3 6 0 5 3-4 3-8 0Zm-13 6q8 4 16 0" fill="#47342f" stroke="#47342f" stroke-width="1.1" stroke-linecap="round"/>
+      {{ holiday_gear('translate(51 27) scale(0.72)', 'translate(53 74) scale(0.76)') }}
+    </g>
+  </svg>
+</template>
+
+<template id="tpl-deer-face">
+  <svg class="critter-svg deer-face" viewBox="0 0 104 82" aria-hidden="true">
+    <g class="headtilt">
+      <path d="M21 82q5-19 17-31h27q13 14 18 31Z" fill="url(#deer-coat)"/>
+      <path d="M31 41Q15 37 10 15q17 2 29 18Zm42 0q16-4 21-26-17 2-29 18Z" fill="#956b54"/>
+      <path d="M31 36q-11-5-15-14 11 2 18 12Zm42 0q11-5 15-14-11 2-18 12Z" fill="#ddbaaa"/>
+      <path d="M34 35q7-11 18-10 11-1 18 10 6 13-2 25l-9 9H45l-9-9q-8-12-2-25Z" fill="url(#deer-coat)"/>
+      <path d="M37 50q7 7 15 6 8 1 15-6l-3 11-7 9H47l-9-9Z" fill="#e8d6bd"/>
+      <path d="M38 43q3-6 10-5m8 0q7-1 10 5" fill="none" stroke="#d2ac8b" stroke-width="2.8" stroke-linecap="round"/>
+      {{ eyes(12, 44) }}
+      <path d="M46 59q6-4 12 0-2 5-6 5t-6-5Z" fill="#493434"/>
+      <path d="M52 63v3m-5 0q5 4 10 0" fill="none" stroke="#765446" stroke-width="1.15" stroke-linecap="round"/>
+      {{ holiday_gear('translate(52 26) scale(0.9)', 'translate(52 74) scale(0.83)') }}
+    </g>
+  </svg>
+</template>
+
+<template id="tpl-fawn-face">
+  <svg class="critter-svg fawn-face" viewBox="0 0 104 82" aria-hidden="true">
+    <g class="headtilt">
+      <path d="M22 82q6-17 17-26h26q11 9 17 26Z" fill="url(#fawn-coat)"/>
+      <path d="M34 44Q16 41 12 21q17-1 27 16Zm36 0q18-3 22-23-17-1-27 16Z" fill="#b58a67"/>
+      <path d="M33 40q-13-4-15-13 11 1 17 11Zm38 0q13-4 15-13-11 1-17 11Z" fill="#e6bca9"/>
+      <path d="M31 44q2-15 21-16 19 1 21 16 2 13-8 21-4 5-13 5t-13-5q-10-8-8-21Z" fill="url(#fawn-coat)"/>
+      <path d="M36 54q8 0 16 4 8-4 16-4l-3 11q-4 5-13 5t-13-5Z" fill="#f1ddc3"/>
+      <g fill="#f3dfb9">
+        <circle cx="45" cy="35" r="1.5"/><circle cx="52" cy="33" r="1.6"/><circle cx="59" cy="35" r="1.5"/>
+        <circle cx="52" cy="39" r="1.35"/><circle cx="32" cy="76" r="1.9"/><circle cx="38" cy="80" r="1.5"/>
+        <circle cx="72" cy="76" r="1.9"/><circle cx="66" cy="80" r="1.5"/>
+      </g>
+      {{ eyes(12, 46) }}
+      <path d="M47 58q5-3 10 0-2 6-5 6t-5-6Z" fill="#4d3633"/>
+      <path d="M48 66q4 3 8 0" fill="none" stroke="#80584a" stroke-width="1.15" stroke-linecap="round"/>
+      {{ holiday_gear('translate(53 28) scale(0.84)', 'translate(52 74) scale(0.76)') }}
     </g>
   </svg>
 </template>

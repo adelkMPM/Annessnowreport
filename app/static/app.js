@@ -657,15 +657,18 @@
       return r.top > 120 && r.top < window.innerHeight - 140;
     });
     if (!cards.length) return false;
-    var card = pick(cards), kind = pick(["dog", "fox"]);
+    var card = pick(cards), kind = pick(["dog", "dog", "fox", "fox", "moose", "deer", "fawn"]);
     var left = rand(14, 86) + "%";
     var wrap = document.createElement("div");
     wrap.className = "peek-wrap";
     wrap.style.left = left;
     var mask = document.createElement("div");
     mask.className = "peek-mask";
-    var p = document.createElement("div");
+    mask.inert = true;
+    var p = document.createElement("button");
+    p.type = "button";
     p.className = "peek " + kind;
+    p.setAttribute("aria-label", kind === "dog" ? "Pet the dog" : "Say hello to the " + kind);
     p.appendChild(drawing("tpl-" + kind + "-face"));
     mask.appendChild(p);
     wrap.appendChild(mask);
@@ -676,9 +679,15 @@
       if (bubble) bubble.remove();
       say(wrap, kind);
     });
-    requestAnimationFrame(function () { requestAnimationFrame(function () { wrap.classList.add("up"); }); });
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        wrap.classList.add("up");
+        mask.inert = false;
+      });
+    });
     setTimeout(function () {
       wrap.classList.remove("up");
+      mask.inert = true;
       setTimeout(function () { wrap.remove(); }, 800);
     }, rand(5500, 8500));
     return true;
