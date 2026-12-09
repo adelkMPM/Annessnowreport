@@ -1,0 +1,63 @@
+{# Tawny body, pale muzzle and a long dark-tipped tail distinguish a mountain lion. #}
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <linearGradient id="lion-coat" x2=".24" y2="1">
+      <stop stop-color="#a77c58"/><stop offset=".48" stop-color="#c09b73"/><stop offset="1" stop-color="#896347"/>
+    </linearGradient>
+    <linearGradient id="lion-tail" x2="1" y2=".3">
+      <stop stop-color="#493a35"/><stop offset=".3" stop-color="#7c5c49"/><stop offset="1" stop-color="#ae8b64"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<template id="tpl-mountain-lion-side">
+  <svg class="critter-svg mountain-lion-side" viewBox="0 0 183 105" aria-hidden="true">
+    {% set legs = [
+      ('lb2', 'M68 55q12-2 13 7l-5 13-8 9 4 10 6 2v3H65l-5-17 5-12Z', '#7a5d49', '#6b5446'),
+      ('lf2', 'M126 55q8-3 12 3l-3 18-1 16 8 4v3h-14l-4-21Z', '#7a5d49', '#6b5446'),
+      ('lb1', 'M54 56q16-7 21 5l-6 16-11 10 4 11 8 2v2H56l-6-17 6-13Z', 'url(#lion-coat)', '#ac8764'),
+      ('lf1', 'M117 58q12-7 17 0l-3 17-2 19 9 5v3h-16l-4-22Z', 'url(#lion-coat)', '#ac8764')
+    ] %}
+    <path class="tail" fill="url(#lion-tail)" d="M61 47Q41 40 30 56 17 75 10 67 8 65 10 61 7 57 4 63 1 70 9 75 18 81 31 65 44 50 60 55Z"/>
+    {% for leg, rest, upper, lower in legs %}
+      <g class="leg {{ leg }}">
+        <path class="limb-rest" d="{{ rest }}" fill="{{ upper }}"/>
+        <path class="stride-path stride-upper" fill="{{ upper }}"/>
+        <path class="stride-path stride-lower" fill="{{ lower }}"/>
+        <path class="stride-path stride-paw" fill="{{ lower }}"/>
+      </g>
+    {% endfor %}
+    <path fill="url(#lion-coat)" d="M49 51q9-15 31-14l29 3q15-8 32-3l12 13q-7 21-23 27-13 4-26-2-12-5-28-1-22 3-27-10-2-6 0-13Z"/>
+    <path fill="#e1c09b" opacity=".78" d="M70 68q17-9 36 1 15 6 27-4l-4 10q-12 4-26-3-18-6-30 0Z"/>
+    <path fill="none" stroke="#dbb991" stroke-width="1.1" stroke-linecap="round" opacity=".67" d="M58 50q6-6 15-7m13 0 10 2m19 1q8-5 17-4m-73 16 4-4"/>
+    <g class="head">
+      <path fill="#725340" d="M141 40q-4-9 2-14 6 0 9 10Zm10-3q0-9 7-10 5 3 3 10Z"/>
+      <path fill="url(#lion-coat)" d="M130 54q6-17 18-20 10-4 17 4l6 8 8 3q5 4-1 9l-14 6q-9 1-16-4l-13 11Z"/>
+      <path fill="#d6b28c" d="M145 32q2-2 4 4l-5 1Z"/>
+      <path fill="#eddbbf" d="M155 52q7 3 12-2 9-3 12 0 4 5-5 9-7 5-13 3Z"/>
+      <path fill="#493736" d="M174 47q6 0 7 3l-3 4-4-3Z"/>
+      <path d="M172 55q-5 4-10 1" fill="none" stroke="#6f5448" stroke-width="1" stroke-linecap="round"/>
+      <path d="M159 43q4-4 8-1-2 4-7 3Z" fill="#312724"/>
+      <ellipse cx="163" cy="42.8" rx="1.25" ry="1.05" fill="#e1bc79"/>
+      <path d="m170 55 11 2m-10 0 10 4" fill="none" stroke="#ede2cb" stroke-width=".7" stroke-linecap="round"/>
+    </g>
+  </svg>
+</template>
+
+<template id="tpl-mountain-lion-face">
+  <svg class="critter-svg mountain-lion-face" viewBox="0 0 104 82" aria-hidden="true">
+    <g class="headtilt">
+      <path d="M18 82q4-21 18-29h32q14 9 18 29Z" fill="url(#lion-coat)"/>
+      <path d="M28 39Q12 33 15 16q3-12 15-5 9 4 11 17Zm48 0q16-6 13-23-3-12-15-5-9 4-11 17Z" fill="#76543f"/>
+      <path d="M29 31q-9-4-8-12 1-6 8-3l7 9Zm46 0q9-4 8-12-1-6-8-3l-7 9Z" fill="#d3ae9a"/>
+      <path d="M22 43q2-19 16-22 14-5 28 0 14 4 16 22l-4 13-10 14q-16 8-32 0L26 56Z" fill="url(#lion-coat)"/>
+      <path d="M34 48q8-5 18 2 10-7 18-2l3 12q-4 12-21 13-17-1-21-13Z" fill="#ebd6b9"/>
+      <path d="M31 38q8-5 15 2-7 5-13 1Zm42 0q-8-5-15 2 7 5 13 1Z" fill="#382e2b"/>
+      <circle cx="39" cy="39.6" r="2" fill="#d8ab69"/><circle cx="65" cy="39.6" r="2" fill="#d8ab69"/>
+      <circle cx="39" cy="39.5" r=".95" fill="#282220"/><circle cx="65" cy="39.5" r=".95" fill="#282220"/>
+      <path d="M45 51q7-4 14 0-2 6-7 7-5-1-7-7Z" fill="#513938"/>
+      <path d="M52 57v4m-8 1q4 3 8-1 4 4 8 1" fill="none" stroke="#785348" stroke-width="1.35" stroke-linecap="round"/>
+      <path d="m38 55-15 1m15 2-14 4m42-7 15 1m-15 2 14 4" fill="none" stroke="#f5e7d1" stroke-width="1.1" stroke-linecap="round"/>
+    </g>
+  </svg>
+</template>

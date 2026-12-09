@@ -6,7 +6,7 @@
   <title>Anne’s Snow Report</title>
   <meta name="description" content="Snow, forecasts, I-70 and EGE airport status for Vail, Colorado and nearby ski areas.">
   <meta name="color-scheme" content="light dark">
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=34">
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=35">
   <link rel="icon" href="{{ url_for('static', path='icons/anne.svg') }}" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="{{ url_for('static', path='icons/anne-180.png') }}">
@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-title" content="Anne’s Snow Report">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#214a6b">
-  <script src="{{ url_for('static', path='app.js') }}?v=22" defer></script>
+  <script src="{{ url_for('static', path='app.js') }}?v=23" defer></script>
 </head>
 {% set vail_report = official_reports.get(main.place.key) %}
 {% set reported_vail_snow = vail_report.inches if vail_report else none %}
@@ -24,11 +24,13 @@
       data-weather="{{ main.w.scene.name if main.w else '' }}"
       data-temp="{{ main.w.temp if main.w and main.w.temp is not none else '' }}"
       data-base-depth="{{ main.w.base_depth if main.w and main.w.base_depth is not none else '' }}"
+      {% if scene.name in ("snow", "heavy-snow") or (main.w and main.w.snow_24h_complete and main.w.snow_24h >= 0.1) %}data-new-snow{% endif %}
       data-weather-time="{{ main.w.as_of.isoformat() if main.w else '' }}"
       data-closing-date="{{ vail_closing_date }}">
 {% include "icons.html" %}
 {% include "critters.html" %}
 {% include "ungulates.html" %}
+{% include "mountain_lion.html" %}
 
 {% macro icon(name, cls="") %}<svg class="icon {{ cls }}" aria-hidden="true"><use href="#i-{{ name }}"/></svg>{% endmacro %}
 
@@ -66,8 +68,8 @@
 
 {% macro section_links() %}
   <a href="#conditions">7-day forecast</a>
+  {% if main.w and (hourly or models) %}<a href="#forecast-details">{{ 'Next 48 hours' if hourly else 'Forecast details' }}</a>{% endif %}
   <a href="#compare-ski-areas">Compare</a>
-  {% if main.w and (hourly or models) %}<a href="#forecast-details">Forecast details</a>{% endif %}
   <a href="#map">Map</a>
   <a href="#history">History</a>
   <a href="#cams">Cams</a>
@@ -172,9 +174,6 @@
   </div>
 
   {% include "ridge.html" %}
-  {% if scene.name in ("snow", "heavy-snow") or (main.w and main.w.snow_24h_complete and main.w.snow_24h >= 0.1) %}
-    {% include "fox_trail.html" %}
-  {% endif %}
 </header>
 
 <main>
@@ -233,8 +232,6 @@
     {% endif %}
   </section>
 
-  {% include "resort_comparison.html" %}
-
   {% if main.w and (hourly or models) %}
   <section class="card" id="forecast-details" aria-label="Detailed Vail forecast">
     {% if hourly %}
@@ -278,6 +275,8 @@
     {% endif %}
   </section>
   {% endif %}
+
+  {% include "resort_comparison.html" %}
 
   <!-- Snow map (Windy's official embeddable map) -->
   <section class="card" id="map">

@@ -308,7 +308,7 @@
   };
   showPets();
 
-  var hasSnow = Boolean(document.getElementById("tpl-fox-trail")) || Number(body.dataset.baseDepth) > 0;
+  var hasSnow = body.hasAttribute("data-new-snow") || Number(body.dataset.baseDepth) > 0;
   // In SVG units: shoulder/hip, neutral paw position, bone lengths, leg widths, and phase.
   var gaits = {
     dog: { stride: 78, stance: .57, lift: 10, ground: 106, speed: 1.24, legs: {
@@ -334,6 +334,10 @@
     fawn: { stride: 46, stance: .6, lift: 10, ground: 109, speed: 1.34, legs: {
       lb1: [34, 54, 33, 26, 31, 5.1, 1.85, 3.7, 0], lf1: [90, 53, 94, 27, 31, 4.4, 1.8, 3.6, .74],
       lb2: [42, 55, 40, 25, 29, 4.3, 1.6, 3.2, .5], lf2: [83, 54, 86, 26, 30, 3.8, 1.55, 3.1, .24]
+    } },
+    "mountain-lion": { stride: 70, stance: .68, lift: 10, ground: 102, speed: .92, legs: {
+      lb1: [61, 61, 59, 22, 25, 7.4, 3.6, 5.6, 0], lf1: [125, 60, 125, 23, 25, 5.7, 3.4, 5.3, .75],
+      lb2: [75, 61, 68, 21, 24, 5.7, 3, 4.6, .5], lf2: [133, 59, 133, 22, 25, 5, 2.8, 4.6, .25]
     } }
   };
 
@@ -441,25 +445,6 @@
     requestAnimationFrame(pose);
   }
 
-  var foxTemplate = document.getElementById("tpl-fox-trail");
-  if (foxTemplate) {
-    var foxStops = Array.from(document.querySelectorAll("#compare-ski-areas, #conditions, #history, #cams"));
-    if (foxStops.length) {
-      var trail = foxTemplate.content.firstElementChild.cloneNode(true);
-      var foxButton = trail.querySelector("button");
-      var reveal = trail.querySelector(".fox-trail-reveal");
-      var found = trail.querySelector(".fox-trail-message");
-      reveal.appendChild(drawing("tpl-fox-face"));
-      foxButton.addEventListener("click", function () {
-        var wasHidden = reveal.hidden;
-        reveal.hidden = !wasHidden;
-        foxButton.setAttribute("aria-expanded", String(wasHidden));
-        found.textContent = wasHidden ? "You found the fox!" : "";
-      });
-      pick(foxStops).appendChild(trail);
-    }
-  }
-
   var temp = body.dataset.temp;
   var actualWeather = body.dataset.weather;
   var powder = body.classList.contains("is-powder") && (body.dataset.weatherTime || "").slice(0, 10) === ymd;
@@ -522,7 +507,18 @@
       "I'll race you to the chalet.",
       "The best snow is belly-deep.",
       "I brought you a pinecone.",
-      "One more lap?"
+      "One more lap?",
+      "I heard ‘walk’ three rooms away.",
+      "My snow beard is coming in nicely.",
+      "Did I leave my stick by the porch?",
+      "That’s my best sit. You’re welcome.",
+      "I’m saving this snowball for later.",
+      "Four paws, one very cold nose.",
+      "The leash can’t get here fast enough.",
+      "I checked under the deck for tennis balls.",
+      "Fresh tracks? I’ll bring my nose.",
+      "The whole mountain smells like a walk.",
+      "I love an ear scratch after a long lap."
     ],
     fox: [
       "Yip!",
@@ -538,7 +534,18 @@
       "I'll be in the trees.",
       "I can hear the snow settle.",
       "Nice night for a quiet trot.",
-      "Caught me looking in the window."
+      "Caught me looking in the window.",
+      "The mice are making tunnels under my feet.",
+      "See that jump? The landing needs work.",
+      "My tail makes a fine winter blanket.",
+      "I can hear dinner moving under the snow.",
+      "I step in my own tracks to save room.",
+      "Dark paws are a fox’s winter boots.",
+      "I found a dry nook under the spruce.",
+      "Wait for it… pounce!",
+      "The best shortcuts have a fox-sized entrance.",
+      "I patrol this snowbank one ear at a time.",
+      "That little line of prints is mine."
     ],
     bear: [
       "Stay close, kids!",
@@ -552,7 +559,18 @@
       "That was a big stretch.",
       "The cubs have more energy than I do.",
       "Who left all these little tracks?",
-      "I'll wait by the pines."
+      "I'll wait by the pines.",
+      "I need a den big enough to turn around in.",
+      "I got spruce needles in my fur again.",
+      "My winter job is mostly sleeping.",
+      "Berry season feels like a long time ago.",
+      "Black bears are excellent tree climbers.",
+      "I can smell a pinecone under a drift.",
+      "I like my logs rotten and full of bugs.",
+      "That’s a long way to go for one blueberry.",
+      "I’ll show the cubs how to climb that tree.",
+      "Wide paws help when the snow gets deep.",
+      "Somebody tell the cubs it’s den time."
     ],
     cub: [
       "Wait for me!",
@@ -567,7 +585,18 @@
       "Is this a snack or a pinecone?",
       "Mom, watch this!",
       "I got snow in my ears.",
-      "I was following a snowflake."
+      "I was following a snowflake.",
+      "I climbed up. Now how do I get down?",
+      "My mittens are already attached.",
+      "I found a log full of crunchy surprises.",
+      "I left a paw-print trail to my nap spot.",
+      "I can smell spring from inside the den.",
+      "My brother started the snow wrestling.",
+      "I’m practicing my big-bear walk.",
+      "A pinecone made a very bad pillow.",
+      "Whose paw print is bigger, mine or yours?",
+      "I slid off the log with my eyes closed.",
+      "Just five more minutes of bear games."
     ],
     moose: [
       "Just passing through.",
@@ -578,7 +607,18 @@
       "The pines tickle my antlers.",
       "Mind if I cross here?",
       "I can see right over that drift.",
-      "Slow and steady in these big boots."
+      "Slow and steady in these big boots.",
+      "Willow tips are the best part.",
+      "My antlers need their own parking space.",
+      "These hooves make a fine set of snowshoes.",
+      "I can step over a drift in one stride.",
+      "I’ll have another mouthful of twigs.",
+      "I like the brush by the creek.",
+      "Those are my two-toed tracks.",
+      "Mind the antlers under that branch.",
+      "The pines look shorter from up here.",
+      "I make a wide turn on narrow paths.",
+      "I’m looking for a patch of young aspen."
     ],
     deer: [
       "Stay close, little one.",
@@ -589,7 +629,17 @@
       "Let's take a little break.",
       "Keep your ears up, little one.",
       "That snowbank can wait.",
-      "Almost back to the woods."
+      "Almost back to the woods.",
+      "These ears turn faster than I do.",
+      "Follow my tracks through the aspens.",
+      "I’ll browse on the sunny side of the hill.",
+      "The fawn is getting good at following me.",
+      "I heard a chickadee before I saw it.",
+      "I take small steps on the icy bits.",
+      "My winter coat is warmer than it looks.",
+      "There are a few good twigs by the fence.",
+      "I can hop the low part of the bank.",
+      "Ears forward. The trail sounds quiet."
     ],
     fawn: [
       "Right behind you!",
@@ -599,7 +649,62 @@
       "I counted seven snowflakes.",
       "That was my tiniest hop.",
       "I can fit through the little gap.",
-      "Did you see my ears wiggle?"
+      "Did you see my ears wiggle?",
+      "My spots look like little snowflakes.",
+      "My ears got big before the rest of me.",
+      "I’m trying to make hoofprints like Mom’s.",
+      "Do all deer wobble on their first big hop?",
+      "I found a twig exactly my size.",
+      "I hid between two little spruce trees.",
+      "I can touch my nose with my back hoof. Almost.",
+      "This is my first really deep snow.",
+      "I’m learning to walk quietly.",
+      "I’ve got four hooves and half a plan."
+    ],
+    "mountain-lion": [
+      "I put my back paws where my front paws were.",
+      "My tail keeps me steady on the ledge.",
+      "Listen closely. That was my quietest step.",
+      "The rocks still hold a bit of warmth.",
+      "I go by cougar, too.",
+      "The long way through the trees suits me.",
+      "These paws leave a round print in the snow.",
+      "I can jump that drift without a running start.",
+      "Dusk is a good time for a quiet patrol.",
+      "You spotted me before I disappeared. Well done."
+    ]
+  };
+  var familyLines = {
+    dog: [
+      "Anne has the Vail Daily open. I’m keeping her feet warm.",
+      "Tanner gives the very best hugs. I’ll save him a kiss."
+    ],
+    fox: [
+      "Anne’s checking the cameras for wildlife. I’ll give her one good look.",
+      "Bob went to the grocery store. His list is still on the counter."
+    ],
+    bear: [
+      "Bob says he’s in charge. He was asleep before I got to the porch.",
+      "Addison, our brilliant creator and king, built this whole winter home. Even a bear stands a little taller here."
+    ],
+    cub: [
+      "Rowan flew down the sled hill and raced inside to play with his toys. I can barely keep up.",
+      "Tanner’s got toys, snacks, and somebody to carry him. That cub has it all figured out."
+    ],
+    moose: [
+      "Anne has her pot, her porch, and a good view of the woods this evening.",
+      "I passed Bob at dawn. He’d checked Facebook and was headed for groceries."
+    ],
+    deer: [
+      "Poppy saw my tracks and guessed they were horse prints. I’ll take that as a compliment.",
+      "Anne takes such good care of the chalet. When she comes out to look for animals, I let her see me."
+    ],
+    fawn: [
+      "Poppy and Paulmer are out front with the sleds. They ski even faster than they sled.",
+      "Paulmer loves football. My first attempt at a touchdown was a very wobbly hop."
+    ],
+    "mountain-lion": [
+      "King Addison made this snow report for Anne. That’s the finest reason to build anything."
     ]
   };
   if (scene.indexOf("snow") >= 0) {
@@ -610,8 +715,12 @@
   var say = function (host, kind) {
     var b = document.createElement("div");
     b.className = "bubble";
-    b.textContent = pick(lines[kind]);
+    b.textContent = pick(Math.random() < .03 ? familyLines[kind] : lines[kind]);
     host.appendChild(b);
+    var center = host.getBoundingClientRect().left + host.offsetWidth / 2;
+    var halfWidth = b.offsetWidth / 2;
+    var offset = Math.max(8 + halfWidth - center, Math.min(0, window.innerWidth - 8 - halfWidth - center));
+    b.style.setProperty("--bubble-offset", offset + "px");
     setTimeout(function () { b.remove(); }, 1800);
   };
 
@@ -639,7 +748,7 @@
   // The deer and fawn travel together, with the fawn following at the adult's speed.
   var trot = function (kind) {
     if (!hero) return;
-    kind = kind || pick(["dog", "dog", "fox", "fox", "bears", "moose", "deer"]);
+    kind = kind || pick(["dog", "dog", "fox", "fox", "bears", "moose", "deer", "mountain-lion"]);
     var dir = Math.random() < .5 ? "left" : "right";
     if (kind === "bears") {
       var dur = walker("bear", "bear", dir, null, 0);
@@ -657,7 +766,7 @@
       return r.top > 120 && r.top < window.innerHeight - 140;
     });
     if (!cards.length) return false;
-    var card = pick(cards), kind = pick(["dog", "dog", "fox", "fox", "moose", "deer", "fawn"]);
+    var card = pick(cards), kind = pick(["dog", "dog", "fox", "fox", "moose", "deer", "fawn", "mountain-lion"]);
     var left = rand(14, 86) + "%";
     var wrap = document.createElement("div");
     wrap.className = "peek-wrap";
@@ -668,7 +777,7 @@
     var p = document.createElement("button");
     p.type = "button";
     p.className = "peek " + kind;
-    p.setAttribute("aria-label", kind === "dog" ? "Pet the dog" : "Say hello to the " + kind);
+    p.setAttribute("aria-label", kind === "dog" ? "Pet the dog" : "Say hello to the " + kind.replace("-", " "));
     p.appendChild(drawing("tpl-" + kind + "-face"));
     mask.appendChild(p);
     wrap.appendChild(mask);
