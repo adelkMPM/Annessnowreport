@@ -6,97 +6,111 @@
   // ---------- falling snow or rain behind the page ----------
   var sky = document.querySelector(".sky");
   var canvas = document.getElementById("precip");
-  var scene = sky ? sky.dataset.scene : "";
-  var alertFlurries = Boolean(sky && sky.hasAttribute("data-alert-flurries"));
-  if (canvas && (alertFlurries || ["snow", "heavy-snow", "rain", "storm"].indexOf(scene) >= 0)) {
-    var ctx = canvas.getContext("2d");
-    if (ctx) {
-      var isSnow = alertFlurries || scene.indexOf("snow") >= 0;
-      var heavy = scene === "heavy-snow";
-      var width, height, parts = [];
-      var previousFrame;
-
-      var particle = function (entering) {
-        var x = Math.random() * width;
-        var y = entering ? -20 : Math.random() * height;
-        if (isSnow) {
-          // Distant snow drifts slowly. Only the nearest flakes show crystal arms.
-          var depth = Math.random() ** 2;
-          return { x: x, y: y, depth: depth, phase: Math.random() * Math.PI * 2 };
-        }
-        return { x: x + Math.random() * width * .2, y: y,
-                 len: Math.random() * 14 + 12, speed: Math.random() * 6 + 11,
-                 opacity: Math.random() * .25 + .25 };
-      };
-
-      var resize = function () {
-        var dpr = Math.min(window.devicePixelRatio || 1, 2);
-        width = window.innerWidth;
-        height = window.innerHeight;
-        canvas.width = Math.round(width * dpr);
-        canvas.height = Math.round(height * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        var density = Math.max(.4, width * height / (1280 * 800));
-        var base = alertFlurries ? 46 : heavy ? 290 : isSnow ? 155 : scene === "storm" ? 220 : 150;
-        parts = Array.from({ length: Math.min(520, Math.round(base * density)) }, function () {
-          return particle(false);
-        });
-        if (reduceMotion) paint(0);
-      };
-
-      var paint = function (step) {
-        ctx.clearRect(0, 0, width, height);
-        for (var i = 0; i < parts.length; i++) {
-          var p = parts[i];
-          ctx.beginPath();
+  var scene;
+  var stopPrecipitation;
+  function updatePrecipitation() {
+    if (stopPrecipitation) {
+      stopPrecipitation();
+      stopPrecipitation = null;
+    }
+    scene = sky ? sky.dataset.scene : "";
+    var alertFlurries = Boolean(sky && sky.hasAttribute("data-alert-flurries"));
+    if (canvas && (alertFlurries || ["snow", "heavy-snow", "rain", "storm"].indexOf(scene) >= 0)) {
+      var ctx = canvas.getContext("2d");
+      if (ctx) {
+        var isSnow = alertFlurries || scene.indexOf("snow") >= 0;
+        var heavy = scene === "heavy-snow";
+        var width, height, parts = [];
+        var previousFrame, frameId;
+  
+        var particle = function (entering) {
+          var x = Math.random() * width;
+          var y = entering ? -20 : Math.random() * height;
           if (isSnow) {
-            p.phase += .015 * step;
-            p.y += (.55 + p.depth * 1.1) * (alertFlurries ? .68 : heavy ? 1.32 : 1) * step;
-            p.x += (Math.sin(p.phase) * (.25 + p.depth * .7) + (heavy ? 1.05 : .28)) * step;
-            var radius = .7 + p.depth * 2.45;
-            ctx.globalAlpha = alertFlurries ? .28 + p.depth * .38 : .36 + p.depth * .58;
-            if (p.depth > .82) {
-              ctx.strokeStyle = "#f5fbff";
-              ctx.lineWidth = .85;
-              for (var arm = 0; arm < 3; arm++) {
-                var angle = p.phase / 3 + arm * Math.PI / 3;
-                var dx = Math.cos(angle) * (radius + 1);
-                var dy = Math.sin(angle) * (radius + 1);
-                ctx.moveTo(p.x - dx, p.y - dy);
-                ctx.lineTo(p.x + dx, p.y + dy);
-              }
-              ctx.stroke();
-            } else {
-              ctx.fillStyle = "#f6fbff";
-              ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
-              ctx.fill();
-            }
-          } else {
-            p.y += p.speed * step;
-            p.x -= p.speed * .18 * step;
-            ctx.globalAlpha = p.opacity;
-            ctx.strokeStyle = "#e0f2fe";
-            ctx.lineWidth = 1.1;
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(p.x + p.len * .18, p.y - p.len);
-            ctx.stroke();
+            // Distant snow drifts slowly. Only the nearest flakes show crystal arms.
+            var depth = Math.random() ** 2;
+            return { x: x, y: y, depth: depth, phase: Math.random() * Math.PI * 2 };
           }
-          if (p.y > height + 20 || p.x > width + 40 || p.x < -40) parts[i] = particle(true);
-        }
-        ctx.globalAlpha = 1;
-      };
-
-      var draw = function (now) {
-        var step = previousFrame === undefined ? 0 : Math.min((now - previousFrame) / (1000 / 60), 2);
-        previousFrame = now;
-        paint(step);
-        window.requestAnimationFrame(draw);
-      };
-      resize();
-      window.addEventListener("resize", resize);
-      if (!reduceMotion) window.requestAnimationFrame(draw);
+          return { x: x + Math.random() * width * .2, y: y,
+                   len: Math.random() * 14 + 12, speed: Math.random() * 6 + 11,
+                   opacity: Math.random() * .25 + .25 };
+        };
+  
+        var resize = function () {
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = window.innerWidth;
+          height = window.innerHeight;
+          canvas.width = Math.round(width * dpr);
+          canvas.height = Math.round(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          var density = Math.max(.4, width * height / (1280 * 800));
+          var base = alertFlurries ? 46 : heavy ? 290 : isSnow ? 155 : scene === "storm" ? 220 : 150;
+          parts = Array.from({ length: Math.min(520, Math.round(base * density)) }, function () {
+            return particle(false);
+          });
+          if (reduceMotion) paint(0);
+        };
+  
+        var paint = function (step) {
+          ctx.clearRect(0, 0, width, height);
+          for (var i = 0; i < parts.length; i++) {
+            var p = parts[i];
+            ctx.beginPath();
+            if (isSnow) {
+              p.phase += .015 * step;
+              p.y += (.55 + p.depth * 1.1) * (alertFlurries ? .68 : heavy ? 1.32 : 1) * step;
+              p.x += (Math.sin(p.phase) * (.25 + p.depth * .7) + (heavy ? 1.05 : .28)) * step;
+              var radius = .7 + p.depth * 2.45;
+              ctx.globalAlpha = alertFlurries ? .28 + p.depth * .38 : .36 + p.depth * .58;
+              if (p.depth > .82) {
+                ctx.strokeStyle = "#f5fbff";
+                ctx.lineWidth = .85;
+                for (var arm = 0; arm < 3; arm++) {
+                  var angle = p.phase / 3 + arm * Math.PI / 3;
+                  var dx = Math.cos(angle) * (radius + 1);
+                  var dy = Math.sin(angle) * (radius + 1);
+                  ctx.moveTo(p.x - dx, p.y - dy);
+                  ctx.lineTo(p.x + dx, p.y + dy);
+                }
+                ctx.stroke();
+              } else {
+                ctx.fillStyle = "#f6fbff";
+                ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            } else {
+              p.y += p.speed * step;
+              p.x -= p.speed * .18 * step;
+              ctx.globalAlpha = p.opacity;
+              ctx.strokeStyle = "#e0f2fe";
+              ctx.lineWidth = 1.1;
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p.x + p.len * .18, p.y - p.len);
+              ctx.stroke();
+            }
+            if (p.y > height + 20 || p.x > width + 40 || p.x < -40) parts[i] = particle(true);
+          }
+          ctx.globalAlpha = 1;
+        };
+  
+        var draw = function (now) {
+          var step = previousFrame === undefined ? 0 : Math.min((now - previousFrame) / (1000 / 60), 2);
+          previousFrame = now;
+          paint(step);
+          frameId = window.requestAnimationFrame(draw);
+        };
+        resize();
+        window.addEventListener("resize", resize);
+        if (!reduceMotion) frameId = window.requestAnimationFrame(draw);
+        stopPrecipitation = function () {
+          window.cancelAnimationFrame(frameId);
+          window.removeEventListener("resize", resize);
+          ctx.clearRect(0, 0, width, height);
+        };
+      }
     }
   }
+  updatePrecipitation();
 
   var sectionMenu = document.querySelector(".mobile-sections");
   if (sectionMenu) {
@@ -115,24 +129,29 @@
   }
 
   // ---------- side-by-side forecast periods ----------
-  var comparison = document.getElementById("compare-ski-areas");
-  if (comparison) {
+  function initComparison(comparison, selected) {
+    if (!comparison) return;
     var controls = comparison.querySelector(".resort-compare-controls");
-    if (controls) {
-      var periods = Array.from(controls.querySelectorAll("button"));
-      controls.hidden = false;
-      periods.forEach(function (button) {
-        button.addEventListener("click", function () {
-          periods.forEach(function (option) {
-            var active = option === button;
-            option.classList.toggle("on", active);
-            option.setAttribute("aria-pressed", String(active));
-            document.getElementById(option.getAttribute("aria-controls")).hidden = !active;
-          });
-        });
+    if (!controls) return;
+    var periods = Array.from(controls.querySelectorAll("button"));
+    function selectPeriod(button) {
+      periods.forEach(function (option) {
+        var active = option === button;
+        option.classList.toggle("on", active);
+        option.setAttribute("aria-pressed", String(active));
+        comparison.querySelector("#" + option.getAttribute("aria-controls")).hidden = !active;
       });
     }
+    controls.hidden = false;
+    if (selected) {
+      var target = periods.find(function (option) { return option.getAttribute("aria-controls") === selected; });
+      if (target) selectPeriod(target);
+    }
+    periods.forEach(function (button) {
+      button.addEventListener("click", function () { selectPeriod(button); });
+    });
   }
+  initComparison(document.getElementById("compare-ski-areas"));
 
   // ---------- snow map layer buttons ----------
   var notes = {
@@ -154,8 +173,9 @@
   });
 
   // Use a visible hourly readout with touch, where SVG title tooltips are unavailable.
-  var hourlyWrap = document.querySelector(".hourly-wrap");
-  if (hourlyWrap) {
+  function initHourlyChart() {
+    var hourlyWrap = document.querySelector(".hourly-wrap");
+    if (!hourlyWrap) return;
     var hourlyReadout = hourlyWrap.querySelector(".hourly-readout");
     var selectedHour;
     hourlyWrap.addEventListener("click", function (event) {
@@ -169,6 +189,8 @@
       hourlyReadout.textContent = description.textContent;
     });
   }
+
+  initHourlyChart();
 
   // ---------- graph tooltips ----------
   var historyChart = document.getElementById("history-chart");
@@ -533,21 +555,26 @@
     requestAnimationFrame(pose);
   }
 
-  var temp = body.dataset.temp;
-  var actualWeather = body.dataset.weather;
-  var powder = body.classList.contains("is-powder") && (body.dataset.weatherTime || "").slice(0, 10) === ymd;
-  body.classList.toggle("is-powder", powder);
-  var flag = document.querySelector(".powder-flag");
-  if (flag) flag.hidden = !powder;
-  body.classList.toggle("is-cold", Boolean(temp) && Number(temp) < 10);
-  body.classList.toggle("is-bluebird", actualWeather === "clear" && !body.classList.contains("night"));
-  body.classList.toggle("is-rainy", actualWeather === "rain" || actualWeather === "storm");
+  var powder;
+  function updateWeatherEffects() {
+    var temp = body.dataset.temp;
+    var actualWeather = body.dataset.weather;
+    powder = body.classList.contains("is-powder") && (body.dataset.weatherTime || "").slice(0, 10) === ymd;
+    body.classList.toggle("is-powder", powder);
+    var flag = document.querySelector(".powder-flag");
+    if (flag) flag.hidden = !powder;
+    body.classList.toggle("is-cold", Boolean(temp) && Number(temp) < 10);
+    body.classList.toggle("is-bluebird", actualWeather === "clear" && !body.classList.contains("night"));
+    body.classList.toggle("is-rainy", actualWeather === "rain" || actualWeather === "storm");
+  }
+  updateWeatherEffects();
   body.classList.toggle("is-december", localDate.month === "12");
   body.classList.toggle("is-valentine", localDate.month === "02" && Math.abs(Number(localDate.day) - 14) <= 2);
   body.classList.toggle("is-march", localDate.month === "03");
 
   // Principal lunar longitude terms give an approximate phase without a network request.
-  if (body.classList.contains("night")) {
+  function updateMoon() {
+    if (!body.classList.contains("night")) return;
     var days = (Date.now() - Date.UTC(2000, 0, 1, 12)) / 86400000;
     var elongation = 297.8502 + 12.19074912 * days;
     var solarAnomaly = 357.5291 + .98560028 * days;
@@ -578,6 +605,7 @@
       moonCaption.hidden = false;
     }
   }
+  updateMoon();
 
   var lines = {
     dog: [
@@ -977,6 +1005,143 @@
     event.preventDefault();
     window.location.reload();
   });
+  // Refresh the mobile report in place, keeping the section under the sticky menu in view.
+  function refreshReportContent(fresh) {
+    var header = document.querySelector(".topnav");
+    var navBottom = header.getBoundingClientRect().bottom;
+    var candidates = document.querySelectorAll("#top, main > section[id]");
+    var anchor = Array.from(candidates).find(function (section) {
+      return section.getBoundingClientRect().bottom > navBottom && fresh.getElementById(section.id);
+    });
+    var anchorTop = anchor ? anchor.getBoundingClientRect().top : 0;
+    var anchorId = anchor && anchor.id;
+
+    function updateContents(selector) {
+      var current = document.querySelector(selector);
+      var replacement = fresh.querySelector(selector);
+      if (!current || !replacement || current.innerHTML === replacement.innerHTML) return false;
+      current.replaceChildren(...replacement.childNodes);
+      return true;
+    }
+
+    function updateSection(id, before) {
+      var current = document.getElementById(id);
+      var replacement = fresh.getElementById(id);
+      if (current && replacement) {
+        if (current.innerHTML === replacement.innerHTML) return false;
+        var visitors = Array.from(current.querySelectorAll(":scope > .peek-wrap"));
+        current.replaceChildren(...replacement.childNodes, ...visitors);
+        return true;
+      }
+      if (current) current.remove();
+      if (replacement) {
+        var neighbor = document.getElementById(before);
+        if (neighbor) neighbor.before(replacement);
+      }
+      return Boolean(current || replacement);
+    }
+
+    var newSky = fresh.querySelector(".sky");
+    var weatherChanged = sky.dataset.scene !== newSky.dataset.scene
+      || sky.hasAttribute("data-alert-flurries") !== newSky.hasAttribute("data-alert-flurries");
+    var nightChanged = body.classList.contains("night") !== fresh.body.classList.contains("night");
+    Array.from(body.classList).filter(function (name) { return name.startsWith("scene-"); })
+      .forEach(function (name) { body.classList.remove(name); });
+    body.classList.add("scene-" + newSky.dataset.scene);
+    ["night", "is-powder"].forEach(function (name) { body.classList.toggle(name, fresh.body.classList.contains(name)); });
+    ["weather", "temp", "baseDepth", "weatherTime", "closingDate"].forEach(function (key) {
+      body.dataset[key] = fresh.body.dataset[key];
+    });
+    body.toggleAttribute("data-new-snow", fresh.body.hasAttribute("data-new-snow"));
+    hasSnow = body.hasAttribute("data-new-snow") || Number(body.dataset.baseDepth) > 0;
+    sky.dataset.scene = newSky.dataset.scene;
+    sky.toggleAttribute("data-alert-flurries", newSky.hasAttribute("data-alert-flurries"));
+    if (weatherChanged) updatePrecipitation();
+    if (nightChanged) updateContents(".ridge-chalet-art");
+
+    updateContents(".hero-inner");
+    updateWeatherEffects();
+    updateMoon();
+
+    updateSection("alerts", "conditions");
+    updateSection("report-notices", document.getElementById("alerts") ? "alerts" : "conditions");
+    updateSection("conditions");
+    if (updateSection("forecast-details", "compare-ski-areas")) initHourlyChart();
+    var selectedPeriod = document.querySelector(".resort-compare-controls [aria-pressed='true']");
+    var selection = selectedPeriod && selectedPeriod.getAttribute("aria-controls");
+    if (updateSection("compare-ski-areas", "map")) {
+      initComparison(document.getElementById("compare-ski-areas"), selection);
+    }
+    updateContents(".navlinks");
+    updateContents(".phone-navlinks");
+    updateContents("#history .history-summary");
+    var currentChartData = historyChart.querySelector("#chart-data");
+    var freshChartData = fresh.querySelector("#chart-data");
+    if (!pendingChart && freshChartData && (!currentChartData || freshChartData.textContent !== currentChartData.textContent)) {
+      if (updateContents("#history-chart")) initHistoryChart();
+    }
+    updateContents("#history .winter-yard");
+    petCounter = document.querySelector(".winter-pet-count");
+    showPets();
+    updateSection("vail-events");
+
+    if (anchorId) {
+      var updatedAnchor = document.getElementById(anchorId);
+      if (updatedAnchor) {
+        var shift = updatedAnchor.getBoundingClientRect().top - anchorTop;
+        if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: "instant" });
+      }
+    }
+  }
+
+  if (navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches
+    || /iPhone|iPad|iPod/.test(navigator.userAgent)) {
+    var reopenAfter = 10 * 60 * 1000;
+    var hourly = 60 * 60 * 1000;
+    var lastRefresh = Date.now();
+    var refreshTimer, refreshing;
+
+    function scheduleRefresh(delay) {
+      clearTimeout(refreshTimer);
+      if (!document.hidden) {
+        refreshTimer = setTimeout(refreshReport, delay == null ? Math.max(0, lastRefresh + hourly - Date.now()) : delay);
+      }
+    }
+
+    async function refreshReport() {
+      if (document.hidden || refreshing) return;
+      refreshing = true;
+      var url = new URL(location.href);
+      url.hash = "";
+      var retry;
+      try {
+        var response = await fetch(url, { cache: "no-store" });
+        if (!response.ok) throw new Error("Report unavailable");
+        var fresh = new DOMParser().parseFromString(await response.text(), "text/html");
+        if (!fresh.querySelector(".sky") || !fresh.querySelector("#history-chart")) throw new Error("Incomplete report");
+        if (document.hidden || location.search !== url.search) {
+          retry = 1000;
+        } else {
+          refreshReportContent(fresh);
+          lastRefresh = Date.now();
+        }
+      } catch (_) {
+        retry = 60 * 1000;
+      } finally {
+        refreshing = false;
+        scheduleRefresh(retry);
+      }
+    }
+
+    function resumeReport() {
+      if (!document.hidden && Date.now() - lastRefresh >= reopenAfter) refreshReport();
+      else scheduleRefresh();
+    }
+    document.addEventListener("visibilitychange", resumeReport);
+    window.addEventListener("pageshow", function (event) { if (event.persisted) resumeReport(); });
+    scheduleRefresh();
+  }
+
   // for testing: window.snowCritters.trot() / .peek()
   window.snowCritters = { trot: trot, peek: peek };
 })();

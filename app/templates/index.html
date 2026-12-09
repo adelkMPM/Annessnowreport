@@ -27,16 +27,13 @@
       if (opensAtTop) {
         history.scrollRestoration = "manual";
         resetScroll();
-        window.addEventListener("pageshow", resetScroll);
-      }
-      if (standalone) {
-        document.addEventListener("visibilitychange", function () {
-          if (!document.hidden) resetScroll();
+        window.addEventListener("pageshow", function (event) {
+          if (!event.persisted) resetScroll();
         });
       }
     })();
   </script>
-  <script src="{{ url_for('static', path='app.js') }}?v=29" defer></script>
+  <script src="{{ url_for('static', path='app.js') }}?v=30" defer></script>
 </head>
 {% set vail_report = official_reports.get(main.place.key) %}
 {% set reported_vail_snow = vail_report.inches if vail_report else none %}
@@ -212,7 +209,7 @@
 
 <main>
   {% if errors %}
-  <div class="notice">{% for e in errors %}<div>{{ e }}</div>{% endfor %}</div>
+  <div class="notice" id="report-notices">{% for e in errors %}<div>{{ e }}</div>{% endfor %}</div>
   {% endif %}
 
   {# Full alert details only when something is actually wrong #}
@@ -335,6 +332,7 @@
       <h2>This season vs. past seasons</h2>
       <span class="links small">{{ station }} snow station</span>
     </div>
+    <div class="history-summary">
     {% if season %}
       <div class="season-stats">
         <div>
@@ -358,6 +356,7 @@
       </div>
       <p class="small">New snow is added up from daily rises in snow depth at the station, through {{ season.as_of.strftime("%b") }} {{ season.as_of.day }}. Snow settles as it piles up, so this runs a little below the resort's official snowfall.</p>
     {% endif %}
+    </div>
     <div id="history-chart" data-chart-url="{{ url_for('history_chart') }}">
       {% include "history_chart.html" %}
     </div>
