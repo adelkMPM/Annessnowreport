@@ -523,6 +523,7 @@ footer p { background: var(--card); border-radius: 12px; padding: 12px 16px; bac
 .trotter.mountain-lion .tail { transform-origin: 93% 45%; animation-duration: 2.4s; }
 .trotter.mountain-lion .head { transform-origin: 22% 75%; animation-duration: .48s; }
 .trotter.deer { width: calc(34 * var(--animal-scale)); }
+.trotter.buck { width: calc(42 * var(--animal-scale)); }
 .trotter.fawn { width: calc(22 * var(--animal-scale)); }
 .trotter::after { content: ""; position: absolute; top: 50%; left: 50%; width: max(100%, 44px);
   height: max(100%, 44px); transform: translate(-50%, -50%); }
@@ -538,6 +539,7 @@ footer p { background: var(--card); border-radius: 12px; padding: 12px 16px; bac
 .trotter.cub .head { animation-duration: .75s; }
 .trotter.moose .head { transform-origin: 68% 42%; animation-duration: 2.05s; }
 .trotter.deer .head { transform-origin: 70% 35%; animation-duration: 1.65s; }
+.trotter.buck .head { transform-origin: 65% 81%; animation-duration: 1.8s; }
 .trotter.fawn .head { transform-origin: 70% 30%; animation-duration: 1.12s; }
 .stride-path { display: none; }
 .trotter.is-posed .limb-rest { display: none; }
@@ -560,6 +562,7 @@ footer p { background: var(--card); border-radius: 12px; padding: 12px 16px; bac
 }
 .peek-wrap.fox { --peek-width: 83px; --peek-height: 66px; }
 .peek-wrap.moose { --peek-width: 113px; --peek-height: 89px; }
+.peek-wrap.buck { --peek-width: 103px; --peek-height: 105px; }
 .peek-wrap.fawn { --peek-width: 74px; --peek-height: 59px; }
 .peek-wrap.retrievers { --peek-width: 132px; --peek-height: 70px; }
 .peek:focus-visible { outline: 2px solid var(--blue); outline-offset: -3px; border-radius: 12px; }
@@ -583,6 +586,7 @@ footer p { background: var(--card); border-radius: 12px; padding: 12px 16px; bac
   .peek-wrap { --peek-width: 74px; --peek-height: 59px; }
   .peek-wrap.fox { --peek-width: 64px; --peek-height: 51px; }
   .peek-wrap.moose { --peek-width: 88px; --peek-height: 70px; }
+  .peek-wrap.buck { --peek-width: 84px; --peek-height: 86px; }
   .peek-wrap.fawn { --peek-width: 57px; --peek-height: 45px; }
   .peek-wrap.retrievers { --peek-width: 112px; --peek-height: 59px; }
 }
@@ -762,13 +766,14 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
 .critter-print.bear-print { width: 15px; color: #426078; }
 .critter-print.fox-print { scale: .83; }
 .critter-print.retrievers-print { scale: .9; }
-.critter-print:is(.moose-print, .deer-print, .fawn-print)::before,
-.critter-print:is(.moose-print, .deer-print, .fawn-print)::after {
+.critter-print:is(.moose-print, .deer-print, .buck-print, .fawn-print)::before,
+.critter-print:is(.moose-print, .deer-print, .buck-print, .fawn-print)::after {
   top: 4px; left: 4px; width: 2.8px; height: 5px; border-radius: 65% 55% 45% 55%; box-shadow: none;
 }
-.critter-print:is(.moose-print, .deer-print, .fawn-print)::after { left: 7.5px; }
+.critter-print:is(.moose-print, .deer-print, .buck-print, .fawn-print)::after { left: 7.5px; }
 .critter-print.moose-print { scale: 1.17; }
 .critter-print.deer-print { scale: .8; }
+.critter-print.buck-print { scale: .92; }
 .critter-print.fawn-print { scale: .61; }
 @keyframes print-fade { 34% { opacity: .58; } 100% { opacity: 0; } }
 .pet-heart { position: absolute; z-index: 5; bottom: 84%; left: 48%; color: #c84068; font-size: var(--size, 16px);
@@ -1033,7 +1038,7 @@ body:not(.night) .ridge-chalet-art { filter: brightness(1.12) saturate(.88); }
   .ridge-chalet { transform: translate(526px, 228px) scale(2.59, 1.98); }
 }
 
-.hero.has-snow-trail .trotter:is(.bear, .cub, .moose, .deer, .fawn, .mountain-lion, .retrievers),
+.hero.has-snow-trail .trotter:is(.bear, .cub, .moose, .deer, .buck, .fawn, .mountain-lion, .retrievers),
 .hero.has-snow-trail .winter-slider { offset-anchor: 50% 97%; }
 
 .trotter .critter-svg { transition: filter .28s ease-out; }

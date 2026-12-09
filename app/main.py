@@ -19,6 +19,8 @@ from app.cache import Cached
 from app.places import EXTRA_LINKS, PLACES
 
 logging.basicConfig(level=logging.INFO)
+# COtrip authenticates in the request query, which httpx would log at INFO.
+logging.getLogger("httpx").setLevel(logging.WARNING)
 HERE = Path(__file__).parent
 templates = Jinja2Templates(directory=HERE / "templates")
 
@@ -134,11 +136,15 @@ def history_graph(history, measure: str, compare_year: int | None):
     return graph
 
 
+def comparison_year(value: str) -> int | None:
+    return int(value) if len(value) == 4 and value.isascii() and value.isdecimal() else None
+
+
 @app.get("/history-chart", response_class=HTMLResponse, include_in_schema=False)
 async def history_chart(request: Request, measure: str = "depth", compare: str = ""):
     if measure not in snow_history.MEASURES:
         measure = "depth"
-    compare_year = int(compare) if compare.isdigit() else None
+    compare_year = comparison_year(compare)
     history, _ = await caches["history"].get()
     graph = history_graph(history, measure, compare_year)
     return templates.TemplateResponse(request, "history_chart.html", {
@@ -152,7 +158,7 @@ async def home(request: Request, measure: str = "depth", compare: str = "", sky:
     """`sky` lets you preview a background, e.g. /?sky=snow or /?sky=clear-night"""
     if measure not in snow_history.MEASURES:
         measure = "depth"
-    compare_year = int(compare) if compare.isdigit() else None
+    compare_year = comparison_year(compare)
 
     keys = list(caches)
     results = dict(zip(keys, await asyncio.gather(*(caches[k].get() for k in keys))))

@@ -45,7 +45,10 @@ def _text(value) -> str:
 
 def _link(value, host: str) -> str:
     if isinstance(value, str):
-        url = urlsplit(value)
+        try:
+            url = urlsplit(value)
+        except ValueError:
+            return ""
         if url.scheme == "https" and url.netloc == host:
             return value
     return ""
@@ -56,13 +59,18 @@ def _clean_end(start: datetime, end: datetime | None) -> datetime | None:
 
 
 def _discover_row(row: dict) -> Event | None:
+    if not isinstance(row, dict):
+        return None
     title = _text(row.get("title"))
     link = _link(row.get("permalink"), "discovervail.com")
     if not title or not link:
         return None
-    start = datetime.fromisoformat(row["start_time"]).replace(tzinfo=VAIL_TIME)
-    end_value = row.get("end_time")
-    end = datetime.fromisoformat(end_value).replace(tzinfo=VAIL_TIME) if end_value else None
+    try:
+        start = datetime.fromisoformat(row["start_time"]).replace(tzinfo=VAIL_TIME)
+        end_value = row.get("end_time")
+        end = datetime.fromisoformat(end_value).replace(tzinfo=VAIL_TIME) if end_value else None
+    except (KeyError, TypeError, ValueError):
+        return None
     return Event(title, link, start, _clean_end(start, end), str(row.get("all_day")) == "1",
                  detail=_text(row.get("label")))
 
@@ -113,7 +121,10 @@ class _DiscoverBusyDay(HTMLParser):
             return
         display, _, detail = _text(" ".join(self.times)).partition("|")
         times = re.findall(r"\d{1,2}:\d{2}\s*(?:am|pm)", display, re.IGNORECASE)
-        clocks = [datetime.strptime(value.upper().replace(" ", ""), "%I:%M%p").time() for value in times[:2]]
+        try:
+            clocks = [datetime.strptime(re.sub(r"\s+", "", value.upper()), "%I:%M%p").time() for value in times[:2]]
+        except ValueError:
+            return
         start = datetime.combine(self.day, clocks[0] if clocks else time.min, VAIL_TIME)
         end = datetime.combine(self.day, clocks[-1], VAIL_TIME) if len(clocks) == 2 else None
         if end and end < start:
@@ -198,8 +209,11 @@ def library_calendar(text: str) -> list[Event]:
         if (not title or not url or not row.get("DTSTART") or row.get("STATUS") == "CANCELLED"
                 or (not location and ("virtual" in categories or title.casefold().startswith("virtual ")))):
             continue
-        start = _ical_date(row["DTSTART"])
-        end = _ical_date(row["DTEND"]) if row.get("DTEND") else None
+        try:
+            start = _ical_date(row["DTSTART"])
+            end = _ical_date(row["DTEND"]) if row.get("DTEND") else None
+        except ValueError:
+            continue
         venue = "Vail Public Library"
         if location and location.casefold() != venue.casefold():
             venue += " · " + location

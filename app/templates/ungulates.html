@@ -7,6 +7,9 @@
     <linearGradient id="deer-coat" x2=".16" y2="1">
       <stop stop-color="#bd9876"/><stop offset=".58" stop-color="#916748"/><stop offset="1" stop-color="#674c3d"/>
     </linearGradient>
+    <linearGradient id="buck-coat" x2=".16" y2="1">
+      <stop stop-color="#b39b83"/><stop offset=".48" stop-color="#886b53"/><stop offset="1" stop-color="#544136"/>
+    </linearGradient>
     <linearGradient id="fawn-coat" x2=".25" y2="1">
       <stop stop-color="#c19b72"/><stop offset=".64" stop-color="#a37852"/><stop offset="1" stop-color="#7f5842"/>
     </linearGradient>
@@ -64,20 +67,37 @@
   </svg>
 </template>
 
-<template id="tpl-deer-side">
-  <svg class="critter-svg deer-side" viewBox="0 0 150 133" aria-hidden="true">
+{% macro deer_side(kind) %}
+{% set buck = kind == 'buck' %}
+{% set coat = 'url(#buck-coat)' if buck else 'url(#deer-coat)' %}
+<template id="tpl-{{ kind }}-side">
+  <svg class="critter-svg {{ kind }}-side" viewBox="{{ '0 -25 150 158' if buck else '0 0 150 133' }}" aria-hidden="true">
     {{ leg('lb2', 'M41 69h13l-4 22-8 14 4 21h-7l-5-22 7-14Z', '#74553f', '#6d5749', '#3d3332') }}
     {{ leg('lf2', 'M87 66h12l-2 19-1 17 5 24h-8l-5-24Z', '#74553f', '#6d5749', '#3d3332') }}
-    {{ leg('lb1', 'M29 68h19l-4 21-10 16 3 18 5 4v3H32l-5-25 6-19Z', 'url(#deer-coat)', '#a48869', '#413631') }}
-    {{ leg('lf1', 'M90 62h17l-4 27-4 15 3 19 6 4v3H97l-5-25 3-19Z', 'url(#deer-coat)', '#a48869', '#413631') }}
+    {{ leg('lb1', 'M29 68h19l-4 21-10 16 3 18 5 4v3H32l-5-25 6-19Z', coat, '#a48869', '#413631') }}
+    {{ leg('lf1', 'M90 62h17l-4 27-4 15 3 19 6 4v3H97l-5-25 3-19Z', coat, '#a48869', '#413631') }}
     <path fill="#866548" d="M25 57q-9-3-14-12-3 13 10 23l8-3Z"/>
     <path fill="#eee4d3" d="M13 51q5 7 14 9l-4 5q-7-3-10-14Z"/>
-    <path fill="url(#deer-coat)" d="M21 59q13-14 31-11l26 1q10 0 15-11l9-15 14 9-7 24q-2 14-16 24-15 4-28-2l-29 1Q19 75 21 59Z"/>
+    <path fill="{{ coat }}" d="M21 59q13-14 31-11l26 1q10 0 15-11l9-15 14 9-7 24q-2 14-16 24-15 4-28-2l-29 1Q19 75 21 59Z"/>
     <path fill="#c7a88a" opacity=".64" d="M28 57q14-9 29-4l22 1 9-2q-5 8-18 9l-23-2Z"/>
     <path fill="#e5d9c5" d="M25 59q7 5 6 17-8-4-10-10Zm29 16q18-5 37 0-13 8-37 3Zm42-5 9-27 5 4-4 13Z"/>
+    {% if buck %}
+    <path fill="#5b463a" opacity=".74" d="M93 44q5-9 10-20l12 7-7 26q-4 12-14 17 4-11 1-18Z"/>
+    <path fill="#dbc8ae" d="M106 36l5 4-5 17q-3 10-10 15 6-16 10-36Z"/>
+    {% endif %}
     <g class="head">
+      {% if buck %}
+      <g class="buck-antlers" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M121 25Q121 10 112 5t-7-21m10 22q7-9 5-18m-11 11q-6-3-10-11"
+              stroke="#75583f" stroke-width="3.7"/>
+        <path d="M116 24Q111 12 99 8T82-19m18 29Q101-2 94-10m-7 6Q75-8 74-17m34 32Q116 6 114-7"
+              stroke="#a78863" stroke-width="4.6"/>
+        <path d="M115 21Q109 11 99 7T83-18m16 25Q100-1 94-9m-8 4q-9-3-12-12"
+              stroke="#d3ba92" stroke-width="1.35"/>
+      </g>
+      {% endif %}
       <path fill="#9e7c62" d="M113 25Q109 12 111 4q11 5 9 18Z"/>
-      <path fill="url(#deer-coat)" d="M106 26Q94 20 92 10q14 0 22 13 10-3 17 4l9 10q2 5-5 7l-13-2-10-2-10-7Z"/>
+      <path fill="{{ coat }}" d="M106 26Q94 20 92 10q14 0 22 13 10-3 17 4l9 10q2 5-5 7l-13-2-10-2-10-7Z"/>
       <path fill="#d9b9a6" d="M97 14q8 2 13 10l-5-2Z"/>
       <path fill="#dbcab7" d="M114 35q8 4 16 4l10-2q2 5-5 7l-14-2Z"/>
       <path fill="#392d2d" d="M137 35q4 0 4 3l-2 2-4-2Z"/>
@@ -86,6 +106,9 @@
     </g>
   </svg>
 </template>
+{% endmacro %}
+{{ deer_side('deer') }}
+{{ deer_side('buck') }}
 
 <template id="tpl-fawn-side">
   <svg class="critter-svg fawn-side" viewBox="0 0 135 112" aria-hidden="true">
@@ -140,13 +163,30 @@
   </svg>
 </template>
 
-<template id="tpl-deer-face">
-  <svg class="critter-svg deer-face" viewBox="0 0 104 82" aria-hidden="true">
+{% macro buck_face_antler() %}
+  <path d="M43 30Q37 17 26 14T15-17m10 30Q10 11 7-5m11 10q8-10 6-20m8 30q4-8 5-15t-4-17m4 17q8-6 7-14"
+        stroke="#846448" stroke-width="4.4"/>
+  <path d="M42 28Q37 16 26 13T15-16m10 28Q11 10 7-5m26 19q4-9 5-17"
+        stroke="#c8ac82" stroke-width="1.4"/>
+{% endmacro %}
+
+{% macro deer_face(kind) %}
+{% set buck = kind == 'buck' %}
+{% set coat = 'url(#buck-coat)' if buck else 'url(#deer-coat)' %}
+<template id="tpl-{{ kind }}-face">
+  <svg class="critter-svg {{ kind }}-face" viewBox="{{ '0 -24 104 106' if buck else '0 0 104 82' }}" aria-hidden="true">
     <g class="headtilt">
-      <path d="M21 82q5-19 17-31h27q13 14 18 31Z" fill="url(#deer-coat)"/>
+      <path d="M21 82q5-19 17-31h27q13 14 18 31Z" fill="{{ coat }}"/>
+      {% if buck %}
+      <path d="M41 59q11 9 23-2l5 25H34Z" fill="#d3b698"/>
+      <g class="buck-antlers" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        {{ buck_face_antler() }}
+        <g transform="translate(104 0) scale(-1 1)">{{ buck_face_antler() }}</g>
+      </g>
+      {% endif %}
       <path d="M31 41Q15 37 10 15q17 2 29 18Zm42 0q16-4 21-26-17 2-29 18Z" fill="#956b54"/>
       <path d="M31 36q-11-5-15-14 11 2 18 12Zm42 0q11-5 15-14-11 2-18 12Z" fill="#ddbaaa"/>
-      <path d="M34 35q7-11 18-10 11-1 18 10 6 13-2 25l-9 9H45l-9-9q-8-12-2-25Z" fill="url(#deer-coat)"/>
+      <path d="M34 35q7-11 18-10 11-1 18 10 6 13-2 25l-9 9H45l-9-9q-8-12-2-25Z" fill="{{ coat }}"/>
       <path d="M37 50q7 7 15 6 8 1 15-6l-3 11-7 9H47l-9-9Z" fill="#e8d6bd"/>
       <path d="M38 43q3-6 10-5m8 0q7-1 10 5" fill="none" stroke="#d2ac8b" stroke-width="2.8" stroke-linecap="round"/>
       {{ eyes(12, 44) }}
@@ -156,6 +196,9 @@
     </g>
   </svg>
 </template>
+{% endmacro %}
+{{ deer_face('deer') }}
+{{ deer_face('buck') }}
 
 <template id="tpl-fawn-face">
   <svg class="critter-svg fawn-face" viewBox="0 0 104 82" aria-hidden="true">

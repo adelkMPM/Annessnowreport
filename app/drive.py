@@ -9,7 +9,7 @@ import re
 
 import httpx
 
-from app.i70 import features, _props
+from app.i70 import features, _num, _props
 
 FEED = "https://data.cotrip.org/api/v1/destinations"
 log = logging.getLogger("snow")
@@ -31,11 +31,8 @@ CORRIDOR = re.compile(r"\b(vail|denver|golden|c-?470|idaho springs|georgetown|si
 
 def _minutes(v) -> float | None:
     """Numbers over 400 are taken as seconds, smaller ones as minutes."""
-    try:
-        n = float(v)
-    except (TypeError, ValueError):
-        return None
-    if n <= 0:
+    n = _num(v)
+    if n is None or n <= 0:
         return None
     return n / 60 if n > 400 else n
 
@@ -57,10 +54,12 @@ USUAL_MPH = 60
 def usual_from_miles(p: dict) -> float | None:
     miles = 0.0
     for part in p.get("segmentParts") or []:
-        try:
-            miles += abs(float(part["endMarker"]) - float(part["startMarker"]))
-        except (KeyError, TypeError, ValueError):
+        if not isinstance(part, dict):
             return None
+        start, end = _num(part.get("startMarker")), _num(part.get("endMarker"))
+        if start is None or end is None:
+            return None
+        miles += abs(end - start)
     return miles / USUAL_MPH * 60 if miles else None
 
 

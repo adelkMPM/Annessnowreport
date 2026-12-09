@@ -7,6 +7,7 @@ CDOT doesn't publish field-by-field documentation, so this reads the feed
 defensively: it looks in several likely places for the road name, mile
 markers and description.
 """
+import math
 import re
 
 import httpx
@@ -28,12 +29,11 @@ TEXT_KEYS = ("travelerInformationMessage", "description", "headline", "message",
 def features(data) -> list[dict]:
     if isinstance(data, dict):
         if isinstance(data.get("features"), list):
-            return data["features"]
-        for v in data.values():
-            if isinstance(v, list) and v and isinstance(v[0], dict):
-                return v
-        return []
-    return data if isinstance(data, list) else []
+            data = data["features"]
+        else:
+            data = next((values for values in data.values()
+                         if isinstance(values, list) and values and isinstance(values[0], dict)), [])
+    return [item for item in data if isinstance(item, dict)] if isinstance(data, list) else []
 
 
 def _props(item: dict) -> dict:
@@ -53,9 +53,10 @@ def _strings(obj) -> list[str]:
 
 def _num(v) -> float | None:
     try:
-        return float(v)
-    except (TypeError, ValueError):
+        number = float(v)
+    except (TypeError, ValueError, OverflowError):
         return None
+    return number if math.isfinite(number) else None
 
 
 def _points(geometry) -> list[tuple[float, float]]:

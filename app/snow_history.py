@@ -8,6 +8,7 @@ Two measurements:
 A "season" runs Oct 1 to Jun 30 and is named by its starting year
 (2026 = the 2026-27 season).
 """
+import math
 import statistics
 from datetime import date, timedelta
 
@@ -17,6 +18,7 @@ AWDB = "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data"
 STATION = "842:CO:SNTL"
 STATION_NAME = "Vail Mountain (10,290 ft)"
 SEASON_DAYS = 273  # Oct 1 .. Jun 30, ignoring Feb 29
+MAX_SNOW_INCHES = 1000  # More than 83 feet, beyond any plausible reading at this station.
 
 MEASURES = {
     "depth": {"element": "SNWD", "title": "Snow depth", "short": "Snow depth", "unit": "in",
@@ -92,8 +94,15 @@ async def fetch_history(client: httpx.AsyncClient, today: date) -> dict[str, dic
         code = block["stationElement"]["elementCode"]
         if code in out:
             for v in block.get("values", []):
-                if v.get("value") is not None:
-                    out[code][date.fromisoformat(v["date"][:10])] = float(v["value"])
+                try:
+                    day = date.fromisoformat(v["date"][:10])
+                    reading = float(v["value"])
+                except (KeyError, TypeError, ValueError, OverflowError):
+                    continue
+                if math.isfinite(reading) and 0 <= reading <= MAX_SNOW_INCHES:
+                    out[code][day] = reading
+    if not any(out.values()):
+        raise ValueError("SNOTEL returned no valid snow readings")
     return out
 
 

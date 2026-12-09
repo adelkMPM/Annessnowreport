@@ -6,6 +6,8 @@ import logging
 import time
 from typing import Any, Awaitable, Callable
 
+import httpx
+
 log = logging.getLogger("snow")
 
 
@@ -17,27 +19,31 @@ class Cached:
         self.value: Any = None
         self.fetched_at: float | None = None
         self.error: str | None = None
+        self.retry_at = 0.0
         self._lock = asyncio.Lock()
 
-    def _fresh(self) -> bool:
-        return self.fetched_at is not None and time.monotonic() - self.fetched_at < self.ttl
+    def _can_reuse(self) -> bool:
+        now = time.monotonic()
+        return now < self.retry_at or (self.fetched_at is not None and now - self.fetched_at < self.ttl)
 
     async def get(self) -> tuple[Any, str | None]:
         """Return (value, error message or None). Value is None if we never succeeded."""
-        if self._fresh():
-            return self.value, None
+        if self._can_reuse():
+            return self.value, self.error
         async with self._lock:
-            if self._fresh():
-                return self.value, None
+            if self._can_reuse():
+                return self.value, self.error
             try:
                 self.value = await self.fetch()
                 self.fetched_at = time.monotonic()
                 self.error = None
+                self.retry_at = 0.0
             except Exception as exc:  # any network or format problem
-                log.warning("%s refresh failed: %r", self.name, exc)
+                # HTTP exception text can include credentials from request URLs.
+                reason = f"HTTP {exc.response.status_code}" if isinstance(exc, httpx.HTTPStatusError) else type(exc).__name__
+                log.warning("%s refresh failed: %s", self.name, reason)
                 self.error = f"Couldn't reach {self.name} just now."
                 if self.value is not None:
                     self.error += " Showing the last update we have."
-                # try again in a minute rather than on every page view
-                self.fetched_at = time.monotonic() - self.ttl + 60 if self.value is not None else None
+                self.retry_at = time.monotonic() + 60
             return self.value, self.error

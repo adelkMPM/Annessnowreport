@@ -441,6 +441,8 @@
     } }
   };
 
+  gaits.buck = { ...gaits.deer, speed: .84 };
+
   var coordinates = function (x, y) { return x.toFixed(1) + " " + y.toFixed(1); };
 
   function taperedLimb(a, b, startWidth, endWidth) {
@@ -547,7 +549,7 @@
         if (near && leg.phase !== null && index > leg.phase) {
           var traveledPaw = (leg.offsetX + x) * ratio;
           stampPaw(leftward ? rect.right - traveledPaw : rect.left + traveledPaw,
-            rect.top + ground * ratio, bounds, kind, leftward);
+            rect.top + (ground - side.viewBox.baseVal.y) * ratio, bounds, kind, leftward);
         }
         leg.phase = index;
       });
@@ -825,6 +827,18 @@
       "Some of us move to lower ground when the mountains get buried in snow.",
       "A mule deer’s summer coat is often redder than its gray winter coat."
     ],
+    buck: [
+      "Hello! I’m a mule deer buck.",
+      "Each of my antlers branches into forks.",
+      "Mind the branches. I brought a few of my own.",
+      "I shed my antlers and grow a fresh set each year.",
+      "When my antlers grow, they’re covered in soft velvet.",
+      "My big mule deer ears are listening on both sides.",
+      "I’ll duck under the low pine. It’s faster than backing out.",
+      "See the black tip on my tail? That’s a mule deer clue.",
+      "My antlers are bone, and I’m still getting used to the doorways.",
+      "My gray winter coat blends right into these trees."
+    ],
     fawn: [
       "Right behind you!",
       "Look at my spots!",
@@ -944,6 +958,11 @@
       "If Paulmer is outside, I’ll take the long way past the house so he can see us.",
       "Even my fawn agrees that Addison is amazing."
     ],
+    buck: [
+      "I slowed down by the chalet so Anne could get a good look.",
+      "Paulmer and Poppy, see if you can count the forks in my antlers.",
+      "Addison is the best. I’ll give him a nod once I’m clear of this branch."
+    ],
     fawn: [
       "Poppy and Paulmer are out front with the sleds. They ski even faster than they sled.",
       "Paulmer loves football. My first attempt at a touchdown was a very wobbly hop.",
@@ -1021,7 +1040,7 @@
   // The deer and fawn travel together, with the fawn following at the adult's speed.
   var trot = function (kind) {
     if (!hero) return;
-    kind = kind || pick(["dog", "dog", "fox", "fox", "bears", "moose", "deer", "mountain-lion", "retrievers"]);
+    kind = kind || pick(["dog", "dog", "fox", "fox", "bears", "moose", "deer", "buck", "mountain-lion", "retrievers"]);
     var dir = Math.random() < .5 ? "left" : "right";
     if (kind === "bears") {
       var dur = walker("bear", "bear", dir, null, 0);
@@ -1034,12 +1053,15 @@
   };
 
   var peek = function () {
+    var navBottom = document.querySelector(".topnav").getBoundingClientRect().bottom;
+    var travelAlerts = document.getElementById("alerts");
+    var minimumTop = Math.max(navBottom + 185, travelAlerts ? travelAlerts.getBoundingClientRect().bottom + 200 : 0);
     var cards = Array.prototype.filter.call(document.querySelectorAll("main .card"), function (c) {
       var r = c.getBoundingClientRect();
-      return r.top > 120 && r.top < window.innerHeight - 140;
+      return r.top > minimumTop && r.top < window.innerHeight - 140;
     });
     if (!cards.length) return false;
-    var card = pick(cards), kind = pick(["dog", "dog", "fox", "fox", "moose", "deer", "fawn", "mountain-lion", "retrievers"]);
+    var card = pick(cards), kind = pick(["dog", "dog", "fox", "fox", "moose", "deer", "buck", "fawn", "mountain-lion", "retrievers"]);
     var left = rand(14, 86) + "%";
     var wrap = document.createElement("div");
     wrap.className = "peek-wrap " + kind;
