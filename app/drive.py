@@ -68,10 +68,27 @@ def _is_airport_route(r) -> bool:
     return "vail" in n.lower() and bool(AIRPORT_END.search(n))
 
 
+SHORT_NAMES = {"den": "Denver", "c-470": "C-470"}
+
+
+def nice_name(name: str) -> str:
+    """CDOT labels look like "070W260 DEN/C-470 (VMS) to Vail": drop the sign
+    code and the "(VMS)", and turn Denver/C-470 starts into plain "Denver"."""
+    n = re.sub(r"^\s*\d{3}[NSEW]\d+\s+", "", name)
+    n = re.sub(r"\s*\((VMS|DMS|[A-Z]{2,4})\)", "", n).strip()
+    parts = re.split(r"\s+to\s+", n, maxsplit=1, flags=re.I)
+    if len(parts) == 2:
+        start, end = parts
+        if re.search(r"\b(den|denver|c-?470|golden)\b", start, re.I):
+            start = "Denver"
+        n = f"{start.strip()} → {end.strip()}"
+    return n
+
+
 def _show(r) -> dict:
     delay = r["now"] - r["usual"] if r["usual"] else None
     return {
-        "name": r["name"],
+        "name": nice_name(r["name"]),
         "now": fmt(r["now"]),
         "usual": fmt(r["usual"]) if r["usual"] else "",
         "slow": delay is not None and delay >= 15,

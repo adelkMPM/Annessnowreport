@@ -263,7 +263,7 @@ def test_drive_headline_prefers_denver_to_vail():
     found = drive.routes(data)
     assert len(found) == 2
     h = drive.headline(found)
-    assert h["name"] == "C-470 to Vail (westbound)"
+    assert h["name"] == "Denver → Vail (westbound)"
     assert (h["now"], h["usual"], h["slow"]) == ("1 hr 52 min", "1 hr 40 min", False)  # 12 min late
     found[1]["now"] = 120
     assert drive.headline(found)["slow"] is True
@@ -278,5 +278,11 @@ def test_drive_from_airport():
     out = drive.from_airport([vail, ege])
     assert out["now"] == "52 min" and out["usual"] == "36 min" and out["slow"] is True
     # the Denver headline never picks the airport route
-    assert drive.headline([vail, ege])["name"] == "Denver to Vail"
+    assert drive.headline([vail, ege])["name"] == "Denver → Vail"
     assert drive.headline([ege]) is None
+
+
+def test_drive_nice_name():
+    assert drive.nice_name("070W260 DEN/C-470 (VMS) to Vail") == "Denver → Vail"
+    assert drive.nice_name("Eagle to Vail") == "Eagle → Vail"
+    assert drive.nice_name("Silverthorne") == "Silverthorne"
