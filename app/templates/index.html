@@ -6,7 +6,7 @@
   <title>The Anne Report</title>
   <meta name="description" content="Snow, forecasts, I-70 and EGE airport status for Vail, Colorado and nearby ski areas.">
   <meta name="color-scheme" content="light dark">
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=43">
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=44">
   <link rel="icon" href="{{ url_for('static', path='icons/anne.svg') }}" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="{{ url_for('static', path='icons/anne-180.png') }}">
@@ -33,7 +33,7 @@
       }
     })();
   </script>
-  <script src="{{ url_for('static', path='app.js') }}?v=31" defer></script>
+  <script src="{{ url_for('static', path='app.js') }}?v=32" defer></script>
 </head>
 {% set vail_report = official_reports.get(main.place.key) %}
 {% set reported_vail_snow = vail_report.inches if vail_report else none %}
@@ -91,12 +91,14 @@
 {% endmacro %}
 
 {% macro section_links() %}
+  <a href="#mountain-cameras">Mountain cams</a>
+  <a href="#lifts-and-runs">Lifts &amp; runs</a>
   <a href="#conditions">7-day forecast</a>
   {% if main.w and (hourly or models) %}<a href="#forecast-details">{{ 'Next 48 hours' if hourly else 'Forecast details' }}</a>{% endif %}
   <a href="#compare-ski-areas">Compare</a>
   <a href="#map">Map</a>
   <a href="#history">History</a>
-  <a href="#cams">Cams</a>
+  <a href="#cams">Camera links</a>
   <a href="#vail-events">Events</a>
 {% endmacro %}
 
@@ -246,6 +248,8 @@
   {% endif %}
 
   <!-- Vail seven-day forecast -->
+  {% include "mountain_status.html" %}
+
   <section class="card" id="conditions">
     <div class="card-head">
       <h2>Vail · 7-day forecast</h2>

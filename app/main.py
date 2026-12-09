@@ -8,13 +8,13 @@ from datetime import date, datetime
 from pathlib import Path
 
 import httpx
-from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
 
-from app import airport, avalanche, chart, drive, events, i70, resort_reports, snow_history, weather
+from app import airport, avalanche, chart, drive, events, i70, mountain, resort_reports, snow_history, weather
 from app.cache import Cached
 from app.places import EXTRA_LINKS, PLACES
 
@@ -27,6 +27,7 @@ VAIL_CLOSING_DATE = os.environ.get("VAIL_CLOSING_DATE", "").strip()
 
 client: httpx.AsyncClient | None = None
 caches: dict[str, Cached] = {}
+mountain_report = mountain.MountainReport()
 
 
 def _setup_caches():
@@ -54,9 +55,14 @@ async def lifespan(app: FastAPI):
     client = httpx.AsyncClient(timeout=20, headers={"User-Agent": "annes-snow-report (snow conditions website)"})
     _setup_caches()
     warm = asyncio.ensure_future(asyncio.gather(*(c.get() for c in caches.values())))  # load data at startup
-    yield
-    warm.cancel()
-    await client.aclose()
+    tasks = [warm, *mountain_report.start(client)]
+    try:
+        yield
+    finally:
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        await client.aclose()
 
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
@@ -94,6 +100,22 @@ async def health():
 @app.get("/events")
 async def vail_events():
     return RedirectResponse("/#vail-events")
+
+
+@app.get("/mountain-status", response_class=HTMLResponse, include_in_schema=False)
+async def mountain_status(request: Request):
+    report = mountain_report.view(datetime.now(resort_reports.MOUNTAIN))
+    response = templates.TemplateResponse(request, "mountain_status.html", {"mountain": report})
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.get("/mountain-camera/{key}/{version}.jpg", include_in_schema=False)
+async def mountain_camera(key: str, version: int):
+    frame = next((frame for frame in mountain_report.frames.get(key, ()) if frame.version == version), None)
+    if frame is None:
+        raise HTTPException(status_code=404)
+    return Response(frame.image, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=86400, immutable"})
 
 
 def history_graph(history, measure: str, compare_year: int | None):
@@ -221,4 +243,5 @@ async def home(request: Request, measure: str = "depth", compare: str = "", sky:
         "event_notes": event_notes,
         "event_sources": events.SOURCES.values(),
         "event_feeds_available": any(feed is not None for feed in event_feeds.values()),
+        "mountain": mountain_report.view(datetime.now(resort_reports.MOUNTAIN)),
     })

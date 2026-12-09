@@ -1,0 +1,88 @@
+<section class="card mountain-status" id="mountain-cameras" aria-labelledby="mountain-cameras-title">
+  <div class="card-head">
+    <h2 id="mountain-cameras-title">Mountain camera snapshots</h2>
+    <p class="small">Refreshes hourly</p>
+  </div>
+  <div class="mountain-camera-grid">
+    {% for camera in mountain.cameras %}
+    <figure>
+      {% if camera.version %}
+      <img class="mountain-camera-frame" src="{{ url_for('mountain_camera', key=camera.key, version=camera.version) }}"
+           alt="Vail webcam view from {{ camera.name }}" loading="{{ 'eager' if loop.first else 'lazy' }}" decoding="async">
+      {% else %}
+      <div class="mountain-camera-frame mountain-camera-empty">Snapshot unavailable</div>
+      {% endif %}
+      <figcaption>
+        <strong>{{ camera.name }}</strong>
+        {% if camera.time %}
+        <span class="small">{{ 'Last available snapshot' if camera.stale else 'Snapshot' }} · <time datetime="{{ camera.time }}">{{ camera.when }}</time></span>
+        {% endif %}
+      </figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+  <a class="mountain-source" href="{{ mountain.cameras_url }}" target="_blank" rel="noopener">Show live mountain cameras <span aria-hidden="true">↗</span></a>
+</section>
+
+<section class="card mountain-status" id="lifts-and-runs" aria-labelledby="lifts-and-runs-title">
+  {% set ops = mountain.operations %}
+  <div class="card-head">
+    <h2 id="lifts-and-runs-title">Lifts &amp; runs</h2>
+    {% if ops %}<p class="small">{{ 'Last available check' if ops.stale else 'Checked' }} <time datetime="{{ ops.datetime }}">{{ ops.checked }}</time></p>{% endif %}
+  </div>
+  {% if ops %}
+    {% if ops.openings %}
+    <div class="mountain-opening">
+      <span aria-hidden="true">⚑</span>
+      <div>
+        <strong>Newly open</strong>
+        <ul>
+          {% for opening in ops.openings[:4] %}
+          <li>{{ opening.name }} <span>{{ opening.kind }} · <time datetime="{{ opening.time }}">{{ opening.when }}</time></span></li>
+          {% endfor %}
+        </ul>
+        {% if ops.openings | length > 4 %}
+        <details id="other-openings">
+          <summary>{{ ops.openings | length - 4 }} more openings</summary>
+          <ul>
+            {% for opening in ops.openings[4:] %}
+            <li>{{ opening.name }} <span>{{ opening.kind }} · <time datetime="{{ opening.time }}">{{ opening.when }}</time></span></li>
+            {% endfor %}
+          </ul>
+        </details>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+    <div class="mountain-stats">
+      <p><strong>{{ ops.lifts | length }} <small>of {{ ops.total_lifts }} · {{ ops.lifts_percent }}%</small></strong> lifts open</p>
+      <p><strong>{{ ops.runs | length }} <small>of {{ ops.total_runs }} · {{ ops.runs_percent }}%</small></strong> runs open</p>
+      <p class="mountain-acreage">
+        {% if ops.percent is not none %}
+        <strong>{{ ops.percent }}%</strong><span>of skiable terrain open <small>{{ ops.acres }} of {{ ops.total_acres }} acres</small></span>
+        {% else %}
+        <span>Open acreage unavailable</span>
+        {% endif %}
+      </p>
+    </div>
+    <details id="open-vail-lifts">
+      <summary>See open lifts</summary>
+      <ul class="mountain-open-list">{% for name in ops.lifts %}<li>{{ name }}</li>{% else %}<li>No lifts reported open</li>{% endfor %}</ul>
+    </details>
+    <details id="open-vail-runs">
+      <summary>See open runs</summary>
+      <ul class="mountain-open-list">{% for name in ops.runs %}<li>{{ name }}</li>{% else %}<li>No runs reported open</li>{% endfor %}</ul>
+    </details>
+  {% else %}
+    <p class="small">Lift and run status is temporarily unavailable.</p>
+  {% endif %}
+  <div class="mountain-source-row">
+    <a class="mountain-source" href="{{ mountain.terrain_url }}" target="_blank" rel="noopener">Vail’s full lift and terrain report</a>
+    {% if ops and ops.source != mountain.terrain_url %}
+    <a class="small" href="{{ ops.source }}" target="_blank" rel="noopener">Status.live</a>
+    {% endif %}
+    {% if ops and ops.acres is not none %}
+    <a class="small" href="{{ mountain.acreage_url }}" target="_blank" rel="noopener">Acreage via OnTheSnow</a>
+    {% endif %}
+  </div>
+</section>

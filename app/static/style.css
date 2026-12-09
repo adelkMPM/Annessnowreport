@@ -263,6 +263,41 @@ main { max-width: 1100px; margin: 0 auto; padding-inline: max(16px, env(safe-are
 .card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .links { display: flex; gap: 14px; font-size: .9rem; }
 .card-head h2 { font-size: 1.35rem; line-height: 1.25; }
+.mountain-status .card-head p { margin: 0; }
+.mountain-camera-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.mountain-camera-grid figure { min-width: 0; margin: 0; }
+.mountain-camera-frame {
+  display: block; width: 100%; aspect-ratio: 16 / 9;
+  border-radius: 10px; object-fit: contain; background: var(--soft);
+}
+.mountain-camera-empty { display: grid; place-items: center; text-align: center; padding: 8px; color: var(--muted); }
+.mountain-camera-grid figcaption { margin-top: 5px; line-height: 1.3; }
+.mountain-camera-grid figcaption span { display: block; margin-top: 2px; }
+.mountain-source { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin-top: 5px; font-weight: 650; }
+.mountain-source-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 14px; }
+.mountain-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mountain-stats p { min-width: 0; margin: 0; padding: 10px; border-radius: 9px; background: var(--soft); }
+.mountain-stats strong { display: block; font-size: 1.35rem; line-height: 1.2; }
+.mountain-stats small { color: var(--muted); font-size: .78rem; }
+.mountain-acreage small { display: block; }
+.mountain-opening {
+  display: flex; align-items: flex-start; gap: 10px; padding: 9px 12px; margin-bottom: 10px;
+  color: var(--ink); border-radius: 9px; background: color-mix(in srgb, var(--green) 14%, var(--soft));
+}
+.mountain-opening > span { color: var(--green); }
+.mountain-opening ul { list-style: none; padding: 0; margin: 3px 0 0; }
+.mountain-opening li span { color: var(--muted); font-size: .8rem; }
+.mountain-opening details summary { min-height: 36px; }
+.mountain-status > details { border-bottom: 1px solid var(--line); }
+.mountain-status summary { align-content: center; min-height: 44px; cursor: pointer; font-weight: 650; }
+.mountain-open-list { columns: 14rem; padding: 0 0 0 1.25em; margin: 0 0 12px; font-size: .9rem; }
+.mountain-open-list li { break-inside: avoid; }
+@media (max-width: 600px) {
+  .mountain-camera-grid, .mountain-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .mountain-camera-grid figure:first-child, .mountain-acreage { grid-column: 1 / -1; }
+  .mountain-acreage { display: flex; align-items: center; gap: 10px; }
+  .mountain-source { min-height: 44px; }
+}
 .section-title { margin: 26px 6px 12px; font-size: 1.3rem; color: var(--ink); }
 .notice { background: rgba(255, 247, 237, .95); border: 1px solid #fed7aa; padding: 10px 14px;
   border-radius: 12px; margin-bottom: 14px; font-size: .9rem; }

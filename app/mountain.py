@@ -1,0 +1,220 @@
+"""Vail's hourly camera stills and reported lift and terrain changes."""
+import asyncio
+import json
+import logging
+import re
+from collections import deque
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from html import unescape
+
+import httpx
+
+from app.resort_reports import MOUNTAIN
+
+log = logging.getLogger("snow")
+CAMERAS_URL = "https://www.vail.com/the-mountain/mountain-conditions/mountain-cams.aspx"
+TERRAIN_URL = "https://www.vail.com/the-mountain/mountain-conditions/terrain-and-lift-status"
+STATUS_URL = "https://status.live/ski/vail"
+ACREAGE_URL = "https://www.onthesnow.com/colorado/vail/skireport"
+TOTAL_ACRES = 5317  # Vail Mountain Information, skiable terrain
+CAMERAS = {
+    "snow-stake": ("Snow Stake Summit", "vailsnowsummit"),
+    "gore-range": ("Gore Range", "vailch2"),
+    "back-bowls": ("The Back Bowls", "vailch21"),
+}
+MAX_FRAME_BYTES = 2 * 1024 * 1024
+RECENT_OPENING = timedelta(hours=4)
+
+
+def time_label(stamp, now):
+    clock = stamp.strftime("%I:%M %p").lstrip("0") + " MT"
+    return clock if stamp.date() == now.date() else f"{stamp:%b} {stamp.day} · {clock}"
+
+
+@dataclass(frozen=True)
+class Snapshot:
+    image: bytes
+    timestamp: datetime
+
+    @property
+    def version(self):
+        return int(self.timestamp.timestamp())
+
+
+@dataclass(frozen=True)
+class Terrain:
+    lifts: dict[str, bool]
+    runs: dict[str, bool]
+    source: str
+    areas: dict[str, bool] = field(default_factory=dict)
+
+
+def reported_lifts(items):
+    return {name.strip(): value.lower() == "open" for name, value in items if name.strip() and value}
+
+
+def parse_official(html):
+    match = re.search(r"\bFR\.TerrainStatusFeed\s*=\s*", html)
+    if not match:
+        raise ValueError("No Vail terrain feed")
+    data, _ = json.JSONDecoder().raw_decode(html[match.end():])
+    lifts = reported_lifts((row["Name"], row["Status"]) for row in data["Lifts"])
+    runs, areas = {}, {}
+    for area in data["GroomingAreas"]:
+        group = {trail["Name"].strip(): trail["IsOpen"] for trail in area.get("Trails", [])
+                 if trail["Name"].strip() and isinstance(trail.get("IsOpen"), bool)}
+        runs.update(group)
+        if group and area.get("Name") and not area["Name"].lower().startswith("all "):
+            areas[area["Name"]] = any(group.values())
+    return validated_terrain(lifts, runs, TERRAIN_URL, areas)
+
+
+def validated_terrain(lifts, runs, source, areas=None):
+    # Reject partial pages or unavailable feeds instead of calling the mountain closed.
+    if len(lifts) < 20 or len(runs) < 100:
+        raise ValueError("Incomplete Vail terrain inventory")
+    return Terrain(lifts, runs, source, areas or {})
+
+
+def parse_status(html):
+    lists = {}
+    for field in ("lifts", "runs"):
+        match = re.search(rf'\bdata-{field}="([^"]+)"', html)
+        if not match:
+            raise ValueError(f"No Vail {field} inventory")
+        lists[field] = reported_lifts(json.loads(unescape(match[1])).items())
+    return validated_terrain(lists["lifts"], lists["runs"], STATUS_URL)
+
+
+def parse_acreage(html, now):
+    report = re.search(r"Snow Report Last Updated:\s*([A-Za-z]{3})\s+(\d{1,2})\b", html)
+    acres = re.search(r">Acres Open</div>\s*<div\b[^>]*>\s*<span\b[^>]*>([\d,]+)</span>", html)
+    if not report or not acres:
+        raise ValueError("No dated open acreage")
+    if not any((now - timedelta(days=days)).strftime("%b %d") == f"{report[1]} {int(report[2]):02d}"
+               for days in (0, 1)):
+        raise ValueError("Open acreage is out of date")
+    count = int(acres[1].replace(",", ""))
+    if not 0 <= count <= TOTAL_ACRES:
+        raise ValueError("Open acreage is out of range")
+    return count
+
+
+class MountainReport:
+    def __init__(self):
+        self.frames = {key: deque(maxlen=2) for key in CAMERAS}
+        self.terrain = None
+        self.terrain_checked = None
+        self.acres = None
+        self.acres_checked = None
+        self.opened = {}
+
+    async def fetch_camera(self, client, key):
+        stream = CAMERAS[key][1]
+        async with client.stream("GET", f"https://player.brownrice.com/snapshot/{stream}", timeout=8) as response:
+            response.raise_for_status()
+            if not response.headers.get("content-type", "").lower().startswith("image/jpeg"):
+                raise ValueError("Camera did not return a JPEG")
+            data = bytearray()
+            async for chunk in response.aiter_bytes():
+                data.extend(chunk)
+                if len(data) > MAX_FRAME_BYTES:
+                    raise ValueError("Camera snapshot is too large")
+        image = bytes(data)
+        if not image.startswith(b"\xff\xd8") or not image.endswith(b"\xff\xd9"):
+            raise ValueError("Incomplete camera snapshot")
+        frames = self.frames[key]
+        if not frames or frames[0].image != image:
+            frames.appendleft(Snapshot(image, datetime.now(MOUNTAIN)))
+
+    def record_terrain(self, reading, now):
+        if self.terrain and self.terrain.source == reading.source and now - self.terrain_checked <= RECENT_OPENING:
+            for category in ("lifts", "areas", "runs"):
+                previous, current = getattr(self.terrain, category), getattr(reading, category)
+                for name, is_open in current.items():
+                    if is_open and previous.get(name) is False:
+                        self.opened[(category, name)] = now
+            self.opened = {
+                (category, name): since for (category, name), since in self.opened.items()
+                if now - since < RECENT_OPENING and getattr(reading, category).get(name)
+            }
+        else:
+            self.opened.clear()
+        self.terrain, self.terrain_checked = reading, now
+
+    async def fetch_terrain(self, client):
+        for url, parse in ((TERRAIN_URL, parse_official), (STATUS_URL, parse_status)):
+            try:
+                response = await client.get(url, headers={"Accept": "text/html"}, timeout=7, follow_redirects=True)
+                response.raise_for_status()
+                reading = parse(response.text)
+            except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError) as exc:
+                log.debug("Vail terrain source %s: %s", url, exc)
+            else:
+                self.record_terrain(reading, datetime.now(MOUNTAIN))
+                return
+        raise ValueError("Vail terrain reports are unavailable")
+
+    async def fetch_acres(self, client):
+        response = await client.get(ACREAGE_URL, timeout=7, follow_redirects=True)
+        response.raise_for_status()
+        now = datetime.now(MOUNTAIN)
+        self.acres = parse_acreage(response.text, now)
+        self.acres_checked = now
+
+    async def poll(self, label, interval, update):
+        while True:
+            started = asyncio.get_running_loop().time()
+            try:
+                await update()
+            except Exception as exc:
+                log.warning("%s refresh failed: %s", label, exc)
+                await asyncio.sleep(120)
+            else:
+                await asyncio.sleep(max(1, interval - (asyncio.get_running_loop().time() - started)))
+
+    def start(self, client):
+        jobs = [
+            (f"Vail camera {key}", 3600, lambda key=key: self.fetch_camera(client, key)) for key in CAMERAS
+        ]
+        jobs.extend([
+            ("Vail lift and run status", 300, lambda: self.fetch_terrain(client)),
+            ("Vail open acreage", 900, lambda: self.fetch_acres(client)),
+        ])
+        return [asyncio.create_task(self.poll(*job)) for job in jobs]
+
+    def view(self, now):
+        cameras = []
+        for key, (name, _) in CAMERAS.items():
+            frame = next(iter(self.frames[key]), None)
+            cameras.append({
+                "key": key, "name": name, "version": frame.version if frame else None,
+                "time": frame.timestamp.isoformat() if frame else None,
+                "when": time_label(frame.timestamp, now) if frame else None,
+                "stale": bool(frame and now - frame.timestamp > timedelta(minutes=75)),
+            })
+        terrain = self.terrain
+        operations = None
+        if terrain:
+            lift_names = sorted(name for name, status in terrain.lifts.items() if status)
+            run_names = sorted(name for name, status in terrain.runs.items() if status)
+            acres = self.acres if self.acres_checked and now - self.acres_checked <= timedelta(hours=24) else None
+            operations = {
+                "lifts": lift_names, "runs": run_names, "total_lifts": len(terrain.lifts), "total_runs": len(terrain.runs),
+                "lifts_percent": round(100 * len(lift_names) / len(terrain.lifts)),
+                "runs_percent": round(100 * len(run_names) / len(terrain.runs)),
+                "acres": f"{acres:,}" if acres is not None else None, "total_acres": f"{TOTAL_ACRES:,}",
+                "percent": round(100 * acres / TOTAL_ACRES) if acres is not None else None,
+                "checked": time_label(self.terrain_checked, now), "datetime": self.terrain_checked.isoformat(),
+                "source": terrain.source,
+                "stale": now - self.terrain_checked > timedelta(minutes=15),
+                "openings": [
+                    {"name": name, "kind": {"lifts": "Lift", "runs": "Run", "areas": "First run open"}[kind],
+                     "time": since.isoformat(), "when": time_label(since, now)}
+                    for (kind, name), since in sorted(self.opened.items(), key=lambda event: event[1], reverse=True)
+                    if now - since < RECENT_OPENING
+                ],
+            }
+        return {"cameras": cameras, "operations": operations, "cameras_url": CAMERAS_URL,
+                "terrain_url": TERRAIN_URL, "acreage_url": ACREAGE_URL}

@@ -1068,8 +1068,8 @@
     updateWeatherEffects();
     updateMoon();
 
-    updateSection("alerts", "conditions");
-    updateSection("report-notices", document.getElementById("alerts") ? "alerts" : "conditions");
+    updateSection("alerts", "mountain-cameras");
+    updateSection("report-notices", document.getElementById("alerts") ? "alerts" : "mountain-cameras");
     updateSection("conditions");
     if (updateSection("forecast-details", "compare-ski-areas")) initHourlyChart();
     var selectedPeriod = document.querySelector(".resort-compare-controls [aria-pressed='true']");
@@ -1146,6 +1146,59 @@
     window.addEventListener("pageshow", function (event) { if (event.persisted) resumeReport(); });
     scheduleRefresh();
   }
+
+  var mountainSections = ["mountain-cameras", "lifts-and-runs"];
+  var mountainRequest = false;
+  var mountainChecked = Date.now();
+
+  async function updateMountainStatus() {
+    if (document.hidden || mountainRequest || Date.now() - mountainChecked < 55 * 1000) return;
+    if (!document.getElementById(mountainSections[0])) return;
+    mountainRequest = true;
+    mountainChecked = Date.now();
+    try {
+      var response = await fetch("/mountain-status", { cache: "no-store" });
+      if (!response.ok || document.hidden) return;
+      var report = new DOMParser().parseFromString(await response.text(), "text/html");
+      var nav = document.querySelector(".topnav");
+      var anchor = Array.from(document.querySelectorAll("main > section[id]")).find(function (section) {
+        return section.getBoundingClientRect().bottom > nav.getBoundingClientRect().bottom;
+      });
+      var anchorTop = anchor && anchor.getBoundingClientRect().top;
+      mountainSections.forEach(function (id) {
+        var current = document.getElementById(id);
+        var incoming = report.getElementById(id);
+        if (!current || !incoming) return;
+        var active = document.activeElement;
+        var focusedDetails;
+        if (current.contains(active)) {
+          if (active.tagName !== "SUMMARY") return;
+          focusedDetails = active.parentElement.id;
+        }
+        current.querySelectorAll("details[open]").forEach(function (details) {
+          var matching = report.getElementById(details.id);
+          if (matching) matching.open = true;
+        });
+        var visitors = Array.from(current.querySelectorAll(":scope > .peek-wrap"));
+        if (current.innerHTML !== incoming.innerHTML && !visitors.length) {
+          current.replaceChildren(...incoming.childNodes);
+          var restoredDetails = focusedDetails && document.getElementById(focusedDetails);
+          if (restoredDetails) restoredDetails.querySelector("summary").focus({ preventScroll: true });
+        }
+      });
+      if (anchor && Math.abs(anchor.getBoundingClientRect().top - anchorTop) > 1) {
+        window.scrollBy({ top: anchor.getBoundingClientRect().top - anchorTop, behavior: "instant" });
+      }
+    } catch (_) {
+      // Keep the last report visible when a connection drops.
+    } finally {
+      mountainRequest = false;
+    }
+  }
+
+  window.setInterval(updateMountainStatus, 60 * 1000);
+  document.addEventListener("visibilitychange", updateMountainStatus);
+  window.addEventListener("pageshow", function (event) { if (event.persisted) updateMountainStatus(); });
 
   // for testing: window.snowCritters.trot() / .peek()
   window.snowCritters = { trot: trot, peek: peek };
