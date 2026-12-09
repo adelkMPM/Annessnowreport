@@ -788,46 +788,9 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
   .compare-form select { min-height: 44px; font-size: 16px; }
 }
 
-/* The chalet shares the ridge's cool shadow tones and snowy ground. */
-.ridge-chalet {
-  --chalet-wall: #deded2; --chalet-side: #aab1ab; --chalet-walkout: #bebfb0;
-  --chalet-roof: #425665; --chalet-edge: #83969c; --chalet-eave: #856955;
-  --chalet-glass: #87a3ac; --chalet-light: #d6dddd; --chalet-frame: #3b4b53;
-  --chalet-wood: #606f73; --chalet-rail: #495b62; --chalet-baluster: #86918f;
-}
-.night .ridge-chalet {
-  --chalet-wall: #c4bcab; --chalet-side: #737573; --chalet-walkout: #a29a8a;
-  --chalet-roof: #343d47; --chalet-edge: #64737c; --chalet-eave: #785444;
-  --chalet-glass: #ecaa75; --chalet-light: #ffe2ae; --chalet-frame: #3e3838;
-  --chalet-wood: #535a5f; --chalet-rail: #3c484e; --chalet-baluster: #838581;
-}
-.chalet-shadow { fill: var(--ridge-shade); opacity: .46; }
-.chalet-wall { fill: var(--chalet-wall); }
-.chalet-lower, .chalet-wall-side { fill: var(--chalet-side); }
-.chalet-walkout { fill: var(--chalet-walkout); }
-.chalet-roof { fill: var(--chalet-roof); }
-.chalet-soffit { fill: var(--chalet-eave); }
-.chalet-roofline, .chalet-roof-snow, .chalet-soffit-detail {
-  fill: none; stroke-linecap: round; stroke-linejoin: round;
-}
-.chalet-roofline { stroke: var(--chalet-edge); stroke-width: 1.15; }
-.chalet-roof-snow { stroke: var(--ridge-snow-light); stroke-width: .85; opacity: .64; }
-.chalet-soffit-detail { stroke: var(--chalet-frame); stroke-width: 1.25; opacity: .72; }
-.chalet-glass { fill: var(--chalet-glass); }
-.chalet-interior { fill: var(--chalet-light); opacity: .52; }
-.chalet-frames, .chalet-muntins { fill: none; stroke: var(--chalet-frame); stroke-linejoin: round; }
-.chalet-frames { stroke-width: .95; }
-.chalet-muntins { stroke-width: .52; }
-.chalet-deck, .chalet-stairs { fill: var(--chalet-wood); }
-.chalet-deck-return { fill: var(--chalet-rail); }
-.chalet-deck-trim { fill: none; stroke: var(--chalet-edge); stroke-width: .8; }
-.chalet-rail, .chalet-supports { fill: none; stroke: var(--chalet-rail); stroke-linecap: round; }
-.chalet-rail { stroke-width: 1.25; }
-.chalet-supports { stroke-width: 1.65; }
-.chalet-baluster { fill: var(--chalet-baluster); }
-.chalet-snowbank { fill: var(--ridge-snow-light); opacity: .66; }
-.chalet-lantern { fill: var(--chalet-edge); }
-.night .chalet-lantern { fill: #ffce83; filter: drop-shadow(0 0 2px #ffc57b); }
+/* The cutout sits between the distant trees and the animals' snow trail. */
+.chalet-ground-shadow { fill: var(--ridge-shade); opacity: .36; }
+body:not(.night) .ridge-chalet-art { filter: brightness(1.12) saturate(.88); }
 .ridge-back-mountains { opacity: .76; }
 .ridge-chalet-woods { fill: #4d737e; opacity: .72; }
 .night .ridge-chalet-woods { fill: #283e48; opacity: .92; }
@@ -835,7 +798,11 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
 .chalet-light-on-snow { display: none; }
 .night .chalet-light-on-snow { display: inline; }
 @media (max-width: 900px) {
-  .ridge-chalet { transform: translate(550px, 229px) scale(2.30, 1.92); transform-origin: 0 0; }
+  .ridge-chalet { transform: translate(550px, 228px) scale(2.30, 1.92); transform-origin: 0 0; }
+}
+
+@media (min-width: 375px) and (max-width: 900px) {
+  .ridge-chalet { transform: translate(526px, 228px) scale(2.59, 1.98); }
 }
 
 .hero.has-snow-trail .trotter.bear, .hero.has-snow-trail .trotter.cub,
