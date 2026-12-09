@@ -825,14 +825,6 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
 .chalet-lower-glass, .chalet-wing-glass { fill: var(--chalet-glass); opacity: .72; }
 .chalet-lower-frames, .chalet-posts { fill: none; stroke: var(--chalet-frame); stroke-width: 1.15; }
 .chalet-posts { stroke: var(--chalet-wood); stroke-width: 2.1; }
-.chalet-tub-shell { fill: #77827f; stroke: var(--chalet-frame); stroke-width: .8; }
-.chalet-tub-rim { fill: #c9d8db; stroke: var(--chalet-rail); stroke-width: .65; }
-.chalet-tub-water { fill: #60b5c5; }
-.chalet-tub-steam { fill: none; stroke: #e2f2f4; stroke-opacity: .76; stroke-width: .85; stroke-linecap: round; }
-.night .chalet-tub-water { fill: #72c5d0; }
-
-.chalet-tub-base { fill: var(--chalet-shadow); }
-
 /* The mountain ridge is distant; the spruce stand and chalet sit on the snowbank. */
 .ridge-back-mountains { opacity: .76; }
 .ridge-chalet-woods { fill: #4d737e; opacity: .72; }
