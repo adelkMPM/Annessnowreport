@@ -214,7 +214,7 @@
 
   // ---------- the Bernese mountain dog & the fox ----------
   // They show up at random: trotting along the mountains at the top, or peeking
-  // over the edge of a section. Click them to say hi. Click the snowflake logo to call one.
+  // over the edge of a section. Click them to say hi. Click the logo to call one.
   var hero = document.querySelector(".hero");
   // Convert the SVG snowbank to a shared CSS motion path in hero coordinates.
   var footpath = hero && hero.querySelector(".ridge-footpath");
@@ -732,11 +732,11 @@
     setTimeout(function () { trot(); nextTrot(); }, rand(2500, 6000));
     setTimeout(function () { if (!peek()) setTimeout(peek, 8000); nextPeek(); }, rand(9000, 16000));
   }
-  var flake = document.querySelector(".brand .icon");
-  if (flake) flake.addEventListener("click", function (e) {
+  var brand = document.querySelector(".brand");
+  if (brand) brand.addEventListener("click", function (e) {
     e.preventDefault();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    trot();
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+    if (!reduceMotion) trot();
   });
   // for testing: window.snowCritters.trot() / .peek()
   window.snowCritters = { trot: trot, peek: peek };
