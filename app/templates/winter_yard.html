@@ -2,7 +2,11 @@
 {% set scale = [12, ((fresh or 0) / 12)|round(0, 'ceil')|int * 12]|max %}
 {% set fill_y = 151 - 117 * (fresh or 0) / scale %}
 {% set total = season.new_snow if season else none %}
-{% set milestones = [(50, 'Top hat'), (100, 'Scarf'), (150, 'Twig arms'), (200, 'Ski goggles')] %}
+{% set milestones = [
+  (25, 'Pinecone buttons'), (50, 'Top hat'), (75, 'Earmuffs'), (100, 'Scarf'),
+  (125, 'Snowflake pin'), (150, 'Twig arms'), (175, 'Mittens'), (200, 'Ski goggles'),
+  (225, 'Skis'), (250, 'Vail pennant')
+] %}
 {% set upcoming = namespace(goal=none) %}
 {% if total is not none %}
   {% for inches, accessory in milestones %}
@@ -111,6 +115,19 @@
         {% set size = 0.65 + 0.47 * ([total, 260]|min / 260) %}
         <g class="snowman-figure" transform="translate(178 158) scale({{ size }})">
           <ellipse class="yard-shadow" cx="7" cy="1" rx="48" ry="6"/>
+          {% if total >= 225 %}
+            <g class="snowman-skis">
+              <path d="M46 4 65-67q2-7 7-5l1 3L55 6ZM53 7l27-66q2-6 7-5l1 3L62 9Z"/>
+              <path class="snowman-ski-stripes" d="m61-48 8 2m5 3 8 3M48-7l8 2m1 0 8 3"/>
+            </g>
+          {% endif %}
+          {% if total >= 250 %}
+            <g class="snowman-pennant">
+              <path class="snowman-pennant-pole" d="M-56-2v-109"/>
+              <path class="snowman-pennant-flag" d="M-55-110h34l-9 8 9 8h-34Z"/>
+              <path class="snowman-pennant-mark" d="m-51-98 6-8 7 8m-10 0 3-3 2 2"/>
+            </g>
+          {% endif %}
           {% if total >= 150 %}
             <path class="snowman-arms" d="M-15-52-44-69m6 3-4-11m5 12-10 1M19-53l30-17m-10 5 7-12m-3 10 10 1"/>
           {% endif %}
@@ -127,9 +144,14 @@
           <path class="snowman-carrot" d="M1-86q7 0 22 5L2-78Q-2-80 1-86Z"/>
           <path class="snowman-carrot-light" d="m3-85 14 3-14-1Z"/>
           <path class="snowman-smile" d="M-5-77q4 5 10 2"/>
-          <circle class="snowman-coal" cx="1" cy="-58" r="2.8"/>
-          <circle class="snowman-coal" cx="2" cy="-46" r="2.8"/>
-          <circle class="snowman-coal" cx="2" cy="-35" r="2.7"/>
+          {% if total >= 25 %}
+            <g class="snowman-buttons">
+              <ellipse cx="1" cy="-55" rx="2.9" ry="3.4"/>
+              <ellipse cx="2" cy="-45" rx="2.9" ry="3.4"/>
+              <ellipse cx="2" cy="-35" rx="2.9" ry="3.4"/>
+              <path class="snowman-cone-scales" d="m-.6-56 1.6 1.1 1.6-1.1m-2.2 10 1.6 1.1 1.6-1.1m-3.2 10 1.6 1.1 1.6-1.1"/>
+            </g>
+          {% endif %}
           {% if total >= 50 %}
             <g class="snowman-top-hat">
               <path class="snowman-hat" d="M-14-105l-3-20q13-5 30-2l3 20 8 1q2 0 2 3-13 4-43 3-8 0-8-4 0-2 3-2Z"/>
@@ -137,11 +159,24 @@
               <path class="snowman-hat-shine" d="M-11-123q4-2 8-1l1 9-8 1Z"/>
             </g>
           {% endif %}
+          {% if total >= 75 %}
+            <g class="snowman-earmuffs">
+              <ellipse cx="-21" cy="-88" rx="5.4" ry="7"/>
+              <ellipse cx="24" cy="-88" rx="5.4" ry="7"/>
+              <path class="snowman-earmuff-stitch" d="M-24-91v6m25-21h2m24 15v6"/>
+            </g>
+          {% endif %}
           {% if total >= 100 %}
             <g class="snowman-scarf">
               <path class="snowman-trim" d="M-21-70q19 7 42-2l2 9q-15 8-32 4l-6 20-10-4 6-20Z"/>
               <path class="snowman-scarf-detail" d="M-20-66q18 7 40-2m-41 21 7 2m-8 2-2 5m6-3-1 5"/>
             </g>
+          {% endif %}
+          {% if total >= 125 %}
+            <path class="snowman-pin" d="M14-68v8m-3.5-6 7 4m-7 0 7-4"/>
+          {% endif %}
+          {% if total >= 175 %}
+            <path class="snowman-mittens" d="M-40-65q-2-3-5-1l-5-3q-3-2-5 0-2 4 2 6l6 3q3 2 5 0Zm83-2q0-4 3-5l6-4q4-1 5 2 0 3-4 6l-5 5q-3 2-5-1Z"/>
           {% endif %}
           {% if total >= 200 %}
             <g class="snowman-ski-goggles">
@@ -158,7 +193,7 @@
         {% if upcoming.goal %}
           <span>Next milestone</span><strong>{{ upcoming.goal[1] }} at {{ upcoming.goal[0] }}″</strong>
         {% else %}
-          <span>Fully dressed</span><strong>Top hat, scarf, twig arms and ski goggles</strong>
+          <span>Fully dressed</span><strong>All {{ milestones|length }} accessories unlocked</strong>
         {% endif %}
       </p>
     {% endif %}
