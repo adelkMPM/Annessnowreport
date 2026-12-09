@@ -49,12 +49,24 @@
   {% set snowbank_edge = "M0 226 C98 214 180 225 251 214 S397 231 470 226 607 218 684 231 803 242 889 232 1012 218 1073 220 1254 217 1321 219 1398 205 1440 213" %}
   <path fill="url(#ridge-foreground)" d="{{ snowbank_edge }}V260H0Z"/>
   <path class="ridge-footpath" d="{{ snowbank_edge }}" transform="translate(0 7)" fill="none" stroke="none"/>
-  <g class="ridge-cabin" transform="translate(912 225)">
-    <path class="yard-cabin-wall" d="M0-14H28V0H0Z"/>
-    <path class="yard-cabin-roof" d="M-4-14 14-28 32-14 28-12 14-23 0-12Z"/>
-    <path class="yard-roof-snow" d="M-5-15 13-29 16-28 33-15 30-14 14-26-2-14Z"/>
-    <rect class="cabin-window" x="5" y="-10" width="6" height="5" rx=".5"/>
-    <rect class="cabin-window" x="17" y="-10" width="6" height="5" rx=".5"/>
+  <g class="ridge-chalet" transform="translate(840 233)">
+    <path class="chalet-shadow" d="M4 3Q39-6 90-10L100-4Q70 5 20 9Z"/>
+    <path class="chalet-wall-side" d="M68-56 89-46 92-13 79-4 72-21Z"/>
+    <path class="chalet-wall" d="M15-15 16-29 41-57 67-58 80-43 81-11 73-1 15 5Z"/>
+    <path class="chalet-roof" d="M4-16 37-62 79-65 94-48 85-44 75-55 42-55 15-20 11-15Z"/>
+    <path class="chalet-eave" d="M9-16 38-59 77-62 89-48 84-45 75-55 42-54 15-17Z"/>
+    <path class="chalet-roof-edge" d="M4-16 37-62 79-65 94-48"/>
+    <path class="chalet-rafter" d="M15-20 42-54 75-55M42-54l-2-7m35 6 2-6"/>
+    <g transform="translate(28 -5) skewY(-8)">
+      <path class="chalet-glass" d="M11-31V-34C11-46 32-46 32-34V-31ZM11-28H33V-11H11ZM0-12v-7q0-7 8-9v16ZM35-28q9 1 9 9v8h-9ZM11-8H35V5H11Z"/>
+      <path class="chalet-interior" d="M13-32v-3q1-5 5-6l5 10ZM13-12v-14h7l4 14ZM36-24q2 0 4 3v9h-4ZM14-7h7V4h-7Z"/>
+      <path class="chalet-frames" d="M11-31V-34C11-46 32-46 32-34V-31ZM11-28H33V-11H11ZM0-12v-7q0-7 8-9v16ZM35-28q9 1 9 9v8h-9ZM11-8H35V5H11Z"/>
+      <path class="chalet-muntins" d="M19-43v12m6-12v12m-12-7h17m-19 4h21M17-28v17m5-17v17m5-17v17m-16-12h22m-22 6h22M4-25v13m-4-6h8m31-7v14m-4-7h9M17-8V5m6-13V5m6-13V5M11-2h24"/>
+    </g>
+    <path class="chalet-deck" d="M8-1 91-14 91-8 8 5Z"/>
+    <path class="chalet-rail" d="M8-10 91-23M8-1 91-14M8-10v9m6-10v9m6-10v9m6-10v9m6-10v9m6-10v9m6-10v9m6-10v9m6-10v9m6-10v9m6-10v9m6-10v9m6-10v9m6-10v9m5-10v9"/>
+    <path class="chalet-planter" d="m20-12 13-2 1 4-13 2Z"/>
+    <path class="chalet-flowers" d="m22-12 2-2 2 1 2-2 2 1 2-2"/>
   </g>
   <path class="ridge-drifts" d="M0 233 C94 222 174 234 246 222 S365 234 409 234 M452 243 C563 226 640 237 710 244 S844 246 893 240 M962 236 C1114 227 1219 235 1303 227 S1397 215 1440 223 M1052 249 Q1170 238 1252 248"/>
 </svg>

@@ -6,7 +6,7 @@
   <title>Anne's Snow Report</title>
   <meta name="description" content="Snow, forecasts, I-70 and EGE airport status for Vail, Colorado and nearby ski areas.">
   <meta name="color-scheme" content="light dark">
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=17">
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=18">
   <link rel="icon" href="{{ url_for('static', path='icons/icon.svg') }}" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="{{ url_for('static', path='icons/icon-180.png') }}">
@@ -74,13 +74,10 @@
 <nav class="topnav" aria-label="Main navigation">
   <a class="brand" href="#top" title="Psst… click the snowflake">{{ icon("flake") }}<span>Anne's Snow Report</span></a>
   <div class="navlinks">{{ section_links() }}</div>
-  <div class="phone-actions">
-    <a class="phone-events" href="#vail-events">Events</a>
-    <details class="mobile-sections">
-      <summary>Sections</summary>
-      <div class="phone-navlinks">{{ section_links() }}</div>
-    </details>
-  </div>
+  <details class="mobile-sections">
+    <summary>Sections</summary>
+    <div class="phone-navlinks">{{ section_links() }}</div>
+  </details>
 </nav>
 
 <header class="hero" id="top">

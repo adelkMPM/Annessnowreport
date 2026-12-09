@@ -155,7 +155,7 @@ h2 { margin: 0; font-size: 1.15rem; font-weight: 650; letter-spacing: -.01em; }
   -webkit-backdrop-filter: saturate(160%) blur(14px); border-bottom: 1px solid var(--line); }
 .brand { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--ink); letter-spacing: -.01em; white-space: nowrap; }
 .brand .icon { color: var(--blue); flex: 0 0 auto; }
-.phone-actions { display: none; }
+.topnav .mobile-sections { display: none; }
 .navlinks { display: flex; gap: 4px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
 .navlinks a { color: var(--ink); padding: 6px 12px; border-radius: 999px; font-size: .92rem; white-space: nowrap; }
 .navlinks a:hover { background: rgba(37, 99, 235, .1); text-decoration: none; color: var(--blue); }
@@ -745,10 +745,9 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
     max(10px, env(safe-area-inset-right, 0px)) 6px max(10px, env(safe-area-inset-left, 0px)); }
   .topnav .brand { min-width: 0; margin-right: auto; color: var(--ink); font-size: .95rem; line-height: 1.15; white-space: normal; }
   .topnav .navlinks { display: none; }
-  .phone-actions { display: flex; align-items: center; gap: 5px; }
-  .phone-events, .mobile-sections summary { display: inline-flex; align-items: center; justify-content: center;
+  .topnav .mobile-sections { display: block; }
+  .mobile-sections summary { display: inline-flex; align-items: center; justify-content: center;
     min-height: 44px; min-width: 44px; padding-inline: 8px; border-radius: 10px; font-size: .85rem; font-weight: 650; }
-  .phone-events { color: var(--blue); background: var(--blue-soft); }
   .mobile-sections summary { gap: 5px; cursor: pointer; list-style: none; background: var(--soft); }
   .mobile-sections summary::-webkit-details-marker { display: none; }
   .mobile-sections summary::after { content: ""; width: 6px; height: 6px; border-right: 1.5px solid;
@@ -792,7 +791,7 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
 }
 @media (max-width: 380px) {
   .topnav .brand { font-size: .86rem; }
-  .phone-events, .mobile-sections summary { padding-inline: 6px; font-size: .81rem; }
+  .mobile-sections summary { padding-inline: 6px; font-size: .81rem; }
   .card { padding: 12px; }
   .hero-stats > div { padding: 10px; }
 }
@@ -802,3 +801,35 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
   .seg a { align-content: center; }
   .compare-form select { min-height: 44px; font-size: 16px; }
 }
+
+/* The chalet in the mountain skyline uses its own day and night palette. */
+.ridge-chalet {
+  --chalet-wall: #a69d75; --chalet-side: #817858; --chalet-roof: #544a45;
+  --chalet-eave: #342f33; --chalet-edge: #bebcb0; --chalet-rafter: #6b4540;
+  --chalet-glass: #90aab2; --chalet-light: #c4c9bc; --chalet-frame: #36383a;
+  --chalet-wood: #554b46; --chalet-rail: #423d3d;
+  --chalet-shadow: #7995a8;
+}
+.night .ridge-chalet {
+  --chalet-wall: #787047; --chalet-side: #575245; --chalet-roof: #3f383a;
+  --chalet-eave: #282329; --chalet-edge: #7e7b72; --chalet-rafter: #844e43;
+  --chalet-glass: #ee9b73; --chalet-light: #ffe2ae; --chalet-frame: #352c32;
+  --chalet-wood: #443b3b; --chalet-rail: #302a31; --chalet-shadow: #4e657d;
+}
+.chalet-shadow { fill: var(--chalet-shadow); opacity: .4; }
+.chalet-wall { fill: var(--chalet-wall); }
+.chalet-wall-side { fill: var(--chalet-side); }
+.chalet-roof { fill: var(--chalet-roof); }
+.chalet-eave { fill: var(--chalet-eave); }
+.chalet-roof-edge, .chalet-rafter { fill: none; stroke-linejoin: round; }
+.chalet-roof-edge { stroke: var(--chalet-edge); stroke-width: 1.4; }
+.chalet-rafter { stroke: var(--chalet-rafter); stroke-width: 1.35; }
+.chalet-glass { fill: var(--chalet-glass); }
+.chalet-interior { fill: var(--chalet-light); opacity: .55; }
+.night .chalet-glass { filter: drop-shadow(0 0 2px rgba(242, 148, 101, .48)); }
+.chalet-frames, .chalet-muntins { fill: none; stroke: var(--chalet-frame); stroke-linejoin: round; }
+.chalet-frames { stroke-width: 1.4; }
+.chalet-muntins { stroke-width: .68; }
+.chalet-deck, .chalet-planter { fill: var(--chalet-wood); }
+.chalet-rail { fill: none; stroke: var(--chalet-rail); stroke-width: 1.3; stroke-linecap: round; }
+.chalet-flowers { fill: none; stroke: #9c566d; stroke-linecap: round; stroke-width: 1.15; }
