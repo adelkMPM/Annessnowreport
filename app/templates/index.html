@@ -6,7 +6,7 @@
   <title>Anne’s Snow Report</title>
   <meta name="description" content="Snow, forecasts, I-70 and EGE airport status for Vail, Colorado and nearby ski areas.">
   <meta name="color-scheme" content="light dark">
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=35">
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=36">
   <link rel="icon" href="{{ url_for('static', path='icons/anne.svg') }}" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="{{ url_for('static', path='icons/anne-180.png') }}">
@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-title" content="Anne’s Snow Report">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#214a6b">
-  <script src="{{ url_for('static', path='app.js') }}?v=23" defer></script>
+  <script src="{{ url_for('static', path='app.js') }}?v=24" defer></script>
 </head>
 {% set vail_report = official_reports.get(main.place.key) %}
 {% set reported_vail_snow = vail_report.inches if vail_report else none %}
@@ -31,6 +31,7 @@
 {% include "critters.html" %}
 {% include "ungulates.html" %}
 {% include "mountain_lion.html" %}
+{% include "retrievers.html" %}
 
 {% macro icon(name, cls="") %}<svg class="icon {{ cls }}" aria-hidden="true"><use href="#i-{{ name }}"/></svg>{% endmacro %}
 

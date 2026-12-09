@@ -338,6 +338,10 @@
     "mountain-lion": { stride: 70, stance: .68, lift: 10, ground: 102, speed: .92, legs: {
       lb1: [61, 61, 59, 22, 25, 7.4, 3.6, 5.6, 0], lf1: [125, 60, 125, 23, 25, 5.7, 3.4, 5.3, .75],
       lb2: [75, 61, 68, 21, 24, 5.7, 3, 4.6, .5], lf2: [133, 59, 133, 22, 25, 5, 2.8, 4.6, .25]
+    } },
+    retrievers: { stride: 66, stance: .63, lift: 9, ground: 102, speed: .55, legs: {
+      lb1: [48, 58, 46, 24, 25, 7.2, 3.6, 5.7, 0], lf1: [107, 57, 106, 24, 25, 6.2, 3.5, 5.5, .72],
+      lb2: [55, 58, 53, 23, 25, 6.1, 3, 5.2, .5], lf2: [112, 58, 113, 23, 25, 5.6, 2.9, 5, .22]
     } }
   };
 
@@ -374,9 +378,18 @@
     var side = walker.querySelector(".critter-svg");
     var stride = gait.stride * (running ? 1.34 : kind === "cub" ? 1.13 : 1);
     var stance = running ? .44 : gait.stance;
-    var legs = Object.keys(gait.legs).map(function (name) {
-      var leg = side.querySelector("." + name);
-      return { name: name, numbers: gait.legs[name], paths: leg.querySelectorAll(".stride-path"), phase: null };
+    var groups = Array.from(side.querySelectorAll("[data-gait-x]"));
+    if (!groups.length) groups = [side];
+    var legs = groups.flatMap(function (group) {
+      var offsetX = Number(group.dataset.gaitX || 0);
+      var phaseOffset = Number(group.dataset.gaitPhase || 0);
+      return Object.keys(gait.legs).map(function (name) {
+        var leg = group.querySelector("." + name);
+        return {
+          name: name, numbers: gait.legs[name], paths: leg.querySelectorAll(".stride-path"),
+          phase: null, offsetX: offsetX, phaseOffset: phaseOffset
+        };
+      });
     });
     var origin, width, motion, lastFrame = -Infinity;
     var rate = 1;
@@ -413,7 +426,7 @@
       legs.forEach(function (leg) {
         var [hipX, hipY, neutral, upper, lower, thickness, shin, paw, offset] = leg.numbers;
         var near = leg.name.endsWith("1");
-        var cycle = traveled / stride + offset;
+        var cycle = traveled / stride + offset + leg.phaseOffset;
         var index = Math.floor(cycle), progress = cycle - index;
         var swing = progress >= stance ? (progress - stance) / (1 - stance) : 0;
         var lift = swing ? Math.sin(swing * Math.PI) * gait.lift * (running ? 1.25 : 1) : 0;
@@ -436,7 +449,9 @@
           + "Q" + coordinates(x + paw * .76, ground - paw * .77) + " " + coordinates(x + paw, ground - paw * .24)
           + "Q" + coordinates(x + paw * .92, ground) + " " + coordinates(x + paw * .45, ground) + "Z");
         if (near && leg.phase !== null && index > leg.phase) {
-          stampPaw((leftward ? rect.right - x * ratio : rect.left + x * ratio), rect.top + ground * ratio, bounds, kind, leftward);
+          var traveledPaw = (leg.offsetX + x) * ratio;
+          stampPaw(leftward ? rect.right - traveledPaw : rect.left + traveledPaw,
+            rect.top + ground * ratio, bounds, kind, leftward);
         }
         leg.phase = index;
       });
@@ -672,6 +687,16 @@
       "I can jump that drift without a running start.",
       "Dusk is a good time for a quiet patrol.",
       "You spotted me before I disappeared. Well done."
+    ],
+    retrievers: [
+      "Winny: I found a stick big enough for both of us.",
+      "Remy: I’ll sniff this side. Winny can sniff the other.",
+      "Winny: Two dogs, eight paws, one really good walk.",
+      "Remy: I’m saving Winny a spot in the sun.",
+      "Winny: Race you to the porch, Remy!",
+      "Remy: We both heard the treat bag.",
+      "Winny: Remy and I make a very good snowplow.",
+      "Remy: Best part of a walk? Doing it with Winny."
     ]
   };
   var familyLines = {
@@ -715,7 +740,8 @@
   var say = function (host, kind) {
     var b = document.createElement("div");
     b.className = "bubble";
-    b.textContent = pick(Math.random() < .03 ? familyLines[kind] : lines[kind]);
+    var cameos = familyLines[kind];
+    b.textContent = pick(cameos && Math.random() < .03 ? cameos : lines[kind]);
     host.appendChild(b);
     var center = host.getBoundingClientRect().left + host.offsetWidth / 2;
     var halfWidth = b.offsetWidth / 2;
@@ -748,7 +774,7 @@
   // The deer and fawn travel together, with the fawn following at the adult's speed.
   var trot = function (kind) {
     if (!hero) return;
-    kind = kind || pick(["dog", "dog", "fox", "fox", "bears", "moose", "deer", "mountain-lion"]);
+    kind = kind || pick(["dog", "dog", "fox", "fox", "bears", "moose", "deer", "mountain-lion", "retrievers"]);
     var dir = Math.random() < .5 ? "left" : "right";
     if (kind === "bears") {
       var dur = walker("bear", "bear", dir, null, 0);
@@ -766,10 +792,10 @@
       return r.top > 120 && r.top < window.innerHeight - 140;
     });
     if (!cards.length) return false;
-    var card = pick(cards), kind = pick(["dog", "dog", "fox", "fox", "moose", "deer", "fawn", "mountain-lion"]);
+    var card = pick(cards), kind = pick(["dog", "dog", "fox", "fox", "moose", "deer", "fawn", "mountain-lion", "retrievers"]);
     var left = rand(14, 86) + "%";
     var wrap = document.createElement("div");
-    wrap.className = "peek-wrap";
+    wrap.className = "peek-wrap " + kind;
     wrap.style.left = left;
     var mask = document.createElement("div");
     mask.className = "peek-mask";
@@ -777,11 +803,17 @@
     var p = document.createElement("button");
     p.type = "button";
     p.className = "peek " + kind;
-    p.setAttribute("aria-label", kind === "dog" ? "Pet the dog" : "Say hello to the " + kind.replace("-", " "));
+    var label = kind === "dog" ? "Pet the dog" : "Say hello to the " + kind.replace("-", " ");
+    p.setAttribute("aria-label", kind === "retrievers" ? "Say hello to Winny and Remy" : label);
     p.appendChild(drawing("tpl-" + kind + "-face"));
     mask.appendChild(p);
     wrap.appendChild(mask);
     card.appendChild(wrap);
+    if (kind === "retrievers") {
+      var inset = wrap.offsetWidth / 2 + 4;
+      var center = Math.max(inset, Math.min(card.clientWidth - inset, card.clientWidth * parseFloat(left) / 100));
+      wrap.style.left = center + "px";
+    }
     p.addEventListener("click", function () {
       if (kind === "dog") petDog(wrap);
       var bubble = wrap.querySelector(".bubble");

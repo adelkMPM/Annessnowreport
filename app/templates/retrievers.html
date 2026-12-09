@@ -1,0 +1,65 @@
+{% macro side(name, x, phase, coat, shade, ear, tail, collar) %}
+  <g class="retriever {{ name|lower }}" data-gait-x="{{ x }}" data-gait-phase="{{ phase }}" transform="translate({{ x }} 0)">
+    <path class="tail" d="M47 44Q25 50 7 34q-3 4 4 12 6 7 14 8l-4 2 7 2-4 2q10-1 20-7Z" fill="{{ tail }}"/>
+    {% for id, rest, nearer in [
+      ('lb2', 'M48 54q10-3 16 3l-6 15-5 13 3 10 6 3v3H48l-4-17Z', false),
+      ('lf2', 'M104 55h12l-4 18-2 20 7 4v3h-13l-4-24Z', false),
+      ('lb1', 'M41 54q13-6 20 3l-7 16-8 12 2 12 9 2v3H42l-6-17 4-15Z', true),
+      ('lf1', 'M100 55q10-5 15 3l-4 16-3 22 9 3v3h-16l-3-25Z', true)
+    ] %}
+      <g class="leg {{ id }}">
+        <path class="limb-rest" fill="{{ coat if nearer else shade }}" d="{{ rest }}"/>
+        <path class="stride-path stride-upper" fill="{{ coat if nearer else shade }}"/>
+        <path class="stride-path stride-lower" fill="{{ coat if nearer else shade }}"/>
+        <path class="stride-path stride-paw" fill="{{ coat if nearer else shade }}"/>
+      </g>
+    {% endfor %}
+    <path fill="{{ coat }}" d="M34 58q0-17 16-20 13-3 29 2l20-2q11-1 16 4l6 11-6 15-7 8 1-7-8 8 3-8-8 4q-10-6-24-2-10 6-26-1-11-3-12-12Z"/>
+    <path d="M40 48q9-5 17-4m14 1q12 3 23 0m11 8 9 4m-9 3 7 5" fill="none" stroke="#fff1cb" stroke-width="1.05" opacity=".67" stroke-linecap="round"/>
+    <g class="head">
+      <path fill="{{ coat }}" d="M95 52q7-12 11-20 3-9 14-10 11-2 17 5l5 10 10 3q6 2 3 7-3 6-11 7l-13 1-10 9-7-7-6 10-2-9Z"/>
+      <path fill="{{ ear }}" d="M116 28q8-4 12 3 2 8-3 16-3 7-8 4-6-4-4-12Z"/>
+      <path d="M117 34q-2 8 1 12m4-11q1 5-2 10" fill="none" stroke="#efc491" stroke-width="1.05" opacity=".67" stroke-linecap="round"/>
+      <path fill="{{ tail }}" d="M134 46q6-6 19-4l2 5q-3 6-12 7l-8-2Z"/>
+      <path d="M150 40q5-1 7 2l-1 3-5-1Zm-12 8q6 4 12 0" fill="#493630" stroke="#493630" stroke-width=".8" stroke-linecap="round"/>
+      <circle cx="134" cy="34.5" r="2" fill="#382724"/><circle cx="134.6" cy="33.9" r=".65" fill="#ffedcb"/>
+      <path d="M105 47q5 8 18 10" fill="none" stroke="{{ collar }}" stroke-width="3.3" stroke-linecap="round"/>
+      <circle cx="121" cy="59" r="2.4" fill="#f7d492"/>
+    </g>
+  </g>
+{% endmacro %}
+
+{% macro face(name, x, coat, ear, cream, collar) %}
+  <g class="retriever {{ name|lower }}" transform="translate({{ x }} 0)">
+    <g class="headtilt">
+      <path fill="{{ coat }}" d="M4 81q1-16 13-29h38q12 13 13 29Z"/>
+      <path d="M13 67q21 15 46 0" fill="none" stroke="{{ collar }}" stroke-width="5"/>
+      <circle cx="36" cy="77" r="3.2" fill="#f7d492"/>
+      <path fill="{{ coat }}" d="M12 37q-2-18 16-21l8-1 8 1q18 3 16 21l-4 15-10 14H26L16 52Z"/>
+      <path fill="{{ ear }}" d="M20 20Q8 15 4 29 0 43 6 54q5 6 10-3l7-15Zm32 0q12-5 16 9 4 14-2 25-5 6-10-3l-7-15Z"/>
+      <path d="M11 27q-5 9-3 18m53-18q5 9 3 18" fill="none" stroke="{{ cream }}" stroke-width="1.2" stroke-linecap="round" opacity=".58"/>
+      <path fill="{{ cream }}" d="M20 48q5-7 16-6 11-1 16 6 8 10-4 15-5 5-12 5-7 0-12-5-12-5-4-15Z"/>
+      <g fill="#44312b">
+        <ellipse cx="24" cy="37" rx="2.8" ry="3.1"/><ellipse cx="48" cy="37" rx="2.8" ry="3.1"/>
+        <path d="M30 46q6-3 12 0-2 6-6 6t-6-6Z"/>
+      </g>
+      <path d="M36 51v5m-7 0q4 4 7 0 3 4 7 0" fill="none" stroke="#76534a" stroke-width="1.1" stroke-linecap="round"/>
+      <path d="M33 59q3 1 6 0-1 6-3 6t-3-6Z" fill="#d58388"/>
+      <circle cx="24.6" cy="36.1" r=".8" fill="#ffeed2"/><circle cx="48.6" cy="36.1" r=".8" fill="#ffeed2"/>
+    </g>
+  </g>
+{% endmacro %}
+
+<template id="tpl-retrievers-side">
+  <svg class="critter-svg retrievers-side" viewBox="0 0 304 106" aria-hidden="true">
+    {{ side('Remy', 0, 0.22, '#e0bb7f', '#af8b5b', '#bd8c58', '#f1d39b', '#266d87') }}
+    {{ side('Winny', 146, 0, '#c99256', '#96663e', '#a16d42', '#e5b979', '#aa4959') }}
+  </svg>
+</template>
+
+<template id="tpl-retrievers-face">
+  <svg class="critter-svg retrievers-face" viewBox="0 0 156 82" aria-hidden="true">
+    {{ face('Winny', 3, '#c99256', '#a16d42', '#e9be8b', '#aa4959') }}
+    {{ face('Remy', 81, '#e0bb7f', '#bd8c58', '#f4d7a5', '#266d87') }}
+  </svg>
+</template>
