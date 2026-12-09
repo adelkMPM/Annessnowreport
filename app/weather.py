@@ -197,6 +197,7 @@ def _comparison_row(item: dict, dates: list[date]) -> dict:
         "low": extreme("low", min),
         "gust": extreme("gust", max),
         "base": summary.get("base_depth"),
+        "estimated_24h": summary["snow_24h"] if summary.get("snow_24h_complete") else None,
         "past_snow": summary["snow_7d"] if summary.get("snow_7d_complete") else None,
     }
 

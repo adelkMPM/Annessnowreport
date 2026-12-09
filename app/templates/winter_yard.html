@@ -1,4 +1,4 @@
-{% set fresh = reported_vail_snow|float if reported_vail_snow is not none else none %}
+{% set fresh = vail_24h_snow|float if vail_24h_snow is not none else none %}
 {% set scale = [12, ((fresh or 0) / 12)|round(0, 'ceil')|int * 12]|max %}
 {% set fill_y = 151 - 117 * (fresh or 0) / scale %}
 {% set total = season.new_snow if season else none %}
@@ -34,8 +34,8 @@
   <figure class="winter-yard-card">
     <figcaption>
       <h3>Vail snow stake</h3>
-      <p class="yard-reading{% if fresh is none %} is-unavailable{% endif %}">{% if fresh is not none %}{{ reported_vail_snow }}<span>″</span>{% else %}Unavailable{% endif %}</p>
-      <p class="yard-reading-label">Resort-reported snow in the last 24 hours</p>
+      <p class="yard-reading{% if fresh is none %} is-unavailable{% endif %}">{% if fresh is not none %}{{ '0.0' if fresh == 0 else vail_24h_snow }}<span>″</span>{% else %}Unavailable{% endif %}</p>
+      <p class="yard-reading-label">{% if vail_report %}Resort-reported{% elif fresh is not none %}Estimated{% else %}New{% endif %} snow in the last 24 hours</p>
     </figcaption>
     <svg class="winter-yard-art" viewBox="0 0 360 182" aria-hidden="true" focusable="false">
       <defs>

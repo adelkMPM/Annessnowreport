@@ -61,7 +61,7 @@ def parse_aspen(data: dict) -> ResortReport:
 
 async def fetch_report(client: httpx.AsyncClient, place: Place) -> ResortReport:
     if place.key in EPIC_IDS:
-        response = await client.get(EPIC_WEATHER.format(EPIC_IDS[place.key]), timeout=5)
+        response = await client.get(EPIC_WEATHER.format(EPIC_IDS[place.key]), timeout=8)
         response.raise_for_status()
         return parse_epic(response.json())
     if place.key == "copper":
