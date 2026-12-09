@@ -97,6 +97,22 @@
     }
   }
 
+  var sectionMenu = document.querySelector(".mobile-sections");
+  if (sectionMenu) {
+    sectionMenu.addEventListener("click", function (event) {
+      if (event.target.closest("a")) sectionMenu.open = false;
+    });
+    document.addEventListener("click", function (event) {
+      if (sectionMenu.open && !sectionMenu.contains(event.target)) sectionMenu.open = false;
+    });
+    sectionMenu.addEventListener("keydown", function (event) {
+      if (sectionMenu.open && event.key === "Escape") {
+        sectionMenu.open = false;
+        sectionMenu.querySelector("summary").focus();
+      }
+    });
+  }
+
   // ---------- side-by-side forecast periods ----------
   var comparison = document.getElementById("compare-ski-areas");
   if (comparison) {
@@ -135,6 +151,23 @@
       document.getElementById("map-note").textContent = notes[b.dataset.overlay];
     });
   });
+
+  // Use a visible hourly readout with touch, where SVG title tooltips are unavailable.
+  var hourlyWrap = document.querySelector(".hourly-wrap");
+  if (hourlyWrap) {
+    var hourlyReadout = hourlyWrap.querySelector(".hourly-readout");
+    var selectedHour;
+    hourlyWrap.addEventListener("click", function (event) {
+      var hour = event.target.closest(".hc-hit");
+      if (!hour) return;
+      var description = hour.querySelector("title");
+      if (!description) return;
+      if (selectedHour) selectedHour.classList.remove("is-selected");
+      hour.classList.add("is-selected");
+      selectedHour = hour;
+      hourlyReadout.textContent = description.textContent;
+    });
+  }
 
   // ---------- graph tooltips ----------
   var dataEl = document.getElementById("chart-data");

@@ -20,7 +20,7 @@ def nice_scale(top: float) -> tuple[float, float]:
 def line_chart(lines: list[dict], unit: str, marker: int | None = None, compact: bool = False) -> str:
     """compact=True draws a narrower, taller version with bigger labels for phones."""
     if compact:
-        width, height, left, right, top, bottom = 420, 340, 36, 8, 12, 32
+        width, height, left, right, top, bottom = 340, 295, 34, 8, 15, 32
     else:
         width, height, left, right, top, bottom = 900, 380, 44, 14, 14, 30
     grad = "fillgrad-c" if compact else "fillgrad"
@@ -96,7 +96,7 @@ def hourly_chart(hours: list[dict], compact: bool = False) -> str:
     if not hours:
         return ""
     if compact:
-        width, height, left, right, top, bottom = 420, 250, 34, 8, 30, 40
+        width, height, left, right, top, bottom = 340, 235, 34, 10, 30, 42
     else:
         width, height, left, right, top, bottom = 900, 230, 44, 12, 30, 40
     w, h = width - left - right, height - top - bottom

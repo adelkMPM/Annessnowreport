@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Anne's Snow Report</title>
   <meta name="description" content="Snow, forecasts, I-70 and EGE airport status for Vail, Colorado and nearby ski areas.">
   <meta name="color-scheme" content="light dark">
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=15">
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=16">
   <link rel="icon" href="{{ url_for('static', path='icons/icon.svg') }}" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="{{ url_for('static', path='icons/icon-180.png') }}">
@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow Report">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#214a6b">
-  <script src="{{ url_for('static', path='app.js') }}?v=15" defer></script>
+  <script src="{{ url_for('static', path='app.js') }}?v=16" defer></script>
 </head>
 {% set powder = main.w and main.w.snow_24h_complete and main.w.snow_24h >= 6 and 5 <= main.w.as_of.hour < 12 %}
 <body class="scene-{{ scene.name }}{% if scene.night %} night{% endif %}{% if powder %} is-powder{% endif %}"
@@ -49,44 +49,36 @@
   <div class="days">
     {% for d in days %}
     <div class="day {% if d.snow >= 1 %}powder{% endif %}">
-      <div class="dname">{{ d.name }}</div>
-      <div class="dlabel">{{ d.label }}</div>
-      {{ icon(d.icon, "dicon") }}
-      <div class="dtext">{{ d.text }}</div>
+      <div class="d-date"><div class="dname">{{ d.name }}</div><div class="dlabel">{{ d.label }}</div></div>
+      <div class="day-sky">{{ icon(d.icon, "dicon") }}<span class="dtext">{{ d.text }}</span></div>
       <div class="dtemp">{{ d.high }}°<span>{{ d.low }}°</span></div>
-      <div class="bar" title="{{ d.snow }} in of snow expected"><div style="height: {{ d.bar }}%"></div></div>
+      <div class="bar" aria-hidden="true"><div style="--snow-fill: {{ d.bar }}%"></div></div>
       <div class="dsnow">{{ d.snow }}″</div>
-      {% if d.chance is not none %}<div class="dmeta">{{ d.chance }}%</div>{% endif %}
-      {% if d.gust is not none %}<div class="dmeta {% if d.gust >= 40 %}gusty{% endif %}" title="Strongest wind gust, mph">{{ icon("wind", "tiny") }} {{ d.gust }}</div>{% endif %}
+      {% if d.chance is not none %}<div class="dmeta dchance" aria-label="{{ d.chance }} percent chance of precipitation">{{ d.chance }}%</div>{% endif %}
+      {% if d.gust is not none %}<div class="dmeta dgust {% if d.gust >= 40 %}gusty{% endif %}" aria-label="Peak gust {{ d.gust }} miles per hour">{{ icon("wind", "tiny") }} {{ d.gust }}</div>{% endif %}
     </div>
     {% endfor %}
   </div>
 {% endmacro %}
 
-{% macro forecast_list(days) %}
-  <ul class="dlist">
-    {% for d in days %}
-    <li class="{% if d.snow >= 1 %}powder{% endif %}">
-      <span class="lname">{{ d.name }}</span>
-      {{ icon(d.icon, "licon") }}
-      <span class="ltemp">{{ d.high }}°<span>{{ d.low }}°</span></span>
-      <span class="hbar"><span style="width: {{ d.bar }}%"></span></span>
-      <span class="lsnow">{{ d.snow }}″</span>
-    </li>
-    {% endfor %}
-  </ul>
+{% macro section_links(show_events=true) %}
+  <a href="#conditions">Conditions</a>
+  <a href="#map">Map</a>
+  <a href="#compare-ski-areas">Compare</a>
+  <a href="#history">History</a>
+  <a href="#cams">Cams</a>
+  {% if show_events %}<a href="#vail-events">Events</a>{% endif %}
 {% endmacro %}
 
-<nav class="topnav">
-  <a class="brand" href="#top" title="Psst… click the snowflake">{{ icon("flake") }} Anne's Snow Report</a>
-  <div class="navlinks">
-    <a href="#conditions">Conditions</a>
-    <a href="#map">Map</a>
-    <a href="#compare-ski-areas">Compare</a>
-    <a href="#nearby">Nearby</a>
-    <a href="#history">History</a>
-    <a href="#cams">Cams</a>
-    <a href="#vail-events">Events</a>
+<nav class="topnav" aria-label="Main navigation">
+  <a class="brand" href="#top" title="Psst… click the snowflake">{{ icon("flake") }}<span>Anne's Snow Report</span></a>
+  <div class="navlinks">{{ section_links() }}</div>
+  <div class="phone-actions">
+    <a class="phone-events" href="#vail-events">Events</a>
+    <details class="mobile-sections">
+      <summary>Sections</summary>
+      <div class="phone-navlinks">{{ section_links(false) }}</div>
+    </details>
   </div>
 </nav>
 
@@ -215,7 +207,7 @@
     </div>
     {% if main.w %}
       {{ forecast_cards(main.w.days) }}
-      <p class="small">Bars show expected snow. Percent is the chance of precipitation.</p>
+      <p class="small">Bars show expected snow. The percent is precipitation chance, and gusts are in mph.</p>
 
       {% if hourly %}
         <div class="subsection">
@@ -225,7 +217,10 @@
             {% else %}No snow expected.{% endif %}
             Blue bars are snow per hour, the orange line is temperature, shaded hours are night. Hover or tap for details.
           </p>
-          <div class="hourly-wrap">{{ hourly.svg }}{{ hourly.svg_small }}</div>
+          <div class="hourly-wrap">
+            <p class="hourly-readout small" role="status"></p>
+            {{ hourly.svg }}{{ hourly.svg_small }}
+          </div>
         </div>
       {% endif %}
 
@@ -274,33 +269,6 @@
     <iframe id="snow-map" title="Snow map around Vail" loading="lazy"
       src="https://embed.windy.com/embed.html?type=map&amp;location=coordinates&amp;metricRain=in&amp;metricTemp=%C2%B0F&amp;metricWind=mph&amp;zoom=10&amp;overlay=radar&amp;product=radar&amp;level=surface&amp;lat=39.62&amp;lon=-106.37"></iframe>
   </section>
-
-  <!-- Nearby -->
-  <h2 class="section-title" id="nearby">Nearby</h2>
-  <div class="grid3">
-    {% for o in others %}
-    <section class="card mini">
-      <div class="card-head">
-        <h2>{{ o.place.name }}</h2>
-        {% if o.w %}<span class="mini-now">{{ icon(o.w.icon, "mini-icon") }} {{ o.w.temp }}°</span>{% endif %}
-      </div>
-      {% if o.w %}
-        <div class="mini-stats">
-          <div><b>{{ o.w.snow_24h }}″</b><span>24 hrs</span></div>
-          <div><b>{{ o.w.snow_7d }}″</b><span>7 days</span></div>
-          <div class="accent"><b>{{ o.w.snow_next_7d }}″</b><span>next 7 days</span></div>
-        </div>
-        <details class="more">
-          <summary>7-day forecast</summary>
-          {{ forecast_list(o.w.days) }}
-        </details>
-      {% else %}
-        <p>Forecast unavailable right now.</p>
-      {% endif %}
-      <p class="mini-links"><a href="{{ o.place.snow_report_url }}">Snow report</a> · <a href="{{ o.place.cams_url }}">Cams</a></p>
-    </section>
-    {% endfor %}
-  </div>
 
   <!-- History graph -->
   <section class="card" id="history">
