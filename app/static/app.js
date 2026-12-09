@@ -170,11 +170,85 @@
   }
 
   // ---------- graph tooltips ----------
-  var dataEl = document.getElementById("chart-data");
-  Array.prototype.forEach.call(document.querySelectorAll("svg.chart"), function (svg) { if (dataEl) setupTip(svg); });
-  function setupTip(svg) {
+  var historyChart = document.getElementById("history-chart");
+  var chartStatus = document.querySelector(".chart-status");
+  var pendingChart;
+  function initHistoryChart() {
+    var dataEl = historyChart.querySelector("#chart-data");
+    var tip = historyChart.querySelector(".chart-wrap .tip");
+    if (!dataEl || !tip) return;
     var data = JSON.parse(dataEl.textContent);
-    var tip = document.querySelector(".chart-wrap .tip");
+    historyChart.querySelectorAll("svg.chart").forEach(function (svg) { setupTip(svg, data, tip); });
+  }
+
+  async function updateHistoryChart(measure, compare) {
+    if (pendingChart) pendingChart.abort();
+    var request = new AbortController();
+    pendingChart = request;
+    var endpoint = new URL(historyChart.dataset.chartUrl, location.href);
+    endpoint.searchParams.set("measure", measure);
+    if (compare) endpoint.searchParams.set("compare", compare);
+    chartStatus.hidden = true;
+    historyChart.setAttribute("aria-busy", "true");
+    try {
+      var response = await fetch(endpoint, { signal: request.signal });
+      if (!response.ok) throw new Error("Snow chart unavailable");
+      var contents = await response.text();
+      if (request.signal.aborted) return;
+      var active = document.activeElement;
+      var restoreFocus = historyChart.contains(active);
+      var isSelect = active && active.matches(".compare-form select");
+      historyChart.innerHTML = contents;
+      initHistoryChart();
+      var page = new URL(location.href);
+      page.searchParams.set("measure", measure);
+      if (compare) page.searchParams.set("compare", compare);
+      else page.searchParams.delete("compare");
+      history.replaceState(history.state, "", page);
+      if (restoreFocus) {
+        var focusTarget = historyChart.querySelector(isSelect ? ".compare-form select" : "[data-chart-measure][aria-current]");
+        if (focusTarget) focusTarget.focus({ preventScroll: true });
+      }
+    } catch (error) {
+      if (!request.signal.aborted) {
+        chartStatus.textContent = "The snow chart couldn’t update. Please try again.";
+        chartStatus.hidden = false;
+      }
+    } finally {
+      if (pendingChart === request) {
+        historyChart.removeAttribute("aria-busy");
+        pendingChart = null;
+      }
+    }
+  }
+
+  if (historyChart) {
+    initHistoryChart();
+    historyChart.addEventListener("click", function (event) {
+      var link = event.target.closest("[data-chart-measure]");
+      if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      var query = new URL(link.href).searchParams;
+      updateHistoryChart(query.get("measure"), query.get("compare"));
+    });
+    historyChart.addEventListener("change", function (event) {
+      if (event.target.matches(".compare-form select")) event.target.form.requestSubmit();
+    });
+    historyChart.addEventListener("submit", function (event) {
+      if (!event.target.matches(".compare-form")) return;
+      event.preventDefault();
+      var values = new FormData(event.target);
+      updateHistoryChart(values.get("measure"), values.get("compare"));
+    });
+    document.addEventListener("pointerdown", function (event) {
+      var wrap = historyChart.querySelector(".chart-wrap");
+      if (!wrap || wrap.contains(event.target)) return;
+      wrap.querySelector(".tip").hidden = true;
+      wrap.querySelectorAll(".hover-line").forEach(function (line) { line.setAttribute("visibility", "hidden"); });
+    });
+  }
+
+  function setupTip(svg, data, tip) {
     var guide = svg.querySelector(".hover-line");
     var left = +svg.dataset.left, plotW = +svg.dataset.plotWidth, width = +svg.dataset.width, days = +svg.dataset.days;
     var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -208,8 +282,6 @@
     svg.addEventListener("pointermove", function (e) { show(e.clientX); });
     svg.addEventListener("pointerdown", function (e) { show(e.clientX); });
     svg.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") hide(); });
-    // on phones: tapping anywhere outside the graph closes the tooltip
-    document.addEventListener("pointerdown", function (e) { if (!svg.contains(e.target)) hide(); });
   }
 
   // ---------- the Bernese mountain dog & the fox ----------
@@ -335,9 +407,9 @@
       lb1: [34, 54, 33, 26, 31, 5.1, 1.85, 3.7, 0], lf1: [90, 53, 94, 27, 31, 4.4, 1.8, 3.6, .74],
       lb2: [42, 55, 40, 25, 29, 4.3, 1.6, 3.2, .5], lf2: [83, 54, 86, 26, 30, 3.8, 1.55, 3.1, .24]
     } },
-    "mountain-lion": { stride: 70, stance: .68, lift: 10, ground: 102, speed: .92, legs: {
-      lb1: [61, 61, 59, 22, 25, 7.4, 3.6, 5.6, 0], lf1: [125, 60, 125, 23, 25, 5.7, 3.4, 5.3, .75],
-      lb2: [75, 61, 68, 21, 24, 5.7, 3, 4.6, .5], lf2: [133, 59, 133, 22, 25, 5, 2.8, 4.6, .25]
+    "mountain-lion": { stride: 77, stance: .53, lift: 14, ground: 102, speed: 2.22, legs: {
+      lb1: [61, 61, 59, 22, 25, 7.4, 3.6, 5.6, 0], lf1: [125, 60, 125, 23, 25, 5.7, 3.4, 5.3, .54],
+      lb2: [75, 61, 68, 21, 24, 5.7, 3, 4.6, .14], lf2: [133, 59, 133, 22, 25, 5, 2.8, 4.6, .65]
     } },
     retrievers: { stride: 66, stance: .63, lift: 9, ground: 102, speed: .55, legs: {
       lb1: [48, 58, 46, 24, 25, 7.2, 3.6, 5.7, 0], lf1: [107, 57, 106, 24, 25, 6.2, 3.5, 5.5, .72],
@@ -767,7 +839,7 @@
     var speed = gaits[drawingKind].speed * el.offsetWidth * (extraClass === "zoomie" ? 2.25 : 1);
     var duration = dur || ((hero.clientWidth + 188) / speed);
     el.style.setProperty("--dur", duration.toFixed(2) + "s");
-    animateGait(el, kind, dir === "left", extraClass === "zoomie");
+    animateGait(el, kind, dir === "left", extraClass === "zoomie" || kind === "mountain-lion");
     return duration;
   };
 
@@ -809,11 +881,9 @@
     mask.appendChild(p);
     wrap.appendChild(mask);
     card.appendChild(wrap);
-    if (kind === "retrievers") {
-      var inset = wrap.offsetWidth / 2 + 4;
-      var center = Math.max(inset, Math.min(card.clientWidth - inset, card.clientWidth * parseFloat(left) / 100));
-      wrap.style.left = center + "px";
-    }
+    var inset = wrap.offsetWidth / 2 + 4;
+    var center = Math.max(inset, Math.min(card.clientWidth - inset, card.clientWidth * parseFloat(left) / 100));
+    wrap.style.left = center + "px";
     p.addEventListener("click", function () {
       if (kind === "dog") petDog(wrap);
       var bubble = wrap.querySelector(".bubble");

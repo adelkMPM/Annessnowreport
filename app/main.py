@@ -96,6 +96,32 @@ async def vail_events():
     return RedirectResponse("/#vail-events")
 
 
+def history_graph(history, measure: str, compare_year: int | None):
+    graph = None
+    if history:
+        graph = snow_history.build_graph(history, measure, date.today(), compare_year)
+        graph["svg"] = Markup(chart.line_chart(graph["lines"], graph["unit"], graph["day_index"]))
+        graph["svg_small"] = Markup(chart.line_chart(graph["lines"], graph["unit"], graph["day_index"], compact=True))
+        graph["json"] = Markup(json.dumps({
+            "unit": graph["unit"],
+            "lines": [{"label": l["label"], "color": l["color"], "values": l["values"]} for l in graph["lines"]],
+        }).replace("</", "<\\/"))
+    return graph
+
+
+@app.get("/history-chart", response_class=HTMLResponse, include_in_schema=False)
+async def history_chart(request: Request, measure: str = "depth", compare: str = ""):
+    if measure not in snow_history.MEASURES:
+        measure = "depth"
+    compare_year = int(compare) if compare.isdigit() else None
+    history, _ = await caches["history"].get()
+    graph = history_graph(history, measure, compare_year)
+    return templates.TemplateResponse(request, "history_chart.html", {
+        "graph": graph,
+        "measures": snow_history.MEASURES,
+    }, status_code=200 if graph else 503)
+
+
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request, measure: str = "depth", compare: str = "", sky: str = ""):
     """`sky` lets you preview a background, e.g. /?sky=snow or /?sky=clear-night"""
@@ -128,16 +154,8 @@ async def home(request: Request, measure: str = "depth", compare: str = "", sky:
                 logging.exception("could not read forecast for %s", p.name)
         places.append({"place": p, "w": summary})
 
-    graph = None
     history, _ = results["history"]
-    if history:
-        graph = snow_history.build_graph(history, measure, date.today(), compare_year)
-        graph["svg"] = Markup(chart.line_chart(graph["lines"], graph["unit"], graph["day_index"]))
-        graph["svg_small"] = Markup(chart.line_chart(graph["lines"], graph["unit"], graph["day_index"], compact=True))
-        graph["json"] = Markup(json.dumps({
-            "unit": graph["unit"],
-            "lines": [{"label": l["label"], "color": l["color"], "values": l["values"]} for l in graph["lines"]],
-        }).replace("</", "<\\/"))
+    graph = history_graph(history, measure, compare_year)
 
     hourly = None
     main_w = places[0]["w"]

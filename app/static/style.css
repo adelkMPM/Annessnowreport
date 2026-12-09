@@ -286,6 +286,8 @@ main { max-width: 1100px; margin: 0 auto; padding-inline: max(16px, env(safe-are
 .dsnow { font-weight: 700; color: var(--blue); font-size: .95rem; }
 .dmeta { color: var(--muted); font-size: .74rem; }
 
+#history-chart { overflow-anchor: none; }
+
 /* segmented buttons (map layers, graph measures) */
 .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(148, 163, 184, .16); margin-bottom: 10px; }
 .seg a, .seg button { font: inherit; font-size: .9rem; padding: 7px 14px; border: 0; border-radius: 9px;
@@ -435,22 +437,24 @@ footer p { background: var(--card); border-radius: 12px; padding: 12px 16px; bac
 .critter-svg .headtilt, .critter-svg .ear { transform-box: fill-box; }
 
 /* trotting along the skyline */
-.trotter { position: absolute; left: 0; bottom: 24px; z-index: 2; width: clamp(35px, 5.2vw, 50px); cursor: pointer;
+/* Scale by depicted shoulder height. Long tails and antlers don't set the animal's size. */
+.trotter { --animal-scale: clamp(1px, 0.25vw, 1.45px);
+  position: absolute; left: 0; bottom: 24px; z-index: 2; width: calc(40 * var(--animal-scale)); cursor: pointer;
   animation: trot-right var(--dur, 15s) linear both; filter: drop-shadow(1px 2px 1px rgba(15, 23, 42, .3)); }
 .trotter.leftward { animation-name: trot-left; }
-.trotter.fox { width: clamp(30px, 4.2vw, 41px); }
-.trotter.bear { width: clamp(46px, 6.7vw, 65px); }
-.trotter.cub { width: clamp(21px, 3.25vw, 29px); }
-.trotter.moose { width: clamp(58px, 9vw, 89px); }
-.trotter.retrievers { width: clamp(78px, 13vw, 124px); }
+.trotter.fox { width: calc(28 * var(--animal-scale)); }
+.trotter.bear { width: calc(51 * var(--animal-scale)); }
+.trotter.cub { width: calc(22 * var(--animal-scale)); }
+.trotter.moose { width: calc(68 * var(--animal-scale)); }
+.trotter.retrievers { width: calc(55 * var(--animal-scale)); }
 .trotter.retrievers .tail { animation-duration: .83s; }
 .trotter.retrievers .remy .tail { animation-delay: -.31s; }
 .trotter.retrievers .remy .head { animation-delay: -.38s; }
-.trotter.mountain-lion { width: clamp(54px, 7.8vw, 76px); }
+.trotter.mountain-lion { width: calc(44 * var(--animal-scale)); }
 .trotter.mountain-lion .tail { transform-origin: 93% 45%; animation-duration: 2.4s; }
-.trotter.mountain-lion .head { transform-origin: 22% 75%; animation-duration: 1.7s; }
-.trotter.deer { width: clamp(41px, 6.5vw, 59px); }
-.trotter.fawn { width: clamp(27px, 4.4vw, 39px); }
+.trotter.mountain-lion .head { transform-origin: 22% 75%; animation-duration: .48s; }
+.trotter.deer { width: calc(34 * var(--animal-scale)); }
+.trotter.fawn { width: calc(22 * var(--animal-scale)); }
 .trotter::after { content: ""; position: absolute; top: 50%; left: 50%; width: max(100%, 44px);
   height: max(100%, 44px); transform: translate(-50%, -50%); }
 .trotter.cub .head { transform-origin: 36% 72%; transform: scale(1.08); }
@@ -475,15 +479,20 @@ footer p { background: var(--card); border-radius: 12px; padding: 12px 16px; bac
 @keyframes wag { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
 
 /* peeking over the top of a card */
-.peek-wrap { position: absolute; bottom: calc(100% - 10px); width: 96px; height: 76px; margin-left: -48px;
+.peek-wrap {
+  --peek-width: 96px; --peek-height: 76px;
+  position: absolute; bottom: calc(100% - 10px); width: var(--peek-width); height: var(--peek-height);
+  margin-left: calc(-.5 * var(--peek-width));
   pointer-events: none; z-index: 3; }
 .peek-mask { height: 100%; clip-path: inset(-24px -12px 0); }
 .peek {
-  display: block; width: 96px; border: 0; padding: 0; background: none;
+  display: block; width: 100%; border: 0; padding: 0; background: none;
   transform: translateY(105%); transition: transform .7s cubic-bezier(.2, 1.5, .4, 1); cursor: pointer;
 }
-.peek-wrap.retrievers { width: 132px; height: 70px; margin-left: -66px; }
-.peek.retrievers { width: 132px; }
+.peek-wrap.fox { --peek-width: 83px; --peek-height: 66px; }
+.peek-wrap.moose { --peek-width: 113px; --peek-height: 89px; }
+.peek-wrap.fawn { --peek-width: 74px; --peek-height: 59px; }
+.peek-wrap.retrievers { --peek-width: 132px; --peek-height: 70px; }
 .peek:focus-visible { outline: 2px solid var(--blue); outline-offset: -3px; border-radius: 12px; }
 .peek-wrap.up .peek { pointer-events: auto; }
 .peek-wrap.up .peek { transform: translateY(0); }
@@ -502,10 +511,11 @@ footer p { background: var(--card); border-radius: 12px; padding: 12px 16px; bac
 @keyframes pop { from { transform: translate(calc(-50% + var(--bubble-offset, 0px)), 4px) scale(.6); opacity: 0; } }
 
 @media (max-width: 760px) {
-  .peek-wrap, .peek { width: 74px; }
-  .peek-wrap { height: 59px; margin-left: -37px; }
-  .peek-wrap.retrievers { width: 112px; height: 59px; margin-left: -56px; }
-  .peek.retrievers { width: 112px; }
+  .peek-wrap { --peek-width: 74px; --peek-height: 59px; }
+  .peek-wrap.fox { --peek-width: 64px; --peek-height: 51px; }
+  .peek-wrap.moose { --peek-width: 88px; --peek-height: 70px; }
+  .peek-wrap.fawn { --peek-width: 57px; --peek-height: 45px; }
+  .peek-wrap.retrievers { --peek-width: 112px; --peek-height: 59px; }
 }
 
 /* ---------- phone fixes ---------- */
@@ -849,12 +859,16 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
 
 /* Compact navigation on narrow screens. */
 @media (max-width: 900px) {
-  .topnav { gap: 8px; padding: calc(6px + env(safe-area-inset-top, 0px))
-    max(10px, env(safe-area-inset-right, 0px)) 6px max(10px, env(safe-area-inset-left, 0px)); }
+  :root { --nav-clearance: calc(80px + env(safe-area-inset-top, 0px)); }
+  .topnav {
+    gap: 8px; padding: calc(10px + env(safe-area-inset-top, 0px))
+      max(12px, env(safe-area-inset-right, 0px)) 10px max(12px, env(safe-area-inset-left, 0px));
+    background: var(--card-solid); backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
   .topnav .brand { gap: 8px; margin-right: auto; }
-  .brand-mark { width: 40px; height: 40px; }
-  .brand-anne { font-size: 1.65rem; }
-  .brand-report { font-size: .60rem; }
+  .brand-mark { width: 46px; height: 46px; }
+  .brand-anne { font-size: 1.78rem; }
+  .brand-report { font-size: .66rem; }
   .topnav .navlinks { display: none; }
   .topnav .mobile-sections { display: block; }
   .mobile-sections summary { display: inline-flex; align-items: center; justify-content: center;

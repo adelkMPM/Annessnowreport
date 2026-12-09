@@ -1,0 +1,40 @@
+{% if graph %}
+  <div class="seg" aria-label="Snow chart measurement">
+    {% for key, m in measures.items() %}
+      <a href="?measure={{ key }}{% if graph.compare %}&compare={{ graph.compare }}{% endif %}#history"
+         class="{% if key == graph.measure %}on{% endif %}" data-chart-measure{% if key == graph.measure %} aria-current="true"{% endif %}><span class="long">{{ m.title }}</span><span class="short">{{ m.short }}</span></a>
+    {% endfor %}
+  </div>
+  {% if graph.pct_of_normal is not none %}
+    <div class="pct">
+      <span class="pct-num">{{ graph.pct_of_normal }}%</span>
+      <span>of {{ 'normal' if graph.measure == 'swe' else 'the long-term average' }} on {{ graph.day_label }}</span>
+    </div>
+  {% endif %}
+  <p class="small">{{ graph.explain }} Hover over (or tap) the graph to see each season on any day.</p>
+  <div class="chart-wrap">
+    {{ graph.svg }}
+    {{ graph.svg_small }}
+    <div class="tip" hidden></div>
+  </div>
+  <script type="application/json" id="chart-data">{{ graph.json }}</script>
+  <ul class="legend">
+    {% for l in graph.lines %}
+      <li><span class="swatch {% if l.dash %}dashed{% endif %}" style="border-color: {{ l.color }}"></span>{{ l.label }}</li>
+    {% endfor %}
+  </ul>
+  <form method="get" action="#history" class="compare-form">
+    <input type="hidden" name="measure" value="{{ graph.measure }}">
+    <label>Add a season:
+      <select name="compare">
+        <option value="">(none)</option>
+        {% for y, label in graph.choices %}
+          <option value="{{ y }}" {% if graph.compare == y %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <noscript><button type="submit">Show</button></noscript>
+  </form>
+{% else %}
+  <p>Snow history unavailable right now.</p>
+{% endif %}
