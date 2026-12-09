@@ -365,7 +365,7 @@ footer p { background: var(--card); border-radius: 12px; padding: 12px 16px; bac
   .notice { background: rgba(69, 26, 3, .85); border-color: #92400e; }
 }
 
-/* ---------- the dog & the fox ---------- */
+/* ---------- the dog, fox & bear family ---------- */
 .card { position: relative; }
 .critter-svg { display: block; width: 100%; height: auto; overflow: visible; }
 .critter-svg .leg, .critter-svg .tail, .critter-svg .head, .critter-svg .bod,
@@ -378,9 +378,9 @@ footer p { background: var(--card); border-radius: 12px; padding: 12px 16px; bac
 .trotter.fox { width: 124px; }
 .trotter.bear { width: 150px; }
 .trotter.cub { width: 62px; }
-.trotter.bear .leg, .trotter.cub .leg { animation-duration: .5s; }
+.trotter.bear .leg { --stride: 12deg; animation-duration: .5s; }
 .trotter.bear .bod, .trotter.bear .head { animation: bob .5s ease-in-out infinite alternate; }
-.trotter.cub .critter-svg { animation: bound .42s ease-in-out infinite; }
+.trotter.cub .critter-svg { --lift: -6px; animation: bound .42s ease-in-out infinite; }
 .trotter.cub.leftward .critter-svg { animation-name: bound-left; }
 .trotter.cub .leg { animation-duration: .21s; }
 .trotter.leftward .critter-svg { transform: scaleX(-1); }
@@ -394,16 +394,16 @@ footer p { background: var(--card); border-radius: 12px; padding: 12px 16px; bac
 .trotter .dog-side .ear { transform-origin: 50% 0; animation: flop .34s ease-in-out infinite alternate; }
 .trotter.fox .leg { animation-duration: .3s; }
 .trotter.fox .tail { transform-origin: 100% 50%; animation: wag .6s ease-in-out infinite alternate; }
-.trotter.fox .critter-svg { animation: bound .6s cubic-bezier(.3, 0, .7, 1) infinite; }
+.trotter.fox .critter-svg { --lift: -4px; animation: bound .6s cubic-bezier(.3, 0, .7, 1) infinite; }
 .trotter.fox.leftward .critter-svg { animation-name: bound-left; }
 .trotter.happy .critter-svg { animation: hop .5s ease-out 2; }
 .trotter.happy.leftward .critter-svg { animation: hop-left .5s ease-out 2; }
-@keyframes swing { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+@keyframes swing { from { transform: rotate(calc(-1 * var(--stride, 16deg))); } to { transform: rotate(var(--stride, 16deg)); } }
 @keyframes bob { from { transform: translateY(0); } to { transform: translateY(-1.5px); } }
-@keyframes wag { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+@keyframes wag { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
 @keyframes flop { from { transform: rotate(-6deg); } to { transform: rotate(8deg); } }
-@keyframes bound { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
-@keyframes bound-left { 0%, 100% { transform: scaleX(-1) translateY(0); } 50% { transform: scaleX(-1) translateY(-9px); } }
+@keyframes bound { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(var(--lift)); } }
+@keyframes bound-left { 0%, 100% { transform: scaleX(-1) translateY(0); } 50% { transform: scaleX(-1) translateY(var(--lift)); } }
 @keyframes hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-26px) rotate(-6deg); } }
 @keyframes hop-left { 0%, 100% { transform: scaleX(-1) translateY(0); } 40% { transform: scaleX(-1) translateY(-26px) rotate(-6deg); } }
 
@@ -414,7 +414,7 @@ footer p { background: var(--card); border-radius: 12px; padding: 12px 16px; bac
   pointer-events: auto; cursor: pointer; }
 .peek-wrap.up .peek { transform: translateY(0); }
 .peek-wrap.up .headtilt { transform-origin: 50% 80%; animation: tilt 3.2s ease-in-out .8s infinite; }
-@keyframes tilt { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 55% { transform: rotate(9deg); } }
+@keyframes tilt { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-7deg); } 55% { transform: rotate(5deg); } }
 .bubble-holder { position: absolute; width: 0; bottom: calc(100% + 60px); z-index: 5; }
 
 /* speech bubbles */
