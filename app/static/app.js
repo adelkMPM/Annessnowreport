@@ -9,60 +9,92 @@
   var scene = sky ? sky.dataset.scene : "";
   if (canvas && ["snow", "heavy-snow", "rain", "storm"].indexOf(scene) >= 0) {
     var ctx = canvas.getContext("2d");
-    var isSnow = scene.indexOf("snow") >= 0;
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var W, H, parts = [];
-    var area = function () { return (window.innerWidth * window.innerHeight) / (1280 * 800); };
-    var count = Math.round((scene === "heavy-snow" ? 360 : isSnow ? 190 : scene === "storm" ? 220 : 150) * Math.max(.45, area()));
+    if (ctx) {
+      var isSnow = scene.indexOf("snow") >= 0;
+      var heavy = scene === "heavy-snow";
+      var width, height, parts = [];
+      var previousFrame;
 
-    var resize = function () {
-      W = canvas.width = window.innerWidth * dpr;
-      H = canvas.height = window.innerHeight * dpr;
-    };
-    var make = function (top) {
-      var y = top ? -20 : Math.random() * H;
-      if (isSnow) {
-        var r = (Math.random() * 2.8 + 1.1) * dpr;
-        return { x: Math.random() * W, y: y, r: r, vy: (r / dpr) * .35 + .25, phase: Math.random() * 6.3,
-                 sway: Math.random() * .8 + .3, o: Math.random() * .45 + .55 };
-      }
-      return { x: Math.random() * W * 1.2, y: y, len: (Math.random() * 14 + 12) * dpr,
-               vy: (Math.random() * 6 + 11) * dpr, o: Math.random() * .25 + .25 };
-    };
-    resize();
-    window.addEventListener("resize", resize);
-    for (var i = 0; i < count; i++) parts.push(make(false));
-
-    var heavy = scene === "heavy-snow";
-    var draw = function () {
-      ctx.clearRect(0, 0, W, H);
-      for (var j = 0; j < parts.length; j++) {
-        var p = parts[j];
+      var particle = function (entering) {
+        var x = Math.random() * width;
+        var y = entering ? -20 : Math.random() * height;
         if (isSnow) {
-          p.phase += .012;
-          p.y += p.vy * dpr * (heavy ? 1.5 : 1);
-          p.x += (Math.sin(p.phase) * p.sway + (heavy ? .6 : .15)) * dpr;
-          ctx.globalAlpha = p.o;
-          ctx.fillStyle = "#ffffff";
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, 6.283);
-          ctx.fill();
-        } else {
-          p.y += p.vy;
-          p.x -= p.vy * .18;
-          ctx.globalAlpha = p.o;
-          ctx.strokeStyle = "#e0f2fe";
-          ctx.lineWidth = 1.1 * dpr;
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(p.x + p.len * .18, p.y - p.len);
-          ctx.stroke();
+          // Distant snow drifts slowly. Only the nearest flakes show crystal arms.
+          var depth = Math.random() ** 2;
+          return { x: x, y: y, depth: depth, phase: Math.random() * Math.PI * 2 };
         }
-        if (p.y > H + 20 || p.x > W + 40 || p.x < -40) parts[j] = make(true);
-      }
+        return { x: x + Math.random() * width * .2, y: y,
+                 len: Math.random() * 14 + 12, speed: Math.random() * 6 + 11,
+                 opacity: Math.random() * .25 + .25 };
+      };
+
+      var resize = function () {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        var density = Math.max(.4, width * height / (1280 * 800));
+        var base = heavy ? 290 : isSnow ? 155 : scene === "storm" ? 220 : 150;
+        parts = Array.from({ length: Math.min(520, Math.round(base * density)) }, function () {
+          return particle(false);
+        });
+        if (reduceMotion) paint(0);
+      };
+
+      var paint = function (step) {
+        ctx.clearRect(0, 0, width, height);
+        for (var i = 0; i < parts.length; i++) {
+          var p = parts[i];
+          ctx.beginPath();
+          if (isSnow) {
+            p.phase += .015 * step;
+            p.y += (.55 + p.depth * 1.1) * (heavy ? 1.32 : 1) * step;
+            p.x += (Math.sin(p.phase) * (.25 + p.depth * .7) + (heavy ? 1.05 : .28)) * step;
+            var radius = .7 + p.depth * 2.45;
+            ctx.globalAlpha = .36 + p.depth * .58;
+            if (p.depth > .82) {
+              ctx.strokeStyle = "#f5fbff";
+              ctx.lineWidth = .85;
+              for (var arm = 0; arm < 3; arm++) {
+                var angle = p.phase / 3 + arm * Math.PI / 3;
+                var dx = Math.cos(angle) * (radius + 1);
+                var dy = Math.sin(angle) * (radius + 1);
+                ctx.moveTo(p.x - dx, p.y - dy);
+                ctx.lineTo(p.x + dx, p.y + dy);
+              }
+              ctx.stroke();
+            } else {
+              ctx.fillStyle = "#f6fbff";
+              ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          } else {
+            p.y += p.speed * step;
+            p.x -= p.speed * .18 * step;
+            ctx.globalAlpha = p.opacity;
+            ctx.strokeStyle = "#e0f2fe";
+            ctx.lineWidth = 1.1;
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p.x + p.len * .18, p.y - p.len);
+            ctx.stroke();
+          }
+          if (p.y > height + 20 || p.x > width + 40 || p.x < -40) parts[i] = particle(true);
+        }
+        ctx.globalAlpha = 1;
+      };
+
+      var draw = function (now) {
+        var step = previousFrame === undefined ? 0 : Math.min((now - previousFrame) / (1000 / 60), 2);
+        previousFrame = now;
+        paint(step);
+        window.requestAnimationFrame(draw);
+      };
+      resize();
+      window.addEventListener("resize", resize);
       if (!reduceMotion) window.requestAnimationFrame(draw);
-    };
-    draw();
+    }
   }
 
   // ---------- snow map layer buttons ----------

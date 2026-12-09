@@ -6,7 +6,7 @@
   <title>Anne's Snow Report</title>
   <meta name="description" content="Snow, forecasts, I-70 and EGE airport status for Vail, Colorado and nearby ski areas.">
   <meta name="color-scheme" content="light dark">
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=9">
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=11">
   <link rel="icon" href="{{ url_for('static', path='icons/icon.svg') }}" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="{{ url_for('static', path='icons/icon-180.png') }}">
@@ -14,8 +14,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow Report">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#3b82f6">
-  <script src="{{ url_for('static', path='app.js') }}?v=9" defer></script>
+  <meta name="theme-color" content="#214a6b">
+  <script src="{{ url_for('static', path='app.js') }}?v=11" defer></script>
 </head>
 <body class="scene-{{ scene.name }}{% if scene.night %} night{% endif %}">
 {% include "icons.html" %}
@@ -145,13 +145,7 @@
     </div>
   </div>
 
-  {# mountain skyline #}
-  <svg class="ridge" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
-    <path class="r1" d="M0 150 L120 95 L210 130 L330 55 L430 120 L520 85 L640 140 L760 60 L860 115 L980 45 L1090 120 L1200 80 L1320 130 L1440 90 V220 H0Z"/>
-    <path class="cap" d="M330 55 L300 68 L318 70 L332 64 L345 72 L362 70Z M760 60 L732 74 L752 75 L764 68 L778 77 L795 75Z M980 45 L948 61 L970 62 L983 55 L998 64 L1016 62Z"/>
-    <path class="r2" d="M0 175 L90 140 L200 165 L310 120 L420 160 L540 125 L660 170 L780 130 L900 165 L1030 115 L1150 160 L1270 135 L1440 165 V220 H0Z"/>
-    <path class="r3" d="M0 220 V195 L140 178 L300 196 L470 172 L640 198 L820 176 L1000 197 L1180 178 L1330 195 L1440 185 V220Z"/>
-  </svg>
+  {% include "ridge.html" %}
 </header>
 
 <main>

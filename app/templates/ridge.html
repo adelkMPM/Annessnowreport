@@ -1,0 +1,51 @@
+{# Decorative alpine landscape. The palette follows the sky and color scheme. #}
+<svg class="ridge" viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="ridge-distant" x2="0" y2="1"><stop class="ridge-ice"/><stop offset="1" class="ridge-blue"/></linearGradient>
+    <linearGradient id="ridge-rock" x1=".2" y1="0" x2=".75" y2="1"><stop class="ridge-rock-light"/><stop offset="1" class="ridge-rock-dark"/></linearGradient>
+    <linearGradient id="ridge-snow" x1=".15" y1="0" x2=".6" y2="1"><stop class="ridge-snow-light"/><stop offset="1" class="ridge-blue"/></linearGradient>
+    <linearGradient id="ridge-foreground" x2="0" y2="1"><stop class="ridge-snow-light"/><stop offset="1" class="ridge-ground"/></linearGradient>
+    <linearGradient id="ridge-pines" x2="0" y2="1"><stop class="ridge-tree-top"/><stop offset="1" class="ridge-tree-base"/></linearGradient>
+    <path id="ridge-pine" d="M0 0 4 9 2 8 7 15 4 14 10 23 2 21 2 26H-1V21L-10 23-5 16-7 16-3 9-4 10Z"/>
+    <g id="ridge-grove">
+      <use href="#ridge-pine" transform="translate(0 10) scale(.62)"/>
+      <use href="#ridge-pine" transform="translate(13 3) scale(.85)"/>
+      <use href="#ridge-pine" transform="translate(26 12) scale(.58)"/>
+      <use href="#ridge-pine" transform="translate(38 0)"/>
+      <use href="#ridge-pine" transform="translate(53 10) scale(.7)"/>
+      <use href="#ridge-pine" transform="translate(66 5) scale(.82)"/>
+      <use href="#ridge-pine" transform="translate(81 15) scale(.48)"/>
+    </g>
+  </defs>
+
+  <path fill="url(#ridge-distant)" opacity=".63" d="M0 145 33 128 82 94 108 102 143 77 158 83 191 64 219 82 249 102 278 98 311 124 360 113 396 136 439 125 472 153 526 139 558 163 608 164 662 136 705 151 749 125 782 136 818 123 865 143 910 124 952 151 1006 135 1044 150 1093 119 1140 133 1190 101 1224 107 1252 79 1286 86 1320 107 1352 104 1393 130 1440 109V260H0Z"/>
+  <path class="ridge-distant-light" d="M49 118 82 94 108 102 143 77 158 83 191 64 219 82 249 102 222 94 214 98 197 84 190 91 178 86 165 93 146 88 132 94 120 106 105 108 88 103ZM1171 115 1190 101 1224 107 1252 79 1286 86 1320 107 1296 98 1282 99 1260 88 1248 99 1233 106 1229 117 1213 112 1194 111Z"/>
+
+  <path fill="url(#ridge-rock)" d="M119 214 183 190 229 180 267 157 314 132 345 101 368 96 411 61 441 80 464 96 491 110 526 144 561 148 604 171 638 164 679 135 707 122 735 103 764 100 797 71 822 59 848 25 877 54 903 66 923 98 954 118 978 143 1009 151 1042 176 1083 163 1112 164 1150 147 1189 157 1223 177 1273 187 1316 211 1388 211V260H119Z"/>
+  <path fill="url(#ridge-snow)" d="M186 196 229 180 267 157 314 132 345 101 368 96 411 61 441 80 464 96 491 110 526 144 501 130 483 128 468 118 453 114 439 101 425 103 419 92 409 99 387 115 375 131 367 128 351 145 322 161 306 165 292 176 272 177 251 191Z M565 198 604 171 638 164 679 135 707 122 735 103 764 100 797 71 822 59 848 25 877 54 903 66 923 98 954 118 978 143 955 132 931 127 915 111 906 111 885 92 881 78 867 69 864 58 851 49 842 66 832 73 827 85 812 90 803 109 789 115 776 132 754 138 728 158 719 155 692 172 663 179 640 193Z"/>
+  <path class="ridge-shade" d="M411 61 419 92 409 99 387 115 375 131 367 128 351 145 322 161 340 143 349 134 353 117 369 105 388 95ZM848 25 851 49 842 66 832 73 827 85 812 90 803 109 789 115 776 132 754 138 728 158 719 155 741 131 753 120 771 115 784 101 789 86 811 76 822 59ZM866 70 882 85 894 104 915 120 932 143 964 158 980 178 945 169 919 148 902 144 889 124 876 111Z"/>
+  <path class="ridge-seams" d="M267 171 322 144 347 119 367 112M384 143 409 115 416 112M439 82 453 103 473 113M473 146 496 158 519 166 537 180M640 176 675 153 697 149 716 131M711 172 747 145 759 144 782 127M771 151 800 130 808 111 829 95 836 81M853 60 861 81 876 96M875 62 897 76 904 93M924 130 942 148 965 154 981 166M1080 181 1120 172 1148 154 1168 159"/>
+
+  <path class="ridge-foothill" d="M0 218 56 204 111 197 153 178 202 186 243 168 288 179 339 186 395 207 451 215 506 206 555 211 607 198 667 201 727 219 776 218 833 198 886 194 953 204 1003 197 1049 185 1097 175 1141 182 1183 168 1223 185 1276 192 1319 205 1370 190 1440 184V260H0Z"/>
+
+  <g fill="url(#ridge-pines)" class="ridge-forest">
+    <use href="#ridge-grove" transform="translate(14 203) scale(.92)"/>
+    <use href="#ridge-grove" transform="translate(89 187) scale(1.05)"/>
+    <use href="#ridge-grove" transform="translate(176 189) scale(.78)"/>
+    <use href="#ridge-grove" transform="translate(239 173) scale(1)"/>
+    <use href="#ridge-grove" transform="translate(317 190) scale(.7)"/>
+    <use href="#ridge-grove" transform="translate(380 209) scale(.47)"/>
+    <use href="#ridge-grove" transform="translate(580 209) scale(.42)"/>
+    <use href="#ridge-grove" transform="translate(627 207) scale(.52)"/>
+    <use href="#ridge-grove" transform="translate(818 201) scale(.57)"/>
+    <use href="#ridge-grove" transform="translate(871 196) scale(.72)"/>
+    <use href="#ridge-grove" transform="translate(996 196) scale(.77)"/>
+    <use href="#ridge-grove" transform="translate(1060 182) scale(1.03)"/>
+    <use href="#ridge-grove" transform="translate(1150 179) scale(.88)"/>
+    <use href="#ridge-grove" transform="translate(1222 181) scale(1.08)"/>
+    <use href="#ridge-grove" transform="translate(1304 199) scale(.82)"/>
+    <use href="#ridge-grove" transform="translate(1387 176) scale(1.16)"/>
+  </g>
+  <path fill="url(#ridge-foreground)" d="M0 226 C98 214 180 225 251 214 S397 231 470 226 607 218 684 231 803 242 889 232 1012 218 1073 220 1254 217 1321 219 1398 205 1440 213V260H0Z"/>
+  <path class="ridge-drifts" d="M0 233 C94 222 174 234 246 222 S365 234 409 234 M452 243 C563 226 640 237 710 244 S844 246 893 240 M962 236 C1114 227 1219 235 1303 227 S1397 215 1440 223 M1052 249 Q1170 238 1252 248"/>
+</svg>

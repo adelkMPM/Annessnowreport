@@ -38,8 +38,8 @@ def line_chart(lines: list[dict], unit: str, marker: int | None = None, compact:
              f'aria-label="Graph of {escape(unit)} by date through the season" '
              f'data-left="{left}" data-plot-width="{w}" data-width="{width}" data-days="{SEASON_DAYS}">',
              f'<defs><linearGradient id="{grad}" x1="0" y1="0" x2="0" y2="1">'
-             '<stop offset="0" stop-color="#2563eb" stop-opacity=".28"/>'
-             '<stop offset="1" stop-color="#2563eb" stop-opacity="0"/></linearGradient></defs>']
+             '<stop offset="0" class="hc-snow-top" stop-opacity=".46"/>'
+             '<stop offset="1" class="hc-snow-base" stop-opacity=".03"/></linearGradient></defs>']
     # horizontal grid and labels
     v = 0
     while v <= ymax + 1e-9:
@@ -117,8 +117,12 @@ def hourly_chart(hours: list[dict], compact: bool = False) -> str:
     def ytemp(v):
         return top + 6 + (1 - (v - tlo) / (thi - tlo)) * (h * .55)
 
+    bar_gradient = "hourly-snow-compact" if compact else "hourly-snow"
     parts = [f'<svg viewBox="0 0 {width} {height}" class="hourly{" compact" if compact else ""}" role="img" '
-             f'aria-label="Snow and temperature for the next 48 hours">']
+             f'aria-label="Snow and temperature for the next 48 hours">',
+             f'<defs><linearGradient id="{bar_gradient}" x2="0" y2="1">'
+             '<stop class="hc-snow-top"/><stop offset="1" class="hc-snow-base"/>'
+             '</linearGradient></defs>']
     # night shading (5 pm to 7 am)
     i = 0
     while i < n:
@@ -141,7 +145,7 @@ def hourly_chart(hours: list[dict], compact: bool = False) -> str:
     for i, hr in enumerate(hours):
         if hr["snow"] > 0:
             yy = ysnow(hr["snow"])
-            parts.append(f'<rect class="hc-bar" x="{x(i) + slot * .15:.1f}" y="{yy:.1f}" '
+            parts.append(f'<rect class="hc-bar" fill="url(#{bar_gradient})" x="{x(i) + slot * .15:.1f}" y="{yy:.1f}" '
                          f'width="{slot * .7:.1f}" height="{top + h - yy:.1f}" rx="1.5"/>')
     # temperature line, labelled every 6 hours
     pts = [(x(i) + slot / 2, ytemp(hr["temp"])) for i, hr in enumerate(hours) if hr["temp"] is not None]
