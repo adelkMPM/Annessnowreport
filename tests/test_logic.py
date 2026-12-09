@@ -316,6 +316,8 @@ def test_drive_real_cdot_shape():
                         "segmentParts": [{"route": "I-70E", "startMarker": 177.0, "endMarker": 259.8}]}},
         {"properties": {"name": "070W260 DEN/C-470 (VMS) to Vail", "travelTime": 4980,
                         "segmentParts": [{"route": "I-70W", "startMarker": 260.0, "endMarker": 177.0}]}},
+        {"properties": {"name": "070W266 Kipling to Vail", "travelTime": 5340,
+                        "segmentParts": [{"route": "I-70W", "startMarker": 266.0, "endMarker": 177.0}]}},
     ]}
     h = drive.headline(drive.routes(data))
     # westbound wins; 4980 s = 83 min; usual = 83 miles at 60 mph = 83 min

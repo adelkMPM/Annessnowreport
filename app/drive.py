@@ -130,7 +130,7 @@ def headline(found: list[dict]) -> dict | None:
     def score(r):
         # "<start> to <end>": we want routes that END at Vail and START near Denver
         start, _, end = r["name"].lower().partition(" to ")
-        return (("vail" in end) * 4 + any(w in start for w in ("den", "c-470", "golden", "kipling")) * 2
+        return (("vail" in end) * 4 + any(w in start for w in ("den/", "c-470")) * 3 + any(w in start for w in ("golden", "kipling")) * 2
                 + ("070w" in start), r["now"])
 
     return _show(max(found, key=score))
