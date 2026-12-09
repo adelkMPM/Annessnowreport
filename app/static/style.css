@@ -844,3 +844,8 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
 .chalet-tub-water { fill: #60b5c5; }
 .chalet-tub-steam { fill: none; stroke: #e2f2f4; stroke-opacity: .76; stroke-width: .85; stroke-linecap: round; }
 .night .chalet-tub-water { fill: #72c5d0; }
+
+.chalet-tub-base { fill: var(--chalet-shadow); }
+@media (max-width: 760px) {
+  .ridge-chalet-art { transform: scale(1.18); transform-origin: 0 0; }
+}
