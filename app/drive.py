@@ -104,9 +104,12 @@ def nice_name(name: str) -> str:
 
 def _show(r) -> dict:
     delay = r["now"] - r["usual"] if r["usual"] else None
+    rounded_delta = round(r["now"]) - round(r["usual"]) if delay is not None else None
     return {
         "name": nice_name(r["name"]),
         "now": fmt(r["now"]),
+        "minutes": round(r["now"]),
+        "delta_label": (f"{rounded_delta:+d}m" if rounded_delta else "0m") if rounded_delta is not None else "",
         "usual": fmt(r["usual"]) if r["usual"] else "",
         "slow": delay is not None and delay >= 15,
     }
@@ -117,7 +120,13 @@ def from_airport(found: list[dict]) -> dict:
     live = [r for r in found if _is_airport_route(r)]
     if live:
         return _show(min(live, key=lambda r: r["now"]))
-    return {"name": "EGE to West Vail", "now": "about " + fmt(EGE_TYPICAL_MINUTES), "usual": "", "slow": False}
+    return {
+        "name": "EGE to West Vail",
+        "now": "about " + fmt(EGE_TYPICAL_MINUTES),
+        "minutes": EGE_TYPICAL_MINUTES,
+        "usual": "",
+        "slow": False,
+    }
 
 
 def headline(found: list[dict]) -> dict | None:

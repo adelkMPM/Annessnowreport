@@ -6,7 +6,7 @@
   <title>Anne's Snow Report</title>
   <meta name="description" content="Snow, forecasts, I-70 and EGE airport status for Vail, Colorado and nearby ski areas.">
   <meta name="color-scheme" content="light dark">
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=26">
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=27">
   <link rel="icon" href="{{ url_for('static', path='icons/icon.svg') }}" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="{{ url_for('static', path='icons/icon-180.png') }}">
@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow Report">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#214a6b">
-  <script src="{{ url_for('static', path='app.js') }}?v=18" defer></script>
+  <script src="{{ url_for('static', path='app.js') }}?v=19" defer></script>
 </head>
 {% set powder = main.w and main.w.snow_24h_complete and main.w.snow_24h >= 6 and 5 <= main.w.as_of.hour < 12 %}
 <body class="scene-{{ scene.name }}{% if scene.night %} night{% endif %}{% if powder %} is-powder{% endif %}"
@@ -26,6 +26,7 @@
       data-closing-date="{{ vail_closing_date }}">
 {% include "icons.html" %}
 {% include "critters.html" %}
+{% include "ungulates.html" %}
 
 {% macro icon(name, cls="") %}<svg class="icon {{ cls }}" aria-hidden="true"><use href="#i-{{ name }}"/></svg>{% endmacro %}
 
@@ -121,7 +122,8 @@
       {% endif %}
 
       {% macro ege_drive_text() -%}
-        <span class="usual">· {{ ege_drive.now }} to West Vail{% if ege_drive.usual %} (usually {{ ege_drive.usual }}){% endif %}</span>
+        <span class="usual travel-desktop">· {{ ege_drive.now }} to West Vail{% if ege_drive.usual %} (usually {{ ege_drive.usual }}){% endif %}</span>
+        <span class="usual travel-mobile">≈{{ ege_drive.minutes }} min to Vail</span>
       {%- endmacro %}
       {% if airport is none %}
         <a class="pill grey" href="https://www.flightaware.com/live/airport/KEGE">{{ icon("plane") }} EGE status unavailable{{ ege_drive_text() }}</a>
@@ -133,7 +135,10 @@
 
       {% if drive %}
         <a class="pill {{ 'amber' if drive.slow else 'green' }}" href="https://www.cotrip.org/" title="{{ drive.name }}">
-          {{ icon("car") }} {{ drive.name }}: {{ drive.now }}{% if drive.usual %} <span class="usual">(usually {{ drive.usual }})</span>{% endif %}</a>
+          {{ icon("car") }} {{ drive.name }}: {{ drive.now }}
+          {% if drive.usual %}<span class="usual travel-desktop">(usually {{ drive.usual }})</span>{% endif %}
+          {% if drive.delta_label %}<span class="usual travel-mobile" title="Compared with the usual drive time">{{ drive.delta_label }}</span>{% endif %}
+        </a>
       {% endif %}
 
       {% if main.w and main.w.wind_warning %}

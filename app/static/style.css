@@ -405,6 +405,9 @@ footer p { background: var(--card); border-radius: 12px; padding: 12px 16px; bac
 .trotter.fox { width: clamp(30px, 4.2vw, 41px); }
 .trotter.bear { width: clamp(46px, 6.7vw, 65px); }
 .trotter.cub { width: clamp(21px, 3.25vw, 29px); }
+.trotter.moose { width: clamp(58px, 9vw, 89px); }
+.trotter.deer { width: clamp(41px, 6.5vw, 59px); }
+.trotter.fawn { width: clamp(27px, 4.4vw, 39px); }
 .trotter::after { content: ""; position: absolute; top: 50%; left: 50%; width: max(100%, 44px);
   height: max(100%, 44px); transform: translate(-50%, -50%); }
 .trotter.cub .head { transform-origin: 36% 72%; transform: scale(1.08); }
@@ -417,6 +420,9 @@ footer p { background: var(--card); border-radius: 12px; padding: 12px 16px; bac
 .trotter .head { transform-origin: 25% 75%; animation: trail-head 1.1s ease-in-out infinite; }
 .trotter.bear .head { animation-duration: 1.72s; }
 .trotter.cub .head { animation-duration: .75s; }
+.trotter.moose .head { transform-origin: 68% 42%; animation-duration: 2.05s; }
+.trotter.deer .head { transform-origin: 70% 35%; animation-duration: 1.65s; }
+.trotter.fawn .head { transform-origin: 70% 30%; animation-duration: 1.12s; }
 .stride-path { display: none; }
 .trotter.is-posed .limb-rest { display: none; }
 .trotter.is-posed .stride-path { display: inline; }
@@ -473,6 +479,11 @@ svg.chart.compact .ylab, svg.chart.compact .xlab { font-size: 15px; }
 .days { padding-top: 10px; }
 .dmeta.gusty { color: var(--amber); font-weight: 700; }
 .pill .usual { font-weight: 400; opacity: .75; }
+.pill .travel-mobile { display: none; }
+@media (max-width: 760px) {
+  .pill .travel-desktop { display: none; }
+  .pill .travel-mobile { display: inline; white-space: nowrap; }
+}
 .pill.avy::before { display: none; }
 .avy-dot { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-size: .72rem;
   font-weight: 800; color: #111827; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15); }
@@ -619,6 +630,14 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
   top: 3px; left: 2.5px; background: currentColor; box-shadow: 2.6px -1.1px currentColor, 5.2px -1px currentColor, 7.7px .25px currentColor; }
 .critter-print.bear-print { width: 15px; color: #426078; }
 .critter-print.fox-print { scale: .83; }
+.critter-print:is(.moose-print, .deer-print, .fawn-print)::before,
+.critter-print:is(.moose-print, .deer-print, .fawn-print)::after {
+  top: 4px; left: 4px; width: 2.8px; height: 5px; border-radius: 65% 55% 45% 55%; box-shadow: none;
+}
+.critter-print:is(.moose-print, .deer-print, .fawn-print)::after { left: 7.5px; }
+.critter-print.moose-print { scale: 1.17; }
+.critter-print.deer-print { scale: .8; }
+.critter-print.fawn-print { scale: .61; }
 @keyframes print-fade { 34% { opacity: .58; } 100% { opacity: 0; } }
 .pet-heart { position: absolute; z-index: 5; bottom: 84%; left: 48%; color: #c84068; font-size: var(--size, 16px);
   pointer-events: none; opacity: 0; animation: pet-heart 1.1s var(--delay, 0s) ease-out both;
@@ -805,7 +824,7 @@ body:not(.night) .ridge-chalet-art { filter: brightness(1.12) saturate(.88); }
   .ridge-chalet { transform: translate(526px, 228px) scale(2.59, 1.98); }
 }
 
-.hero.has-snow-trail .trotter.bear, .hero.has-snow-trail .trotter.cub,
+.hero.has-snow-trail .trotter:is(.bear, .cub, .moose, .deer, .fawn),
 .hero.has-snow-trail .winter-slider { offset-anchor: 50% 97%; }
 
 .trotter .critter-svg { transition: filter .28s ease-out; }

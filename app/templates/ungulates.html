@@ -1,0 +1,97 @@
+{# Shared colors stay outside the cloned animal templates. #}
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <linearGradient id="moose-coat" x2=".22" y2="1">
+      <stop stop-color="#8c7662"/><stop offset=".48" stop-color="#55453d"/><stop offset="1" stop-color="#382d2d"/>
+    </linearGradient>
+    <linearGradient id="deer-coat" x2=".16" y2="1">
+      <stop stop-color="#bd9876"/><stop offset=".58" stop-color="#916748"/><stop offset="1" stop-color="#674c3d"/>
+    </linearGradient>
+    <linearGradient id="fawn-coat" x2=".25" y2="1">
+      <stop stop-color="#c19b72"/><stop offset=".64" stop-color="#a37852"/><stop offset="1" stop-color="#7f5842"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+{% macro leg(name, rest, coat, shin, hoof) %}
+  <g class="leg {{ name }}">
+    <path class="limb-rest" fill="{{ coat }}" d="{{ rest }}"/>
+    <path class="stride-path stride-upper" fill="{{ coat }}"/>
+    <path class="stride-path stride-lower" fill="{{ shin }}"/>
+    <path class="stride-path stride-paw" fill="{{ hoof }}"/>
+  </g>
+{% endmacro %}
+
+<template id="tpl-moose-side">
+  <svg class="critter-svg moose-side" viewBox="0 0 176 145" aria-hidden="true">
+    {{ leg('lb2', 'M47 74h15l-6 25-6 17 1 22h-9l-2-24 6-18Z', '#4f4540', '#716459', '#372f2e') }}
+    {{ leg('lf2', 'M99 73h14l-3 21-1 20 4 24h-10l-4-26Z', '#4f4540', '#716459', '#372f2e') }}
+    {{ leg('lb1', 'M36 73h24l-7 22-11 19 4 21 8 4v3H40l-5-27 5-20Z', 'url(#moose-coat)', '#8b7b6c', '#34302c') }}
+    {{ leg('lf1', 'M103 71h19l-4 28-5 18 4 18 7 4v3h-13l-5-23 3-24Z', 'url(#moose-coat)', '#8b7b6c', '#34302c') }}
+    <path fill="#4d3e38" d="M34 63q-8 3-15 13l3 7 13-9Z"/>
+    <path fill="url(#moose-coat)" d="M22 75Q29 54 50 54l28 2q12-9 29-12 14 0 22 13l7 18q-6 17-25 19l-23-4-31 1q-8 4-21-1-14-4-14-15Z"/>
+    <path fill="#ab9078" opacity=".34" d="M28 70q10-15 31-12l18 3q10-6 23-8-6 7-21 14L53 65q-16 0-25 5Z"/>
+    <path fill="#372d2d" opacity=".44" d="M39 86q16-3 26-6l21 4 21-3 9 7q-20 6-36 2l-26 2Z"/>
+    <g class="head">
+      <path fill="#755f50" d="M124 37q-11-5-18-1 2 8 12 10l8-2Z"/>
+      <path fill="#977554" stroke="#af9070" stroke-width="1" stroke-linejoin="round"
+            d="M128 42q1-9-9-13-14-2-18-10l-2-8 4-4 4 9 5 2-1-14 4-2 4 13 4 2 2-13 5-1 1 13 5-7 4 2-2 11-8 7 4 11Zm7-2 8-11 2-7 3-9 4 1-1 12 5-3 4-8 4 2-3 10-5 5 10-5 3 3-5 6-17 4-7 5Z"/>
+      <path fill="none" stroke="#c7a885" stroke-width="1.1" opacity=".78" d="M128 28q-15-3-22-9m28 6 2-9m14 19 10-9"/>
+      <path fill="url(#moose-coat)" d="M103 49q6-11 15-13l16 2q8 2 13 9l16 14q4 7-3 12l-17 1-9-5q-1 13-9 16-6-7-7-17l-8-7Z"/>
+      <path fill="#755e4c" d="M133 47q4 0 13 5l16 10q2 9-7 10l-13-1-6-5Z"/>
+      <path fill="#a89076" opacity=".66" d="M133 43q7 1 13 8l6 5-13-4-9-3Z"/>
+      <path fill="#302828" d="M154 61q6-2 9 1 1 2-2 4l-6-1Z"/>
+      <path d="M145 69q4 1 10 0" fill="none" stroke="#433630" stroke-width="1.2" stroke-linecap="round"/>
+      <ellipse cx="137" cy="49" rx="2.6" ry="2.1" fill="#231c1c"/><circle cx="138" cy="48.3" r=".7" fill="#dfc395"/>
+    </g>
+  </svg>
+</template>
+
+<template id="tpl-deer-side">
+  <svg class="critter-svg deer-side" viewBox="0 0 150 133" aria-hidden="true">
+    {{ leg('lb2', 'M41 69h13l-4 22-8 14 4 21h-7l-5-22 7-14Z', '#74553f', '#6d5749', '#3d3332') }}
+    {{ leg('lf2', 'M87 66h12l-2 19-1 17 5 24h-8l-5-24Z', '#74553f', '#6d5749', '#3d3332') }}
+    {{ leg('lb1', 'M29 68h19l-4 21-10 16 3 18 5 4v3H32l-5-25 6-19Z', 'url(#deer-coat)', '#a48869', '#413631') }}
+    {{ leg('lf1', 'M90 62h17l-4 27-4 15 3 19 6 4v3H97l-5-25 3-19Z', 'url(#deer-coat)', '#a48869', '#413631') }}
+    <path fill="#866548" d="M25 57q-9-3-14-12-3 13 10 23l8-3Z"/>
+    <path fill="#eee4d3" d="M13 51q5 7 14 9l-4 5q-7-3-10-14Z"/>
+    <path fill="url(#deer-coat)" d="M21 59q13-14 31-11l26 1q10 0 15-11l9-15 14 9-7 24q-2 14-16 24-15 4-28-2l-29 1Q19 75 21 59Z"/>
+    <path fill="#c7a88a" opacity=".64" d="M28 57q14-9 29-4l22 1 9-2q-5 8-18 9l-23-2Z"/>
+    <path fill="#e5d9c5" d="M25 59q7 5 6 17-8-4-10-10Zm29 16q18-5 37 0-13 8-37 3Zm42-5 9-27 5 4-4 13Z"/>
+    <g class="head">
+      <path fill="#9e7c62" d="M113 25Q109 12 111 4q11 5 9 18Z"/>
+      <path fill="url(#deer-coat)" d="M106 26Q94 20 92 10q14 0 22 13 10-3 17 4l9 10q2 5-5 7l-13-2-10-2-10-7Z"/>
+      <path fill="#d9b9a6" d="M97 14q8 2 13 10l-5-2Z"/>
+      <path fill="#dbcab7" d="M114 35q8 4 16 4l10-2q2 5-5 7l-14-2Z"/>
+      <path fill="#392d2d" d="M137 35q4 0 4 3l-2 2-4-2Z"/>
+      <ellipse cx="125" cy="30" rx="2.75" ry="2.35" fill="#332829"/><circle cx="125.7" cy="29.2" r=".7" fill="#f5d9af"/>
+    </g>
+  </svg>
+</template>
+
+<template id="tpl-fawn-side">
+  <svg class="critter-svg fawn-side" viewBox="0 0 135 112" aria-hidden="true">
+    {{ leg('lb2', 'M37 57h13l-4 17-7 13 4 18h-7l-4-18 5-15Z', '#8c684c', '#8b6a56', '#473834') }}
+    {{ leg('lf2', 'M78 56h12l-3 15 1 16 4 18h-7l-4-17Z', '#8c684c', '#8b6a56', '#473834') }}
+    {{ leg('lb1', 'M27 55h17l-4 18-9 13 4 17 5 3v3H30l-5-22 5-15Z', 'url(#fawn-coat)', '#a68367', '#473834') }}
+    {{ leg('lf1', 'M83 53h16l-4 17-3 16 3 17 6 3v3H90l-4-23 2-16Z', 'url(#fawn-coat)', '#a68367', '#473834') }}
+    <path fill="#eee1d0" d="M22 50q-7-3-11-10-2 11 8 17Z"/>
+    <path fill="url(#fawn-coat)" d="M17 57q7-16 27-16l22 1q11 0 16-7l8-11 12 9-4 16q-3 14-14 18l-21-2-23 2q-16-1-23-10Z"/>
+    <path fill="#eadcc9" d="M42 64q18-4 32-2l13-3q-5 8-18 7H47Z"/>
+    <g fill="#f1dfbb">
+      <ellipse cx="33" cy="48" rx="2" ry="1.35"/><ellipse cx="43" cy="47" rx="2.1" ry="1.25"/>
+      <ellipse cx="53" cy="49" rx="2.1" ry="1.35"/><ellipse cx="65" cy="47" rx="1.85" ry="1.2"/>
+      <ellipse cx="73" cy="50" rx="1.9" ry="1.2"/><ellipse cx="30" cy="54" rx="1.7" ry="1.2"/>
+      <ellipse cx="41" cy="54" rx="1.9" ry="1.3"/><ellipse cx="50" cy="57" rx="1.65" ry="1.1"/>
+      <ellipse cx="59" cy="53" rx="1.8" ry="1.1"/><ellipse cx="69" cy="56" rx="1.6" ry="1.1"/>
+    </g>
+    <g class="head">
+      <path fill="#b48965" d="M98 23Q94 11 99 4q9 3 7 14l-3 7Z"/>
+      <path fill="url(#fawn-coat)" d="M90 23Q82 18 78 8q15-1 22 10 9-4 17 4l9 8q1 5-6 7l-12-3-9 2-9-4Z"/>
+      <path fill="#e0bca9" d="M83 12q7 0 12 8l-5-1Z"/>
+      <path fill="#e6d3bd" d="M102 30q10 4 21 1l3-2q1 5-6 8l-12-3-7 1Z"/>
+      <path fill="#483434" d="M121 27q5 0 6 3l-2 2-4-2Z"/>
+      <ellipse cx="112" cy="24" rx="3" ry="2.5" fill="#372829"/><circle cx="112.7" cy="23.1" r=".84" fill="#f6e0b6"/>
+    </g>
+  </svg>
+</template>

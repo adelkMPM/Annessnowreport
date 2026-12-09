@@ -322,6 +322,18 @@
     bear: { stride: 61, stance: .72, lift: 7, ground: 101, speed: .82, legs: {
       lb1: [46, 62, 49, 22, 24, 12, 6, 8.5, 0], lf1: [116, 60, 116, 22, 25, 10, 5.5, 8, .73],
       lb2: [54, 64, 55, 22, 23, 9, 4.8, 7, .5], lf2: [122, 61, 121, 21, 25, 8, 4.6, 7, .23]
+    } },
+    moose: { stride: 66, stance: .74, lift: 12, ground: 142, speed: .76, legs: {
+      lb1: [43, 75, 44, 32, 37, 7.7, 3.25, 5.6, 0], lf1: [111, 74, 115, 33, 38, 7, 3.25, 5.5, .71],
+      lb2: [51, 75, 51, 31, 36, 6.1, 2.9, 5, .5], lf2: [105, 75, 107, 31, 36, 5.4, 2.8, 4.9, .21]
+    } },
+    deer: { stride: 57, stance: .64, lift: 12, ground: 130, speed: 1.02, legs: {
+      lb1: [36, 67, 36, 30, 35, 6.2, 2.05, 4.3, 0], lf1: [97, 65, 101, 31, 36, 5.2, 2, 4.2, .76],
+      lb2: [44, 68, 43, 29, 34, 5, 1.8, 3.85, .5], lf2: [91, 66, 93, 30, 34, 4.3, 1.8, 3.8, .26]
+    } },
+    fawn: { stride: 46, stance: .6, lift: 10, ground: 109, speed: 1.34, legs: {
+      lb1: [34, 54, 33, 26, 31, 5.1, 1.85, 3.7, 0], lf1: [90, 53, 94, 27, 31, 4.4, 1.8, 3.6, .74],
+      lb2: [42, 55, 40, 25, 29, 4.3, 1.6, 3.2, .5], lf2: [83, 54, 86, 26, 30, 3.8, 1.55, 3.1, .24]
     } }
   };
 
@@ -495,10 +507,100 @@
   }
 
   var lines = {
-    dog: ["Woof!", "Powder day?!", "Snow! Snow! Snow!", "Fetch?", "*tail wags*", "Belly rub?", "Let's go up the mountain!"],
-    fox: ["Yip!", "*pounce*", "Hi there!", "Hunting mice…", "Can't catch me!", "Nice snow, huh?"],
-    bear: ["Stay close, kids!", "Grrr… just kidding!", "Off to find berries", "Hibernation can wait", "Single file, cubs!"],
-    cub: ["Wait for me!", "Are we there yet?", "*tumbles in the snow*", "Snow!!", "I'm hungry…", "Mama, look!"]
+    dog: [
+      "Woof!",
+      "Powder day?!",
+      "Snow! Snow! Snow!",
+      "Fetch?",
+      "*tail wags*",
+      "Belly rub?",
+      "Let's go up the mountain!",
+      "Did somebody say treats?",
+      "My paws are built for this.",
+      "I found a very good stick.",
+      "Snow on my nose again!",
+      "I'll race you to the chalet.",
+      "The best snow is belly-deep.",
+      "I brought you a pinecone.",
+      "One more lap?"
+    ],
+    fox: [
+      "Yip!",
+      "*pounce*",
+      "Hi there!",
+      "Hunting mice…",
+      "Can't catch me!",
+      "Nice snow, huh?",
+      "I know a shortcut through the pines.",
+      "Tail warmer, reporting for duty.",
+      "Shh. I heard a mouse.",
+      "The snow can't hide my footprints.",
+      "I'll be in the trees.",
+      "I can hear the snow settle.",
+      "Nice night for a quiet trot.",
+      "Caught me looking in the window."
+    ],
+    bear: [
+      "Stay close, kids!",
+      "Grrr… just kidding!",
+      "Off to find berries",
+      "Hibernation can wait",
+      "Single file, cubs!",
+      "Let's follow the tracks home.",
+      "Time for a long winter nap.",
+      "I think that's a good spot for a den.",
+      "That was a big stretch.",
+      "The cubs have more energy than I do.",
+      "Who left all these little tracks?",
+      "I'll wait by the pines."
+    ],
+    cub: [
+      "Wait for me!",
+      "Are we there yet?",
+      "*tumbles in the snow*",
+      "Snow!!",
+      "I'm hungry…",
+      "Mama, look!",
+      "My nose is full of snow!",
+      "I can make a bigger paw print.",
+      "I rolled all the way down.",
+      "Is this a snack or a pinecone?",
+      "Mom, watch this!",
+      "I got snow in my ears.",
+      "I was following a snowflake."
+    ],
+    moose: [
+      "Just passing through.",
+      "Is that a willow?",
+      "These legs are handy in deep snow.",
+      "I'll take the long way around.",
+      "Any willow twigs over there?",
+      "The pines tickle my antlers.",
+      "Mind if I cross here?",
+      "I can see right over that drift.",
+      "Slow and steady in these big boots."
+    ],
+    deer: [
+      "Stay close, little one.",
+      "Quiet steps.",
+      "Watch where I put my hooves.",
+      "There's a softer path by the trees.",
+      "I heard a twig snap.",
+      "Let's take a little break.",
+      "Keep your ears up, little one.",
+      "That snowbank can wait.",
+      "Almost back to the woods."
+    ],
+    fawn: [
+      "Right behind you!",
+      "Look at my spots!",
+      "My legs are getting so long!",
+      "I think I found Mom's tracks.",
+      "I counted seven snowflakes.",
+      "That was my tiniest hop.",
+      "I can fit through the little gap.",
+      "Did you see my ears wiggle?"
+    ]
   };
   if (scene.indexOf("snow") >= 0) {
     lines.dog.push("It's snowing!!");
@@ -534,10 +636,10 @@
     return duration;
   };
 
-  // dog or fox most of the time; now and then the whole bear family
+  // The deer and fawn travel together, with the fawn following at the adult's speed.
   var trot = function (kind) {
     if (!hero) return;
-    kind = kind || (Math.random() < .2 ? "bears" : pick(["dog", "fox"]));
+    kind = kind || pick(["dog", "dog", "fox", "fox", "bears", "moose", "deer"]);
     var dir = Math.random() < .5 ? "left" : "right";
     if (kind === "bears") {
       var dur = walker("bear", "bear", dir, null, 0);
@@ -545,7 +647,8 @@
       [1.6, 2.9, 4.1].forEach(function (lag) { walker("cub", "bear", dir, dur, lag + rand(-.15, .15)); });
       return;
     }
-    walker(kind, kind, dir, null, 0);
+    var duration = walker(kind, kind, dir, null, 0);
+    if (kind === "deer") walker("fawn", "fawn", dir, duration, 1.3);
   };
 
   var peek = function () {
