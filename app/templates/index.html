@@ -17,7 +17,9 @@
   <meta name="theme-color" content="#214a6b">
   <script src="{{ url_for('static', path='app.js') }}?v=22" defer></script>
 </head>
-{% set powder = main.w and main.w.snow_24h_complete and main.w.snow_24h >= 6 and 5 <= main.w.as_of.hour < 12 %}
+{% set vail_report = official_reports.get(main.place.key) %}
+{% set reported_vail_snow = vail_report.inches if vail_report else none %}
+{% set powder = main.w and reported_vail_snow is not none and reported_vail_snow|float >= 6 and 5 <= main.w.as_of.hour < 12 %}
 <body class="scene-{{ scene.name }}{% if scene.night %} night{% endif %}{% if powder %} is-powder{% endif %}"
       data-weather="{{ main.w.scene.name if main.w else '' }}"
       data-temp="{{ main.w.temp if main.w and main.w.temp is not none else '' }}"
@@ -109,15 +111,20 @@
           {% endif %}
         </div>
       </div>
-      <div class="hero-stats">
-        <div><span class="big">{{ main.w.snow_24h }}<small>″</small></span><span>new snow · 24 hrs</span></div>
-        <div><span class="big">{{ main.w.snow_7d }}<small>″</small></span><span>last 7 days</span></div>
-        <div class="accent"><span class="big">{{ main.w.snow_next_7d }}<small>″</small></span><span>expected · next 7 days</span></div>
-      </div>
     {% else %}
       <h1 class="now-temp">Vail</h1>
       <p>Current conditions are unavailable right now.</p>
     {% endif %}
+    <div class="hero-stats">
+      <div class="hero-reported-snow">
+        <span class="big">{% if reported_vail_snow is not none %}{{ reported_vail_snow }}<small>″</small>{% else %}<span aria-label="Unavailable">—</span>{% endif %}</span>
+        <span>new snow · reported 24h</span>
+      </div>
+      {% if main.w %}
+        <div><span class="big">{{ main.w.snow_7d }}<small>″</small></span><span>last 7 days</span></div>
+        <div class="accent"><span class="big">{{ main.w.snow_next_7d }}<small>″</small></span><span>expected · next 7 days</span></div>
+      {% endif %}
+    </div>
 
     <div class="pills">
       {% if not i70_configured %}
