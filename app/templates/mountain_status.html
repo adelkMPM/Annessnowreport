@@ -22,6 +22,17 @@
     {% endfor %}
   </div>
   <a class="mountain-source" href="{{ mountain.cameras_url }}" target="_blank" rel="noopener">Show live mountain cameras <span aria-hidden="true">↗</span></a>
+  <details id="cams">
+    <summary>Other cameras &amp; links</summary>
+    <div class="tiles">
+      {% for place in places if place.key != 'vail' %}
+      <a class="tile" href="{{ place.cams_url }}"><span>{{ place.name }}<small>Mountain cams</small></span><span aria-hidden="true">↗</span></a>
+      {% endfor %}
+      {% for label, url in links %}
+      <a class="tile alt" href="{{ url }}"><span>{{ label }}</span><span aria-hidden="true">↗</span></a>
+      {% endfor %}
+    </div>
+  </details>
 </section>
 
 <section class="card mountain-status" id="lifts-and-runs" aria-labelledby="lifts-and-runs-title">

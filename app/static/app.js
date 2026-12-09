@@ -1071,7 +1071,7 @@
     updateSection("alerts", "mountain-cameras");
     updateSection("report-notices", document.getElementById("alerts") ? "alerts" : "mountain-cameras");
     updateSection("conditions");
-    if (updateSection("forecast-details", "compare-ski-areas")) initHourlyChart();
+    if (updateSection("forecast-details", "conditions")) initHourlyChart();
     var selectedPeriod = document.querySelector(".resort-compare-controls [aria-pressed='true']");
     var selection = selectedPeriod && selectedPeriod.getAttribute("aria-controls");
     if (updateSection("compare-ski-areas", "map")) {

@@ -105,7 +105,9 @@ async def vail_events():
 @app.get("/mountain-status", response_class=HTMLResponse, include_in_schema=False)
 async def mountain_status(request: Request):
     report = mountain_report.view(datetime.now(resort_reports.MOUNTAIN))
-    response = templates.TemplateResponse(request, "mountain_status.html", {"mountain": report})
+    response = templates.TemplateResponse(request, "mountain_status.html", {
+        "mountain": report, "places": PLACES, "links": EXTRA_LINKS,
+    })
     response.headers["Cache-Control"] = "no-store"
     return response
 

@@ -33,7 +33,7 @@
       }
     })();
   </script>
-  <script src="{{ url_for('static', path='app.js') }}?v=32" defer></script>
+  <script src="{{ url_for('static', path='app.js') }}?v=33" defer></script>
 </head>
 {% set vail_report = official_reports.get(main.place.key) %}
 {% set reported_vail_snow = vail_report.inches if vail_report else none %}
@@ -90,15 +90,18 @@
   </div>
 {% endmacro %}
 
+{% set i70_problem = i70 and i70.status in ('closed', 'warning') %}
+{% set travel_alerts = i70_problem or (airport and airport.events) %}
+
 {% macro section_links() %}
+  {% if travel_alerts %}<a href="#alerts">Travel alerts</a>{% endif %}
   <a href="#mountain-cameras">Mountain cams</a>
   <a href="#lifts-and-runs">Lifts &amp; runs</a>
-  <a href="#conditions">7-day forecast</a>
   {% if main.w and (hourly or models) %}<a href="#forecast-details">{{ 'Next 48 hours' if hourly else 'Forecast details' }}</a>{% endif %}
+  <a href="#conditions">7-day forecast</a>
   <a href="#compare-ski-areas">Compare</a>
   <a href="#map">Map</a>
   <a href="#history">History</a>
-  <a href="#cams">Camera links</a>
   <a href="#vail-events">Events</a>
 {% endmacro %}
 
@@ -215,8 +218,7 @@
   {% endif %}
 
   {# Full alert details only when something is actually wrong #}
-  {% set i70_problem = i70 and i70.status in ('closed', 'warning') %}
-  {% if i70_problem or (airport and airport.events) %}
+  {% if travel_alerts %}
   <section id="alerts" class="alert-stack">
     {% if i70_problem %}
       <div class="alert {{ 'red' if i70.status == 'closed' else 'amber' }}">
@@ -247,25 +249,7 @@
   </section>
   {% endif %}
 
-  <!-- Vail seven-day forecast -->
   {% include "mountain_status.html" %}
-
-  <section class="card" id="conditions">
-    <div class="card-head">
-      <h2>Vail · 7-day forecast</h2>
-      <span class="links">
-        <a href="{{ main.place.snow_report_url }}">Official snow report {{ icon("arrow", "tiny") }}</a>
-        <a href="{{ main.place.cams_url }}">Mountain cams {{ icon("arrow", "tiny") }}</a>
-      </span>
-    </div>
-    {% if main.w %}
-      {{ forecast_cards(main.w.days) }}
-      <p class="small">Bars show expected snow. The percent is precipitation chance, and gusts are in mph.</p>
-
-    {% else %}
-      <p>Forecast unavailable right now.</p>
-    {% endif %}
-  </section>
 
   {% if main.w and (hourly or models) %}
   <section class="card" id="forecast-details" aria-label="Detailed Vail forecast">
@@ -310,6 +294,22 @@
     {% endif %}
   </section>
   {% endif %}
+
+  <section class="card" id="conditions">
+    <div class="card-head">
+      <h2>Vail · 7-day forecast</h2>
+      <span class="links">
+        <a href="{{ main.place.snow_report_url }}">Official snow report {{ icon("arrow", "tiny") }}</a>
+      </span>
+    </div>
+    {% if main.w %}
+      {{ forecast_cards(main.w.days) }}
+      <p class="small">Bars show expected snow. The percent is precipitation chance, and gusts are in mph.</p>
+
+    {% else %}
+      <p>Forecast unavailable right now.</p>
+    {% endif %}
+  </section>
 
   {% include "resort_comparison.html" %}
 
@@ -368,18 +368,6 @@
     {% include "winter_yard.html" %}
   </section>
 
-  <!-- Cameras & links -->
-  <section class="card" id="cams">
-    <div class="card-head"><h2>Cameras & links</h2></div>
-    <div class="tiles">
-      {% for p in places %}
-        <a class="tile" href="{{ p.cams_url }}">{{ icon("cam") }}<span>{{ p.name }}<small>mountain cams</small></span>{{ icon("arrow", "tiny") }}</a>
-      {% endfor %}
-      {% for label, url in links %}
-        <a class="tile alt" href="{{ url }}"><span>{{ label }}</span>{{ icon("arrow", "tiny") }}</a>
-      {% endfor %}
-    </div>
-  </section>
   {% include "vail_events.html" %}
 </main>
 
