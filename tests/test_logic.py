@@ -271,11 +271,15 @@ def test_drive_headline_prefers_denver_to_vail():
 
 def test_drive_from_airport():
     vail = {"name": "Denver to Vail", "now": 110, "usual": 100}
-    ege = {"name": "Eagle to Vail", "now": 52, "usual": 36}
+    ege = {"name": "Eagle County Regional Airport to Vail", "now": 52, "usual": 36}
+    reverse = {"name": "Vail to Eagle County Regional Airport", "now": 33, "usual": 40}
+    partial = {"name": "Eagle to Vail", "now": 28, "usual": 30}
     # no live EGE route: the usual time
-    assert drive.from_airport([vail])["now"] == "about 40 min"
+    fallback = drive.from_airport([vail, reverse, partial])
+    assert fallback["now"] == "about 40 min" and fallback["live"] is False
     # live EGE route: 52 now vs 36 usual = 16 min late -> slow
-    out = drive.from_airport([vail, ege])
+    out = drive.from_airport([vail, reverse, partial, ege])
+    assert out["live"] is True
     assert out["now"] == "52 min" and out["usual"] == "36 min" and out["slow"] is True
     # the Denver headline never picks the airport route
     assert drive.headline([vail, ege])["name"] == "Denver → Vail"

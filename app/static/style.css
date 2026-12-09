@@ -543,6 +543,12 @@ svg.chart.compact .ylab, svg.chart.compact .xlab { font-size: 15px; }
 .days { padding-top: 10px; }
 .dmeta.gusty { color: var(--amber); font-weight: 700; }
 .pill .usual { font-weight: 400; opacity: .75; }
+.ege-pill { flex-wrap: wrap; }
+.ege-pill::before { flex: 0 0 9px; }
+.ege-status, .ege-travel { display: inline-flex; align-items: center; gap: 5px; color: inherit; }
+.ege-travel { text-decoration: underline; text-underline-offset: 2px; }
+.ege-travel .icon { flex: 0 0 auto; width: .8em; height: .8em; }
+.ege-route-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .pill .travel-mobile { display: none; }
 @media (max-width: 760px) {
   .pill .travel-desktop { display: none; }

@@ -6,7 +6,7 @@
   <title>Anne’s Snow Report</title>
   <meta name="description" content="Snow, forecasts, I-70 and EGE airport status for Vail, Colorado and nearby ski areas.">
   <meta name="color-scheme" content="light dark">
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=38">
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=39">
   <link rel="icon" href="{{ url_for('static', path='icons/anne.svg') }}" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="{{ url_for('static', path='icons/anne-180.png') }}">
@@ -175,17 +175,20 @@
         </a>
       {% endif %}
 
-      {% macro ege_drive_text() -%}
-        <span class="usual travel-desktop">· {{ ege_drive.now }} to West Vail{% if ege_drive.usual %} (usually {{ ege_drive.usual }}){% endif %}</span>
-        <span class="usual travel-mobile">≈{{ ege_drive.minutes }} min to Vail</span>
-      {%- endmacro %}
-      {% if airport is none %}
-        <a class="pill grey" href="https://www.flightaware.com/live/airport/KEGE">{{ icon("plane") }} EGE status unavailable{{ ege_drive_text() }}</a>
-      {% elif airport.events %}
-        <a class="pill amber" href="#alerts">{{ icon("plane") }} EGE: FAA delay notice{{ ege_drive_text() }}</a>
-      {% else %}
-        <a class="pill green" href="https://www.flightaware.com/live/airport/KEGE">{{ icon("plane") }} EGE · no FAA delays{{ ege_drive_text() }}</a>
-      {% endif %}
+      <div class="pill ege-pill {{ 'amber' if airport and airport.events else ('grey' if airport is none else 'green') }}">
+        {% if airport is none %}
+          <a class="ege-status" href="https://www.flightaware.com/live/airport/KEGE">{{ icon("plane") }} EGE status unavailable</a>
+        {% elif airport.events %}
+          <a class="ege-status" href="#alerts">{{ icon("plane") }} EGE: FAA delay notice</a>
+        {% else %}
+          <a class="ege-status" href="https://www.flightaware.com/live/airport/KEGE">{{ icon("plane") }} EGE · no FAA delays</a>
+        {% endif %}
+        <a class="usual ege-travel" href="https://www.google.com/maps/dir/?api=1&amp;origin=Eagle+County+Regional+Airport%2C+Gypsum%2C+CO&amp;destination=West+Vail%2C+CO&amp;travelmode=driving">
+          <span class="travel-desktop">{{ ege_drive.now }} to West Vail{% if ege_drive.live %} · CDOT live{% endif %}</span>
+          <span class="travel-mobile">{% if not ege_drive.live %}≈{% endif %}{{ ege_drive.minutes }} min to Vail{% if ege_drive.live %} · live{% endif %}</span>
+          {{ icon("arrow", "tiny") }}<span class="ege-route-label">Check current drive time in Google Maps</span>
+        </a>
+      </div>
 
       {% if main.w and main.w.wind_warning %}
         <a class="pill amber" href="#conditions">{{ icon("wind") }} {{ main.w.wind_warning }}</a>

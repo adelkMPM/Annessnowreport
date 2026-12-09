@@ -22,7 +22,8 @@ USUAL_KEYS = ("typicalTravelTime", "averageTravelTime", "normalTravelTime", "his
 # Eagle County Airport (EGE, in Gypsum) to West Vail: about 35 miles on I-70.
 # Shown when CDOT has no live time for that stretch (or no key is set).
 EGE_TYPICAL_MINUTES = 40
-AIRPORT_END = re.compile(r"\b(eagle|gypsum|airport|ege)\b", re.I)
+AIRPORT_AREA = re.compile(r"\b(eagle|gypsum|airport|ege)\b", re.I)
+AIRPORT_NAME = re.compile(r"\b(airport|ege)\b", re.I)
 
 CORRIDOR = re.compile(r"\b(vail|denver|golden|c-?470|idaho springs|georgetown|silverthorne|frisco|"
                       r"copper|eisenhower|dillon|eagle|avon)\b", re.I)
@@ -82,7 +83,7 @@ def routes(data) -> list[dict]:
 
 def _is_airport_route(r) -> bool:
     n = r["name"]
-    return "vail" in n.lower() and bool(AIRPORT_END.search(n))
+    return "vail" in n.lower() and bool(AIRPORT_AREA.search(n))
 
 
 SHORT_NAMES = {"den": "Denver", "c-470": "C-470"}
@@ -116,12 +117,17 @@ def _show(r) -> dict:
 
 
 def from_airport(found: list[dict]) -> dict:
-    """EGE to (West) Vail: CDOT's live time if it has that route, else the usual time."""
-    live = [r for r in found if _is_airport_route(r)]
+    """Use a live time only if CDOT provides the airport-to-Vail trip."""
+    live = []
+    for route in found:
+        endpoints = re.split(r"\s+to\s+", route["name"], maxsplit=1, flags=re.I)
+        if len(endpoints) == 2 and AIRPORT_NAME.search(endpoints[0]) and re.match(r"(?:west\s+)?vail\b", endpoints[1], re.I):
+            live.append(route)
     if live:
-        return _show(min(live, key=lambda r: r["now"]))
+        return {**_show(min(live, key=lambda r: r["now"])), "live": True}
     return {
         "name": "EGE to West Vail",
+        "live": False,
         "now": "about " + fmt(EGE_TYPICAL_MINUTES),
         "minutes": EGE_TYPICAL_MINUTES,
         "usual": "",
