@@ -976,7 +976,7 @@
     var b = document.createElement("div");
     var cameos = familyLines[kind];
     var roll = Math.random();
-    var familyChance = cameos ? .05 : 0;
+    var familyChance = cameos ? .10 : 0;
     var isFamily = roll < familyChance;
     var pool = isFamily ? cameos : lines[kind];
     if (!isFamily && roll < familyChance + .10) pool = sharedLines;
