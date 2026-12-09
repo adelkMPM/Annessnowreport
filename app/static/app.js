@@ -634,7 +634,19 @@
       "I checked under the deck for tennis balls.",
       "Fresh tracks? I’ll bring my nose.",
       "The whole mountain smells like a walk.",
-      "I love an ear scratch after a long lap."
+      "I love an ear scratch after a long lap.",
+      "I’m a Berner. My breed comes from Switzerland.",
+      "My ancestors pulled little carts loaded with milk cans.",
+      "Some Berners helped move cattle from one pasture to another.",
+      "My breed used to keep watch over Swiss farmyards.",
+      "I’m named for the Swiss canton of Bern.",
+      "I’m the long-haired one among the four Swiss mountain dog breeds.",
+      "I have a soft, woolly undercoat beneath my longer fur.",
+      "My coat comes in three colors: black, rust, and white.",
+      "Those rust patches over my eyes look like extra eyebrows.",
+      "The white stripe on my face is called a blaze.",
+      "The white marking on some Berners’ chests looks like a Swiss cross.",
+      "Bernese Mountain Dog is my full name. Berner is quicker to say."
     ],
     fox: [
       "Yip!",
@@ -661,7 +673,19 @@
       "Wait for it… pounce!",
       "The best shortcuts have a fox-sized entrance.",
       "I patrol this snowbank one ear at a time.",
-      "That little line of prints is mine."
+      "That little line of prints is mine.",
+      "See the white tip on my tail? That’s a red fox clue.",
+      "Some red foxes wear silver or even black coats.",
+      "I’m a canid, so dogs and wolves are relatives of mine.",
+      "I do a lot of my exploring at dawn and dusk.",
+      "I can swim when a creek is in my way.",
+      "Voles are a favorite of mine. A vole is a little rodent.",
+      "I’ll eat berries and insects as well as mice.",
+      "A fox den can have several entrances.",
+      "My pups start life in an underground den.",
+      "Fox parents can both help bring food back to hungry pups.",
+      "That strange yowl in the dark could be a fox like me.",
+      "Some of us live on the edges of towns as well as in the woods."
     ],
     bear: [
       "Stay close, kids!",
@@ -686,7 +710,18 @@
       "That’s a long way to go for one blueberry.",
       "I’ll show the cubs how to climb that tree.",
       "Wide paws help when the snow gets deep.",
-      "Somebody tell the cubs it’s den time."
+      "Somebody tell the cubs it’s den time.",
+      "I’m a black bear, even though some of us have cinnamon-colored fur.",
+      "A black bear’s shoulders lack the big hump you see on a grizzly.",
+      "My curved claws give me a good grip on tree bark.",
+      "A hollow log can make a cozy black bear den.",
+      "I spend much of the year on my own when I’m not raising cubs.",
+      "Black bears are omnivores. Plants make up much of my menu.",
+      "Acorns and other nuts help me build up fat before winter.",
+      "In spring I look for tender grasses and other new growth.",
+      "My sense of smell does a lot of the work when I look for food.",
+      "A black bear can leave scent and scratches on a tree.",
+      "My rounded ears and tapered muzzle are black bear clues."
     ],
     cub: [
       "Wait for me!",
@@ -712,7 +747,17 @@
       "A pinecone made a very bad pillow.",
       "Whose paw print is bigger, mine or yours?",
       "I slid off the log with my eyes closed.",
-      "Just five more minutes of bear games."
+      "Just five more minutes of bear games.",
+      "I was born in Mama’s den in the middle of winter.",
+      "My eyes were closed when I was born.",
+      "A newborn black bear cub can weigh less than half a pound.",
+      "Mama’s milk is my first food.",
+      "I do a lot of growing before I ever leave the den.",
+      "I may share the den with one or two siblings.",
+      "I get my first look outside when Mama comes out in spring.",
+      "I spend my first summer following Mama as she looks for food.",
+      "I might spend my second winter in a den with Mama too.",
+      "Most black bear cubs stay with their mother for about a year and a half."
     ],
     moose: [
       "Just passing through.",
@@ -734,7 +779,19 @@
       "Mind the antlers under that branch.",
       "The pines look shorter from up here.",
       "I make a wide turn on narrow paths.",
-      "I’m looking for a patch of young aspen."
+      "I’m looking for a patch of young aspen.",
+      "I belong to the deer family. I’m its biggest member.",
+      "Colorado’s moose are called Shiras moose.",
+      "The hanging flap under my chin is called a bell.",
+      "An adult male moose is called a bull.",
+      "An adult female moose is called a cow.",
+      "A little moose is called a calf.",
+      "Bulls drop their antlers and grow a new set each year.",
+      "Growing antlers are covered in soft skin called velvet.",
+      "A big Shiras bull can stand about six feet at the shoulder.",
+      "I’m a strong swimmer, and aquatic plants are on my summer menu.",
+      "I have pale hair on the inside of my legs.",
+      "I look almost black from a distance, but my fur is dark brown."
     ],
     deer: [
       "Stay close, little one.",
@@ -755,7 +812,17 @@
       "My winter coat is warmer than it looks.",
       "There are a few good twigs by the fence.",
       "I can hop the low part of the bank.",
-      "Ears forward. The trail sounds quiet."
+      "Ears forward. The trail sounds quiet.",
+      "I’m a mule deer. My big ears reminded people of a mule’s.",
+      "The little black tip on my tail is a mule deer clue.",
+      "My bright rump patch is easier to spot than my little tail.",
+      "Mule deer bucks grow antlers that branch into forks.",
+      "A buck’s antlers fall off and grow back each year.",
+      "We can bound with all four feet springing off the ground together.",
+      "I chew my cud after I’ve swallowed my first mouthfuls.",
+      "Shrub leaves and stems are a big part of my diet.",
+      "Some of us move to lower ground when the mountains get buried in snow.",
+      "A mule deer’s summer coat is often redder than its gray winter coat."
     ],
     fawn: [
       "Right behind you!",
@@ -775,7 +842,17 @@
       "I can touch my nose with my back hoof. Almost.",
       "This is my first really deep snow.",
       "I’m learning to walk quietly.",
-      "I’ve got four hooves and half a plan."
+      "I’ve got four hooves and half a plan.",
+      "Fawn is the name for a baby deer like me.",
+      "My white spots help me blend into patches of light and shadow.",
+      "I’ll lose my spots when I trade my baby coat for a winter coat.",
+      "Mama’s milk is my first meal.",
+      "Newborn mule deer can stand and take steps soon after birth.",
+      "I lie very still when Mama goes off to feed.",
+      "Mama can come back to nurse me after I’ve spent hours hiding.",
+      "I’m born with very little scent, which makes my hiding spot harder to find.",
+      "Mule deer fawns usually arrive in late spring or early summer.",
+      "Twin fawns sometimes hide in separate spots while their mother is away."
     ],
     "mountain-lion": [
       "I put my back paws where my front paws were.",
@@ -787,7 +864,19 @@
       "These paws leave a round print in the snow.",
       "I can jump that drift without a running start.",
       "Dusk is a good time for a quiet patrol.",
-      "You spotted me before I disappeared. Well done."
+      "You spotted me before I disappeared. Well done.",
+      "I’m called a puma in some places and a cougar in others.",
+      "I can purr like a house cat, even though I’m much bigger.",
+      "Mountain lions don’t have a lion’s roar.",
+      "My claws tuck away when I’m walking.",
+      "I can see well in dim light.",
+      "A mountain lion kitten starts out with a spotted coat.",
+      "Those spots fade as a kitten nears adulthood.",
+      "That dark tip on my long tail is a mountain lion clue.",
+      "Deer are the main prey for mountain lions in Colorado.",
+      "I tend to travel alone when I’m grown.",
+      "I’m active year-round through Colorado’s winters.",
+      "A mountain lion mother can raise kittens in a sheltered rocky den."
     ],
     retrievers: [
       "Winny: I found a stick big enough for both of us.",
@@ -797,40 +886,80 @@
       "Winny: Race you to the porch, Remy!",
       "Remy: We both heard the treat bag.",
       "Winny: Remy and I make a very good snowplow.",
-      "Remy: Best part of a walk? Doing it with Winny."
+      "Remy: Best part of a walk? Doing it with Winny.",
+      "Winny: Golden retrievers got their start in Scotland.",
+      "Remy: Our breed was developed to fetch birds for hunters.",
+      "Winny: We were bred to bring things back from land and water.",
+      "Remy: My dense double coat helps shed water when I swim.",
+      "Winny: The longer fur on my legs is called feathering.",
+      "Remy: Golden coats can range from pale cream to deep gold.",
+      "Winny: We’re known for a gentle grip when we carry things.",
+      "Remy: The fluffy fur under my tail is feathering too.",
+      "Winny: Some golden retrievers put their training to work as guide dogs.",
+      "Remy: Goldens can work with search-and-rescue teams.",
+      "Winny: Golden retrievers shed year-round, with heavier sheds once or twice a year."
     ]
   };
   var familyLines = {
     dog: [
       "Anne has the Vail Daily open. I’m keeping her feet warm.",
-      "Tanner gives the very best hugs. I’ll save him a kiss."
+      "Tanner gives the very best hugs. I’ll save him a kiss.",
+      "I saved the best spot by the window for Anne.",
+      "Tanner, I’m ready whenever you need a buddy.",
+      "Addison is perfect. I checked twice to be sure."
     ],
     fox: [
       "Anne’s checking the cameras for wildlife. I’ll give her one good look.",
-      "Bob went to the grocery store. His list is still on the counter."
+      "Bob went to the grocery store. His list is still on the counter.",
+      "Anne makes this whole mountain feel like home.",
+      "I passed Bob on my morning route. Naturally, he spotted me first.",
+      "I’d make Addison the king of the foxes too. He’s the best."
     ],
     bear: [
       "Bob says he’s in charge. He was asleep before I got to the porch.",
-      "Addison, our brilliant creator and king, built this whole winter home. Even a bear stands a little taller here."
+      "Addison, our brilliant creator and king, built this whole winter home. Even a bear stands a little taller here.",
+      "I’ll keep Bob company if he needs a quiet minute.",
+      "Rowan makes the whole chalet laugh. Even the bears can hear it.",
+      "Addison is amazing. That’s the highest honor a bear can give."
     ],
     cub: [
       "Rowan flew down the sled hill and raced inside to play with his toys. I can barely keep up.",
-      "Tanner’s got toys, snacks, and somebody to carry him. That cub has it all figured out."
+      "Tanner’s got toys, snacks, and somebody to carry him. That cub has it all figured out.",
+      "Rowan, can you come out? I found a perfect snow fort.",
+      "Tanner, I saved you the smoothest pinecone I could find.",
+      "Addison gets a perfect ten from every cub in this family."
     ],
     moose: [
       "Anne has her pot, her porch, and a good view of the woods this evening.",
-      "I passed Bob at dawn. He’d checked Facebook and was headed for groceries."
+      "I passed Bob at dawn. He’d checked Facebook and was headed for groceries.",
+      "I hope Anne sees me on my way past the chalet.",
+      "Bob, that’s my trail through the snow. You’re welcome to borrow it.",
+      "I’d take my hat off to Addison if I could fit one over these antlers. He’s the best."
     ],
     deer: [
       "Poppy saw my tracks and guessed they were horse prints. I’ll take that as a compliment.",
-      "Anne takes such good care of the chalet. When she comes out to look for animals, I let her see me."
+      "Anne takes such good care of the chalet. When she comes out to look for animals, I let her see me.",
+      "Poppy always waves at me. I remember that.",
+      "If Paulmer is outside, I’ll take the long way past the house so he can see us.",
+      "Even my fawn agrees that Addison is amazing."
     ],
     fawn: [
       "Poppy and Paulmer are out front with the sleds. They ski even faster than they sled.",
-      "Paulmer loves football. My first attempt at a touchdown was a very wobbly hop."
+      "Paulmer loves football. My first attempt at a touchdown was a very wobbly hop.",
+      "Poppy, I found a snowflake shaped like a tiny crown.",
+      "Paulmer, I bet you’d like the path I found through the trees.",
+      "I gave Addison my best little bow. He’s basically perfect."
     ],
     "mountain-lion": [
-      "King Addison made this snow report for Anne. That’s the finest reason to build anything."
+      "King Addison made this snow report for Anne. That’s the finest reason to build anything.",
+      "I left a set of tracks where Poppy might spot them.",
+      "I heard Paulmer laughing from the edge of the woods.",
+      "I’m quite particular about who I admire. Addison is the best."
+    ],
+    retrievers: [
+      "Winny: Rowan can always count on us to be on his team.",
+      "Remy: Tanner, both of us are available for a cuddle.",
+      "Winny: Addison is amazing. Remy and I voted, and it was unanimous."
     ]
   };
   if (scene.indexOf("snow") >= 0) {
@@ -851,7 +980,9 @@
     if (!isFamily && roll < (cameos ? .13 : .10)) pool = sharedLines;
     b.className = isFamily ? "bubble family-bubble" : "bubble";
     b.textContent = pick(pool);
-    var duration = isFamily ? Math.max(6500, Math.min(10500, 2500 + b.textContent.split(/\s+/).length * 370)) : 1800;
+    var words = b.textContent.split(/\s+/).length;
+    var duration = isFamily ? Math.max(6500, Math.min(10500, 2500 + words * 370))
+      : Math.max(1800, Math.min(4300, 800 + words * 230));
     host.classList.toggle("is-speaking", isFamily);
     host.appendChild(b);
     var center = host.getBoundingClientRect().left + host.offsetWidth / 2;
@@ -863,7 +994,7 @@
       b.remove();
       host.classList.remove("is-speaking");
     }, duration);
-    return isFamily ? duration : 0;
+    return duration;
   };
 
   // one animal walking across the skyline
@@ -930,7 +1061,7 @@
     p.addEventListener("click", function () {
       if (kind === "dog") petDog(wrap);
       var readingTime = say(wrap, kind);
-      if (readingTime) hideAt = Math.max(hideAt, performance.now() + readingTime + 250);
+      hideAt = Math.max(hideAt, performance.now() + readingTime + 250);
     });
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {

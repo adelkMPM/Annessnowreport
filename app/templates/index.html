@@ -33,18 +33,18 @@
       }
     })();
   </script>
-  <script src="{{ url_for('static', path='app.js') }}?v=33" defer></script>
+  <script src="{{ url_for('static', path='app.js') }}?v=34" defer></script>
 </head>
 {% set vail_report = official_reports.get(main.place.key) %}
 {% set reported_vail_snow = vail_report.inches if vail_report else none %}
 {% set vail_24h_snow = reported_vail_snow if vail_report else (main.w.snow_24h if main.w and main.w.snow_24h_complete else none) %}
 {% set powder = main.w and reported_vail_snow is not none and reported_vail_snow|float >= 6 and 5 <= main.w.as_of.hour < 12 %}
 <body class="scene-{{ scene.name }}{% if scene.night %} night{% endif %}{% if powder %} is-powder{% endif %}"
-      data-weather="{{ main.w.scene.name if main.w else '' }}"
-      data-temp="{{ main.w.temp if main.w and main.w.temp is not none else '' }}"
+      data-weather="{{ current.scene.name if current else '' }}"
+      data-temp="{{ current.temp if current and current.temp is not none else '' }}"
       data-base-depth="{{ main.w.base_depth if main.w and main.w.base_depth is not none else '' }}"
       {% if scene.name in ("snow", "heavy-snow") or (main.w and main.w.snow_24h_complete and main.w.snow_24h >= 0.1) %}data-new-snow{% endif %}
-      data-weather-time="{{ main.w.as_of.isoformat() if main.w else '' }}"
+      data-weather-time="{{ current.as_of.isoformat() if current else '' }}"
       data-closing-date="{{ vail_closing_date }}">
 {% include "icons.html" %}
 {% include "critters.html" %}
@@ -125,21 +125,21 @@
 <header class="hero" id="top">
   <div class="hero-inner">
     {% if powder %}<p class="powder-flag">{{ icon("flake") }} Powder day!</p>{% endif %}
-    <p class="eyebrow">Vail, Colorado{% if main.w %} · {{ main.w.as_of.strftime('%a %b') }} {{ main.w.as_of.day }}, {{ main.w.as_of.strftime('%I:%M %p').lstrip('0') }}{% endif %}</p>
-    {% if main.w %}
+    <p class="eyebrow">Vail, Colorado{% if current %} · {{ current.as_of.strftime('%a %b') }} {{ current.as_of.day }}, {{ current.as_of.strftime('%I:%M %p').lstrip('0') }} MT{% endif %}</p>
+    {% if current %}
       <div class="now">
-        {{ icon(main.w.icon, "now-icon") }}
+        {{ icon(current.icon, "now-icon") }}
         <div>
-          <div class="now-temp">{{ main.w.temp }}°</div>
-          <div class="now-text">{{ main.w.text }}{% if main.w.feels is not none %} · feels like {{ main.w.feels }}°{% endif %}</div>
-          <div class="now-sub">Wind {{ main.w.wind }} mph{% if main.w.gust is not none %}, gusts {{ main.w.gust }}{% endif %}</div>
+          <div class="now-temp">{{ current.temp }}°</div>
+          <div class="now-text">{{ current.text }}{% if current.feels is not none %} · feels like {{ current.feels }}°{% endif %}</div>
+          <div class="now-sub">{% if current.wind is not none %}Wind {% if current.wind_direction %}{{ current.wind_direction }} {% endif %}{{ current.wind }} mph{% if current.gust is not none %}, gusts {{ current.gust }}{% endif %}{% endif %}{% if current.source %}{% if current.wind is not none %} · {% endif %}{{ current.source }}{% endif %}</div>
           {% if sky_preview %}
             <p class="now-sub sky-preview">Sky preview · {{ scene.name|replace('-', ' ')|capitalize }}{% if scene.night %} night{% endif %}
               <a href="{{ request.url.remove_query_params('sky') }}">Show live sky</a>
             </p>
           {% endif %}
           {% if scene.night and scene.name in ('clear', 'partly') %}<div class="now-sub moon-caption" hidden></div>{% endif %}
-          {% if main.w.sun %}
+          {% if main.w and main.w.sun %}
             <div class="now-sub sun">
               <span class="sun-times">{{ icon("clear", "tiny") }} Sunrise {{ main.w.sun.rise }} · Sunset {{ main.w.sun.set }}</span>
               <span class="sun-light"><span class="sun-light-separator" aria-hidden="true">· </span>{{ main.w.sun.daylight }} of daylight</span>

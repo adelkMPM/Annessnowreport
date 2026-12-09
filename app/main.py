@@ -31,8 +31,9 @@ mountain_report = mountain.MountainReport()
 
 
 def _setup_caches():
+    caches["vail:conditions"] = Cached("Vail Mountain conditions", 10 * 60, lambda: resort_reports.fetch_vail(client))
     for p in PLACES:
-        if p.key in resort_reports.REPORT_SOURCES:
+        if p.key != "vail" and p.key in resort_reports.REPORT_SOURCES:
             caches[f"report:{p.key}"] = Cached(f"the {p.name} snow report", 30 * 60,
                                                lambda p=p: resort_reports.fetch_report(client, p))
         caches[p.key] = Cached(f"the {p.name} forecast", 20 * 60,
@@ -156,11 +157,16 @@ async def home(request: Request, measure: str = "depth", compare: str = "", sky:
     keys = list(caches)
     results = dict(zip(keys, await asyncio.gather(*(caches[k].get() for k in keys))))
     errors = [err for key, (_, err) in results.items()
-              if err and key not in events.SOURCES and not key.startswith("report:")]
-    report_date = datetime.now(resort_reports.MOUNTAIN).date()
+              if err and key not in events.SOURCES and not key.startswith("report:") and key != "vail:conditions"]
+    now = datetime.now(resort_reports.MOUNTAIN)
+    report_date = now.date()
+    vail_feed, _ = results.get("vail:conditions", (None, None))
     official_reports = {}
     for p in PLACES:
-        report, _ = results.get(f"report:{p.key}", (None, None))
+        if p.key == "vail" and vail_feed:
+            report = vail_feed.snow
+        else:
+            report, _ = results.get(f"report:{p.key}", (None, None))
         if report and report.is_recent(report_date):
             official_reports[p.key] = report
     event_feeds = {key: results.get(key, (None, None))[0] for key in events.SOURCES}
@@ -209,7 +215,8 @@ async def home(request: Request, measure: str = "depth", compare: str = "", sky:
     i70_data = results["i70"][0] if "i70" in results else None
     drive_info = (results["drive"][0] if "drive" in results else None) or {"denver": None, "ege": drive.from_airport([])}
 
-    scene = main_w["scene"] if main_w else {"name": "cloudy", "night": False}
+    current = weather.vail_header(main_w, vail_feed.current if vail_feed else None, now)
+    scene = current["scene"] if current else {"name": "cloudy", "night": False}
     sky_preview = False
     if sky:  # preview override
         name, _, when = sky.partition("-")
@@ -221,6 +228,7 @@ async def home(request: Request, measure: str = "depth", compare: str = "", sky:
 
     return templates.TemplateResponse(request, "index.html", {
         "main": places[0],
+        "current": current,
         "comparison_periods": weather.comparison_periods(places),
         "official_reports": official_reports,
         "graph": graph,

@@ -4,6 +4,7 @@ from datetime import date, datetime, time, timedelta
 import httpx
 
 from app.places import Place
+from app.resort_reports import VailConditions
 
 OPEN_METEO = "https://api.open-meteo.com/v1/forecast"
 
@@ -39,6 +40,41 @@ def describe(code) -> tuple[str, str]:
 def scene(code, is_day=True) -> dict:
     """The page background for the current weather: {'name': 'snow', 'night': False}."""
     return {"name": SCENES[describe(code)[1]], "night": not is_day}
+
+
+def vail_icon(description: str) -> str:
+    text = description.lower()
+    if "thunder" in text:
+        return "storm"
+    if "sleet" in text or "freezing rain" in text or ("rain" in text and "snow" in text):
+        return "sleet"
+    if "blizzard" in text or ("heavy" in text and "snow" in text):
+        return "heavy-snow"
+    if "snow" in text or "flurr" in text:
+        return "snow"
+    if "rain" in text or "drizzle" in text:
+        return "rain"
+    if "fog" in text:
+        return "fog"
+    if "partly cloudy" in text or "partly sunny" in text or "mostly clear" in text or "mostly sunny" in text:
+        return "partly"
+    if text in ("clear", "sunny", "fair"):
+        return "clear"
+    return "cloudy"
+
+
+def vail_header(forecast: dict | None, resort: VailConditions | None, now: datetime) -> dict | None:
+    if not resort or not resort.is_recent(now):
+        return {**forecast, "source": "Open-Meteo estimate"} if forecast else None
+    icon = vail_icon(resort.text)
+    # Vail's weather feed doesn't include a day/night flag or sunrise and sunset.
+    night = forecast["scene"]["night"] if forecast else not 7 <= now.hour < 17
+    return {
+        "as_of": resort.as_of, "text": resort.text, "temp": resort.temp, "wind": resort.wind,
+        "wind_direction": resort.wind_direction, "feels": None, "gust": None,
+        "icon": f"{icon}-night" if night and icon in ("clear", "partly") else icon,
+        "scene": {"name": SCENES[icon], "night": night}, "source": "Vail Mountain",
+    }
 
 
 def _round(value, digits=0):

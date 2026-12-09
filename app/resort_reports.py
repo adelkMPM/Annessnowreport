@@ -1,4 +1,4 @@
-"""Pull 24-hour measurements from the resorts' public reports."""
+"""Pull current conditions and 24-hour measurements from public resort reports."""
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 import re
@@ -32,6 +32,56 @@ class ResortReport:
         return today - timedelta(days=1) <= self.reported_on <= today
 
 
+@dataclass(frozen=True)
+class VailConditions:
+    as_of: datetime
+    text: str
+    temp: int
+    wind: int | None
+    wind_direction: str
+
+    def is_recent(self, now: datetime) -> bool:
+        age = now - self.as_of
+        return -timedelta(minutes=5) <= age <= timedelta(minutes=90)
+
+
+@dataclass(frozen=True)
+class VailFeed:
+    snow: ResortReport | None
+    current: VailConditions | None
+
+
+def parse_vail_conditions(data: dict) -> VailConditions:
+    current = data["mainLocation"]["currentWeather"]
+    text = current["weatherShortDescription"].strip()
+    if not text:
+        raise ValueError("Vail weather has no condition description")
+    stamp = datetime.fromisoformat(current["date"])
+    if stamp.tzinfo is None:
+        raise ValueError("Vail weather has no time zone")
+    direction = (current.get("wind") or "").strip().upper()
+    speed = current.get("windSpeed")
+    try:
+        wind = round(float(speed))
+    except (TypeError, ValueError, OverflowError):
+        wind = None
+    return VailConditions(stamp.astimezone(MOUNTAIN), text, round(float(current["currentTempStandard"])), wind, direction)
+
+
+def parse_vail_feed(data: dict) -> VailFeed:
+    try:
+        current = parse_vail_conditions(data)
+    except (AttributeError, KeyError, TypeError, ValueError, OverflowError):
+        current = None
+    try:
+        snow = parse_epic(data)
+    except (KeyError, TypeError, ValueError):
+        snow = None
+    if current is None and snow is None:
+        raise ValueError("Vail feed has no usable condition or snow report")
+    return VailFeed(snow, current)
+
+
 def parse_epic(data: dict) -> ResortReport:
     report = data["snowReport"]
     reading = report["newSnowReadings"]["twentyFourHours"]["snowReading"]
@@ -59,11 +109,19 @@ def parse_aspen(data: dict) -> ResortReport:
     return ResortReport(published, inches=amount)
 
 
+async def fetch_epic(client: httpx.AsyncClient, key: str) -> dict:
+    response = await client.get(EPIC_WEATHER.format(EPIC_IDS[key]), timeout=8)
+    response.raise_for_status()
+    return response.json()
+
+
+async def fetch_vail(client: httpx.AsyncClient) -> VailFeed:
+    return parse_vail_feed(await fetch_epic(client, "vail"))
+
+
 async def fetch_report(client: httpx.AsyncClient, place: Place) -> ResortReport:
     if place.key in EPIC_IDS:
-        response = await client.get(EPIC_WEATHER.format(EPIC_IDS[place.key]), timeout=8)
-        response.raise_for_status()
-        return parse_epic(response.json())
+        return parse_epic(await fetch_epic(client, place.key))
     if place.key == "copper":
         response = await client.get(COPPER_REPORT, timeout=5)
         response.raise_for_status()
