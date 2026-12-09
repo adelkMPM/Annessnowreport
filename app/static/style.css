@@ -739,8 +739,8 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
   100% { opacity: 0; offset-distance: 72%; transform: rotate(5deg); }
 }
 
-/* Compact forecast and navigation for phones. */
-@media (max-width: 760px) {
+/* Compact navigation on narrow screens. */
+@media (max-width: 900px) {
   .topnav { gap: 8px; padding: calc(6px + env(safe-area-inset-top, 0px))
     max(10px, env(safe-area-inset-right, 0px)) 6px max(10px, env(safe-area-inset-left, 0px)); }
   .topnav .brand { min-width: 0; margin-right: auto; color: var(--ink); font-size: .95rem; line-height: 1.15; white-space: normal; }
@@ -761,6 +761,10 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
   .mobile-sections:not([open]) .phone-navlinks { display: none; }
   .phone-navlinks a { display: flex; align-items: center; min-height: 44px; padding-inline: 9px; border-radius: 8px; color: var(--ink); }
   .phone-navlinks a:focus, .phone-navlinks a:hover { background: var(--blue-soft); }
+}
+
+/* Compact forecast and controls for phones. */
+@media (max-width: 760px) {
   .links { flex-wrap: wrap; column-gap: 12px; row-gap: 3px; }
   .days { grid-template-columns: 1fr; gap: 5px; padding-top: 4px; }
   .day { display: grid; grid-template-columns: minmax(40px, 1.05fr) 25px minmax(62px, 1.25fr) minmax(47px, 1fr) minmax(37px, .72fr);
