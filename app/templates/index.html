@@ -6,7 +6,7 @@
   <title>The Anne Report</title>
   <meta name="description" content="Snow, forecasts, I-70 and EGE airport status for Vail, Colorado and nearby ski areas.">
   <meta name="color-scheme" content="light dark">
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=47">
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=48">
   <link rel="icon" href="{{ url_for('static', path='icons/anne.svg') }}" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="{{ url_for('static', path='icons/anne-180.png') }}">
@@ -33,7 +33,7 @@
       }
     })();
   </script>
-  <script src="{{ url_for('static', path='app.js') }}?v=35" defer></script>
+  <script src="{{ url_for('static', path='app.js') }}?v=36" defer></script>
 </head>
 {% set vail_report = official_reports.get(main.place.key) %}
 {% set reported_vail_snow = vail_report.inches if vail_report else none %}
@@ -81,9 +81,13 @@
       <div class="d-date"><div class="dname">{{ d.name }}</div><div class="dlabel">{{ d.label }}</div></div>
       <div class="day-sky">{{ icon(d.icon, "dicon") }}<span class="dtext">{{ d.text }}</span></div>
       <div class="dtemp">{{ '—' if d.high is none else (d.high|string) ~ '°' }}<span>{{ '—' if d.low is none else (d.low|string) ~ '°' }}</span></div>
-      {% if model %}
+      {% if model or d.snow is not none %}
         <div class="bar" aria-hidden="true"><div style="--snow-fill: {{ d.bar }}%"></div></div>
         <div class="dsnow">{{ d.snow }}″</div>
+      {% else %}
+        <div class="dsnow dsnow-missing"><span aria-label="Snowfall estimate unavailable">—</span></div>
+      {% endif %}
+      {% if model %}
         {% if d.chance is not none %}<div class="dmeta dchance" aria-label="{{ d.chance }} percent chance of precipitation">{{ d.chance }}%</div>{% endif %}
         {% if d.gust is not none %}<div class="dmeta dgust {% if d.gust >= 40 %}gusty{% endif %}" aria-label="Peak gust {{ d.gust }} miles per hour">{{ icon("wind", "tiny") }} {{ d.gust }}</div>{% endif %}
       {% elif d.wind is not none %}
@@ -323,6 +327,7 @@
     </div>
     <div id="forecast-source-vail" {% if not start_on_vail %}hidden{% endif %}>
       {% if vail_days %}
+        <p class="small forecast-snow-source">Snowfall and bars are Open-Meteo estimates. Conditions, temperatures, and wind are from Vail Mountain.</p>
         {{ forecast_cards(vail_days, model=false) }}
         <p class="small">{{ vail_days | length }} {{ 'day' if vail_days | length == 1 else 'days' }} available from Vail Mountain. Wind is in mph.</p>
       {% else %}

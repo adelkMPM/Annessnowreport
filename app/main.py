@@ -229,7 +229,9 @@ async def home(request: Request, measure: str = "depth", compare: str = "", sky:
     return templates.TemplateResponse(request, "index.html", {
         "main": places[0],
         "current": current,
-        "vail_days": weather.vail_days(vail_feed.forecast, report_date) if vail_feed else [],
+        "vail_days": weather.vail_days(
+            vail_feed.forecast if vail_feed else (), report_date, main_w["days"] if main_w else [],
+        ),
         "comparison_periods": weather.comparison_periods(places),
         "official_reports": official_reports,
         "graph": graph,

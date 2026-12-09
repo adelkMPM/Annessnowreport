@@ -77,13 +77,20 @@ def vail_header(forecast: dict | None, resort: VailConditions | None, now: datet
     }
 
 
-def vail_days(forecast: tuple[VailForecastDay, ...], today: date) -> list[dict]:
-    return [
-        {"name": "Today" if day.day == today else day.day.strftime("%a"),
-         "label": f"{day.day:%b} {day.day.day}", "text": day.text, "icon": vail_icon(day.text),
-         "high": day.high, "low": day.low, "wind": day.wind}
-        for day in forecast if today <= day.day < today + timedelta(days=7)
-    ]
+def vail_days(forecast: tuple[VailForecastDay, ...], today: date, model_days: list[dict]) -> list[dict]:
+    estimates = {day["date"]: day for day in model_days if day["has_snowfall"]}
+    days = []
+    for day in forecast:
+        if not today <= day.day < today + timedelta(days=7):
+            continue
+        estimate = estimates.get(day.day, {})
+        days.append({
+            "name": "Today" if day.day == today else day.day.strftime("%a"),
+            "label": f"{day.day:%b} {day.day.day}", "text": day.text, "icon": vail_icon(day.text),
+            "high": day.high, "low": day.low, "wind": day.wind,
+            "snow": estimate.get("snow"), "bar": estimate.get("bar"),
+        })
+    return days
 
 
 def _round(value, digits=0):

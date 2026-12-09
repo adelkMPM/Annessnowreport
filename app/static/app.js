@@ -976,9 +976,10 @@
     var b = document.createElement("div");
     var cameos = familyLines[kind];
     var roll = Math.random();
-    var isFamily = Boolean(cameos && roll < .03);
+    var familyChance = cameos ? .05 : 0;
+    var isFamily = roll < familyChance;
     var pool = isFamily ? cameos : lines[kind];
-    if (!isFamily && roll < (cameos ? .13 : .10)) pool = sharedLines;
+    if (!isFamily && roll < familyChance + .10) pool = sharedLines;
     b.className = isFamily ? "bubble family-bubble" : "bubble";
     b.textContent = pick(pool);
     var words = b.textContent.split(/\s+/).length;

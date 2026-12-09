@@ -350,6 +350,8 @@ main { max-width: 1100px; margin: 0 auto; padding-inline: max(16px, env(safe-are
 .bar > div { width: 100%; height: var(--snow-fill); border-radius: 8px;
   background: linear-gradient(180deg, var(--snow-top), var(--snow-base)); min-height: 0; }
 .dsnow { font-weight: 700; color: var(--blue); font-size: .95rem; }
+.dsnow-missing { color: var(--muted); }
+.forecast-snow-source { margin: 0 0 5px; }
 .dmeta { color: var(--muted); font-size: .74rem; }
 
 #history-chart { overflow-anchor: none; }
@@ -990,11 +992,11 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
   .bar > div { width: var(--snow-fill); height: 100%; }
   .dchance { grid-column: 5; grid-row: 1; }
   .dgust { grid-column: 5; grid-row: 2; white-space: nowrap; }
-  .vail-days .day { grid-template-columns: minmax(40px, .8fr) minmax(0, 1.6fr) auto minmax(25px, .45fr); }
+  .vail-days .day { grid-template-columns: minmax(38px, .7fr) minmax(0, 1.5fr) auto minmax(33px, .65fr) minmax(25px, .45fr); }
   .vail-days .day-sky { display: flex; align-items: center; gap: 4px; min-width: 0; }
   .vail-days .dicon { flex: 0 0 20px; width: 20px; height: 20px; }
   .vail-days .dtext { position: static; width: auto; height: auto; min-height: 0; clip-path: none; overflow-wrap: anywhere; }
-  .vail-days .dwind { grid-column: 4; grid-row: 1 / 3; white-space: nowrap; }
+  .vail-days .dwind { grid-column: 5; grid-row: 1 / 3; white-space: nowrap; }
   .seg a, .seg button { min-height: 44px; }
   .seg a { display: grid; place-items: center; }
   .compare-form select { max-width: 100%; min-height: 44px; font-size: 16px; }
