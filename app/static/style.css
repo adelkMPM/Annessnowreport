@@ -751,7 +751,10 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
   to { opacity: 0; transform: translate(11vw, 72px) rotate(19deg); }
 }
 .winter-slider { position: absolute; left: 27%; bottom: 24px; width: clamp(22px, 3.3vw, 32px); z-index: 2;
-  pointer-events: none; animation: slide-cub 2.65s ease-in both; }
+  padding: 0; border: 0; background: none; color: inherit; cursor: pointer; animation: slide-cub 2.65s ease-in both; }
+.winter-slider.is-speaking { animation-play-state: paused; }
+.winter-slider::after { content: ""; position: absolute; top: 50%; left: 50%; width: max(100%, 44px);
+  height: max(100%, 44px); transform: translate(-50%, -50%); }
 .winter-slider::before { content: ""; position: absolute; inset: auto 21px -3px -22px; height: 24px;
   background: radial-gradient(circle at 21% 76%, #fff 0 2px, transparent 3px),
     radial-gradient(circle at 47% 45%, #e7f7ff 0 2px, transparent 3px),

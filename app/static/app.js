@@ -370,6 +370,7 @@
   var body = document.body;
   var petCounter = document.querySelector(".winter-pet-count");
   var seasonYear = Number(localDate.year) - (Number(localDate.month) < 10 ? 1 : 0);
+  // Keep the existing season key so earlier pets still count.
   var petKey = "snow-report:dog-pets:" + seasonYear;
   var storageGet = function (key) {
     try { return window.localStorage.getItem(key); } catch (_) { return null; }
@@ -383,11 +384,14 @@
       petCounter.textContent = pets ? "Season pets: " + pets.toLocaleString() : "";
     }
   };
-  var petDog = function (host) {
+  var petAnimal = function (host) {
     pets = Math.max(pets, Number(storageGet(petKey)) || 0) + 1;
     storageSet(petKey, String(pets));
     showPets();
-    host.classList.add("petted");
+    if (host.classList.contains("dog")) {
+      host.classList.add("petted");
+      setTimeout(function () { host.classList.remove("petted"); }, 850);
+    }
     host.querySelectorAll(".pet-heart").forEach(function (heart) { heart.remove(); });
     [-23, -7, 11, 26].forEach(function (drift, i) {
       var heart = document.createElement("span");
@@ -400,7 +404,6 @@
       host.appendChild(heart);
       setTimeout(function () { heart.remove(); }, 1500);
     });
-    setTimeout(function () { host.classList.remove("petted"); }, 850);
   };
   showPets();
 
@@ -989,7 +992,8 @@
 
   var sharedLines = ["I want my cuddles!", "I wonder if Bobby and Cuddles are home?"];
 
-  var say = function (host, kind) {
+  var petAndTalk = function (host, kind) {
+    petAnimal(host);
     var previous = host.querySelector(".bubble");
     if (previous) previous.remove();
     var b = document.createElement("div");
@@ -1025,8 +1029,7 @@
     el.appendChild(drawing("tpl-" + drawingKind + "-side"));
     el.style.animationDelay = delay + "s";
     el.addEventListener("click", function () {
-      say(el, kind);
-      if (kind === "dog") petDog(el);
+      petAndTalk(el, kind);
     });
     el.addEventListener("animationend", function (e) { if (e.target === el) el.remove(); });
     hero.appendChild(el);
@@ -1083,8 +1086,7 @@
     wrap.style.left = center + "px";
     var hideAt = performance.now() + rand(5500, 8500);
     p.addEventListener("click", function () {
-      if (kind === "dog") petDog(wrap);
-      var readingTime = say(wrap, kind);
+      var readingTime = petAndTalk(wrap, kind);
       hideAt = Math.max(hideAt, performance.now() + readingTime + 250);
     });
     requestAnimationFrame(function () {
@@ -1135,12 +1137,19 @@
     if (closingDay || scene === "heavy-snow" || scene === "storm") {
       setTimeout(function () {
         if (document.hidden || hero.getBoundingClientRect().bottom <= 0) return;
-        var slide = document.createElement("div");
+        var slide = document.createElement("button");
+        slide.type = "button";
         slide.className = "winter-slider" + (closingDay ? " pond-skim" : "");
-        slide.setAttribute("aria-hidden", "true");
+        slide.setAttribute("aria-label", "Say hello to the sliding bear");
         slide.appendChild(drawing("tpl-bear-side"));
         hero.appendChild(slide);
-        setTimeout(function () { slide.remove(); }, 2800);
+        var removeSlide = setTimeout(function () { slide.remove(); }, 2800);
+        slide.addEventListener("click", function () {
+          clearTimeout(removeSlide);
+          var readingTime = petAndTalk(slide, "cub");
+          slide.classList.add("is-speaking");
+          removeSlide = setTimeout(function () { slide.remove(); }, readingTime + 250);
+        });
       }, 5700);
     }
   }
