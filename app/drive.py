@@ -19,6 +19,11 @@ NOW_KEYS = ("travelTime", "currentTravelTime", "estimatedTravelTime", "travelTim
 USUAL_KEYS = ("typicalTravelTime", "averageTravelTime", "normalTravelTime", "historicalTravelTime",
               "freeFlowTravelTime", "averageTime")
 
+# Eagle County Airport (EGE, in Gypsum) to West Vail: about 35 miles on I-70.
+# Shown when CDOT has no live time for that stretch (or no key is set).
+EGE_TYPICAL_MINUTES = 40
+AIRPORT_END = re.compile(r"\b(eagle|gypsum|airport|ege)\b", re.I)
+
 CORRIDOR = re.compile(r"\b(vail|denver|golden|c-?470|idaho springs|georgetown|silverthorne|frisco|"
                       r"copper|eisenhower|dillon|eagle|avon)\b", re.I)
 
@@ -58,9 +63,33 @@ def routes(data) -> list[dict]:
     return out
 
 
+def _is_airport_route(r) -> bool:
+    n = r["name"]
+    return "vail" in n.lower() and bool(AIRPORT_END.search(n))
+
+
+def _show(r) -> dict:
+    delay = r["now"] - r["usual"] if r["usual"] else None
+    return {
+        "name": r["name"],
+        "now": fmt(r["now"]),
+        "usual": fmt(r["usual"]) if r["usual"] else "",
+        "slow": delay is not None and delay >= 15,
+    }
+
+
+def from_airport(found: list[dict]) -> dict:
+    """EGE to (West) Vail: CDOT's live time if it has that route, else the usual time."""
+    live = [r for r in found if _is_airport_route(r)]
+    if live:
+        return _show(min(live, key=lambda r: r["now"]))
+    return {"name": "EGE to West Vail", "now": "about " + fmt(EGE_TYPICAL_MINUTES), "usual": "", "slow": False}
+
+
 def headline(found: list[dict]) -> dict | None:
     """The one route to show: Denver-area to Vail if CDOT has it, else the
     longest matching I-70 route heading west."""
+    found = [r for r in found if not _is_airport_route(r)]
     if not found:
         return None
 
@@ -69,20 +98,13 @@ def headline(found: list[dict]) -> dict | None:
         return (("vail" in n) * 4 + any(w in n for w in ("denver", "golden", "470")) * 2
                 + ("west" in n or "wb" in n), r["now"])
 
-    best = max(found, key=score)
-    delay = best["now"] - best["usual"] if best["usual"] else None
-    return {
-        "name": best["name"],
-        "now": fmt(best["now"]),
-        "usual": fmt(best["usual"]) if best["usual"] else "",
-        "slow": delay is not None and delay >= 15,
-    }
+    return _show(max(found, key=score))
 
 
-async def fetch_drive(client: httpx.AsyncClient, api_key: str) -> dict | None:
+async def fetch_drive(client: httpx.AsyncClient, api_key: str) -> dict:
     r = await client.get(FEED, params={"apiKey": api_key})
     r.raise_for_status()
     found = routes(r.json())
     if not found:
         log.warning("drive times: no I-70 routes recognized in CDOT's destinations feed")
-    return headline(found)
+    return {"denver": headline(found), "ege": from_airport(found)}

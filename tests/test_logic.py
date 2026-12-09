@@ -195,34 +195,7 @@ def test_chart_breaks_lines_at_gaps():
     assert "A &amp; B" in svg
 
 
-# ---------- best day & wind ----------
-
-def _day(d, overnight, gust=10, high=25, icon="snow", text="Snow"):
-    return {"date": d, "overnight": overnight, "gust": gust, "high": high, "icon": icon, "text": text}
-
-
-def test_best_day_powder():
-    from datetime import date, datetime
-    days = [_day(date(2026, 12, 8), 0), _day(date(2026, 12, 9), 2.0, gust=50),
-            _day(date(2026, 12, 10), 1.5, gust=10)]
-    # Wed: 2.0*10 - (50-25)*0.4 = 10;  Thu: 1.5*10 - 0 = 15 -> Thu wins
-    best = weather.best_day(days, datetime(2026, 12, 8, 7))
-    assert best["name"] == "Thursday" and best["kind"] == "powder"
-    assert best["reason"] == "1.5″ overnight, light wind"
-
-
-def test_best_day_no_powder_picks_calm_sunny_day():
-    from datetime import date, datetime
-    days = [_day(date(2026, 12, 8), 0, gust=30, icon="clear", text="Clear"),
-            _day(date(2026, 12, 9), 0.5, gust=5, icon="cloudy", text="Cloudy"),
-            _day(date(2026, 12, 10), 0, gust=12, icon="partly", text="Partly cloudy")]
-    best = weather.best_day(days, datetime(2026, 12, 8, 7))
-    assert best["name"] == "Thursday" and best["kind"] == "calm"
-    assert best["reason"] == "partly cloudy, light wind"
-    # after noon, today no longer counts
-    days[2]["gust"] = 45
-    assert weather.best_day(days[:1], datetime(2026, 12, 8, 13)) is None
-
+# ---------- wind ----------
 
 def test_wind_warning_levels():
     assert weather.wind_warning(None) is None
@@ -294,3 +267,16 @@ def test_drive_headline_prefers_denver_to_vail():
     assert (h["now"], h["usual"], h["slow"]) == ("1 hr 52 min", "1 hr 40 min", False)  # 12 min late
     found[1]["now"] = 120
     assert drive.headline(found)["slow"] is True
+
+
+def test_drive_from_airport():
+    vail = {"name": "Denver to Vail", "now": 110, "usual": 100}
+    ege = {"name": "Eagle to Vail", "now": 52, "usual": 36}
+    # no live EGE route: the usual time
+    assert drive.from_airport([vail])["now"] == "about 40 min"
+    # live EGE route: 52 now vs 36 usual = 16 min late -> slow
+    out = drive.from_airport([vail, ege])
+    assert out["now"] == "52 min" and out["usual"] == "36 min" and out["slow"] is True
+    # the Denver headline never picks the airport route
+    assert drive.headline([vail, ege])["name"] == "Denver to Vail"
+    assert drive.headline([ege]) is None

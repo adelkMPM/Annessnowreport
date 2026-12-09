@@ -107,10 +107,6 @@ def summarize(data: dict) -> dict:
     for d in days:
         d["bar"] = round(100 * d["snow"] / top)
 
-    best = best_day(days, now)
-    for d in days:
-        d["best"] = best is not None and d["date"] == best["date"]
-
     current = data["current"]
     is_day = bool(current.get("is_day", 1))
     text, icon = describe(current["weather_code"])
@@ -123,7 +119,6 @@ def summarize(data: dict) -> dict:
         "gust": _round(current.get("wind_gusts_10m")),
         "feels": _round(current.get("apparent_temperature")),
         "wind_warning": wind_warning(days[0]["gust"] if days else None),
-        "best": best,
         "text": text,
         "icon": icon,
         "scene": scene(current["weather_code"], is_day),
@@ -152,37 +147,3 @@ def wind_warning(gust) -> str | None:
         return f"Gusts to {gust} mph today: lift closures likely"
     return f"Gusts to {gust} mph today: lift holds possible"
 
-
-def best_day(days: list[dict], now: datetime) -> dict | None:
-    """Pick the best day to ski in the forecast.
-
-    Powder first: the day with the most overnight snow (at least 1"), minus a
-    penalty for strong wind and bitter cold. With no powder coming, pick the
-    calmest sunny day. Today only counts before noon.
-    """
-    options = [d for d in days if d["date"] > now.date() or now.hour < 12]
-    if not options:
-        return None
-
-    def gust(d):
-        return d["gust"] if d["gust"] is not None else 0
-
-    def powder_score(d):
-        cold = 2 if (d["high"] is not None and d["high"] < 5) else 0
-        return d["overnight"] * 10 - max(0, gust(d) - 25) * 0.4 - cold
-
-    top = max(options, key=powder_score)
-    if top["overnight"] >= 1:
-        pick, kind = top, "powder"
-        reason = f'{top["overnight"]}″ overnight'
-    else:
-        sunny = [d for d in options if d["icon"] in ("clear", "partly")] or options
-        pick = min(sunny, key=lambda d: gust(d) + abs((d["high"] or 25) - 25) * 0.3)
-        kind, reason = "calm", pick["text"].lower()
-    note = wind_note(pick["gust"])
-    return {
-        "date": pick["date"],
-        "name": "Today" if pick["date"] == now.date() else pick["date"].strftime("%A"),
-        "kind": kind,
-        "reason": f"{reason}, {note}" if note else reason,
-    }

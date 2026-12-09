@@ -6,7 +6,7 @@
   <title>Anne's Snow Report</title>
   <meta name="description" content="Snow, forecasts, I-70 and EGE airport status for Vail, Colorado and nearby ski areas.">
   <meta name="color-scheme" content="light dark">
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=7">
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=8">
   <link rel="icon" href="{{ url_for('static', path='icons/icon.svg') }}" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="{{ url_for('static', path='icons/icon-180.png') }}">
@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow Report">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#3b82f6">
-  <script src="{{ url_for('static', path='app.js') }}?v=7" defer></script>
+  <script src="{{ url_for('static', path='app.js') }}?v=8" defer></script>
 </head>
 <body class="scene-{{ scene.name }}{% if scene.night %} night{% endif %}">
 {% include "icons.html" %}
@@ -39,8 +39,7 @@
 {% macro forecast_cards(days) %}
   <div class="days">
     {% for d in days %}
-    <div class="day {% if d.snow >= 1 %}powder{% endif %}{% if d.best %} best{% endif %}">
-      {% if d.best %}<div class="star" title="Best ski day this week">★</div>{% endif %}
+    <div class="day {% if d.snow >= 1 %}powder{% endif %}">
       <div class="dname">{{ d.name }}</div>
       <div class="dlabel">{{ d.label }}</div>
       {{ icon(d.icon, "dicon") }}
@@ -58,8 +57,8 @@
 {% macro forecast_list(days) %}
   <ul class="dlist">
     {% for d in days %}
-    <li class="{% if d.snow >= 1 %}powder{% endif %}{% if d.best %} best{% endif %}">
-      <span class="lname">{{ d.name }}{% if d.best %} <span class="lstar" title="Best ski day this week">★</span>{% endif %}</span>
+    <li class="{% if d.snow >= 1 %}powder{% endif %}">
+      <span class="lname">{{ d.name }}</span>
       {{ icon(d.icon, "licon") }}
       <span class="ltemp">{{ d.high }}°<span>{{ d.low }}°</span></span>
       <span class="hbar"><span style="width: {{ d.bar }}%"></span></span>
@@ -97,12 +96,6 @@
         <div><span class="big">{{ main.w.snow_7d }}<small>″</small></span><span>last 7 days</span></div>
         <div class="accent"><span class="big">{{ main.w.snow_next_7d }}<small>″</small></span><span>expected · next 7 days</span></div>
       </div>
-      {% if main.w.best %}
-        <a class="bestday {{ main.w.best.kind }}" href="#conditions">
-          <span class="bd-star">★</span>
-          <span><b>Best ski day: {{ main.w.best.name }}</b><small>{{ main.w.best.reason }}</small></span>
-        </a>
-      {% endif %}
     {% else %}
       <h1 class="now-temp">Vail</h1>
       <p>Current conditions are unavailable right now.</p>
@@ -121,12 +114,15 @@
         <a class="pill green" href="https://www.cotrip.org/">{{ icon("road") }} I-70 open · Denver–Eagle</a>
       {% endif %}
 
+      {% macro ege_drive_text() -%}
+        <span class="usual">· {{ ege_drive.now }} to West Vail{% if ege_drive.usual %} (usually {{ ege_drive.usual }}){% endif %}</span>
+      {%- endmacro %}
       {% if airport is none %}
-        <a class="pill grey" href="https://www.flightaware.com/live/airport/KEGE">{{ icon("plane") }} EGE status unavailable</a>
+        <a class="pill grey" href="https://www.flightaware.com/live/airport/KEGE">{{ icon("plane") }} EGE status unavailable{{ ege_drive_text() }}</a>
       {% elif airport.events %}
-        <a class="pill amber" href="#alerts">{{ icon("plane") }} EGE: FAA delay notice</a>
+        <a class="pill amber" href="#alerts">{{ icon("plane") }} EGE: FAA delay notice{{ ege_drive_text() }}</a>
       {% else %}
-        <a class="pill green" href="https://www.flightaware.com/live/airport/KEGE">{{ icon("plane") }} EGE · no FAA delays</a>
+        <a class="pill green" href="https://www.flightaware.com/live/airport/KEGE">{{ icon("plane") }} EGE · no FAA delays{{ ege_drive_text() }}</a>
       {% endif %}
 
       {% if drive %}

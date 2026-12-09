@@ -118,6 +118,7 @@ async def home(request: Request, measure: str = "depth", compare: str = "", sky:
         }).replace("</", "<\\/"))
 
     i70_data = results["i70"][0] if "i70" in results else None
+    drive_info = (results["drive"][0] if "drive" in results else None) or {"denver": None, "ege": drive.from_airport([])}
 
     main_w = places[0]["w"]
     scene = main_w["scene"] if main_w else {"name": "cloudy", "night": False}
@@ -136,7 +137,8 @@ async def home(request: Request, measure: str = "depth", compare: str = "", sky:
         "measures": snow_history.MEASURES,
         "airport": results["airport"][0],
         "i70": i70_data,
-        "drive": results["drive"][0] if "drive" in results else None,
+        "drive": drive_info["denver"],
+        "ege_drive": drive_info["ege"],
         "avy": results["avalanche"][0],
         "i70_configured": bool(COTRIP_API_KEY),
         "errors": errors,
