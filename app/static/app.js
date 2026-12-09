@@ -662,20 +662,19 @@
     var wrap = document.createElement("div");
     wrap.className = "peek-wrap";
     wrap.style.left = left;
+    var mask = document.createElement("div");
+    mask.className = "peek-mask";
     var p = document.createElement("div");
     p.className = "peek " + kind;
     p.appendChild(drawing("tpl-" + kind + "-face"));
-    wrap.appendChild(p);
+    mask.appendChild(p);
+    wrap.appendChild(mask);
     card.appendChild(wrap);
     p.addEventListener("click", function () {
       if (kind === "dog") petDog(wrap);
-      // the peek window clips its contents, so the bubble gets its own holder just above it
-      var holder = document.createElement("div");
-      holder.className = "bubble-holder";
-      holder.style.left = left;
-      card.appendChild(holder);
-      say(holder, kind);
-      setTimeout(function () { holder.remove(); }, 1900);
+      var bubble = wrap.querySelector(".bubble");
+      if (bubble) bubble.remove();
+      say(wrap, kind);
     });
     requestAnimationFrame(function () { requestAnimationFrame(function () { wrap.classList.add("up"); }); });
     setTimeout(function () {
