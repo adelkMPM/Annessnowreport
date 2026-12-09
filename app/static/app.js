@@ -810,16 +810,26 @@
   }
 
   var say = function (host, kind) {
+    var previous = host.querySelector(".bubble");
+    if (previous) previous.remove();
     var b = document.createElement("div");
-    b.className = "bubble";
     var cameos = familyLines[kind];
-    b.textContent = pick(cameos && Math.random() < .03 ? cameos : lines[kind]);
+    var isFamily = Boolean(cameos && Math.random() < .03);
+    b.className = isFamily ? "bubble family-bubble" : "bubble";
+    b.textContent = pick(isFamily ? cameos : lines[kind]);
+    var duration = isFamily ? Math.max(6500, Math.min(10500, 2500 + b.textContent.split(/\s+/).length * 370)) : 1800;
+    host.classList.toggle("is-speaking", isFamily);
     host.appendChild(b);
     var center = host.getBoundingClientRect().left + host.offsetWidth / 2;
     var halfWidth = b.offsetWidth / 2;
     var offset = Math.max(8 + halfWidth - center, Math.min(0, window.innerWidth - 8 - halfWidth - center));
     b.style.setProperty("--bubble-offset", offset + "px");
-    setTimeout(function () { b.remove(); }, 1800);
+    setTimeout(function () {
+      if (b.parentNode !== host) return;
+      b.remove();
+      host.classList.remove("is-speaking");
+    }, duration);
+    return isFamily ? duration : 0;
   };
 
   // one animal walking across the skyline
@@ -829,8 +839,6 @@
     el.appendChild(drawing("tpl-" + drawingKind + "-side"));
     el.style.animationDelay = delay + "s";
     el.addEventListener("click", function () {
-      var old = el.querySelector(".bubble");
-      if (old) old.remove();
       say(el, kind);
       if (kind === "dog") petDog(el);
     });
@@ -884,11 +892,11 @@
     var inset = wrap.offsetWidth / 2 + 4;
     var center = Math.max(inset, Math.min(card.clientWidth - inset, card.clientWidth * parseFloat(left) / 100));
     wrap.style.left = center + "px";
+    var hideAt = performance.now() + rand(5500, 8500);
     p.addEventListener("click", function () {
       if (kind === "dog") petDog(wrap);
-      var bubble = wrap.querySelector(".bubble");
-      if (bubble) bubble.remove();
-      say(wrap, kind);
+      var readingTime = say(wrap, kind);
+      if (readingTime) hideAt = Math.max(hideAt, performance.now() + readingTime + 250);
     });
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
@@ -896,11 +904,17 @@
         mask.inert = false;
       });
     });
-    setTimeout(function () {
+    function lowerPeek() {
+      var remaining = hideAt - performance.now();
+      if (remaining > 0) {
+        setTimeout(lowerPeek, remaining);
+        return;
+      }
       wrap.classList.remove("up");
       mask.inert = true;
       setTimeout(function () { wrap.remove(); }, 800);
-    }, rand(5500, 8500));
+    }
+    setTimeout(lowerPeek, hideAt - performance.now());
     return true;
   };
 
@@ -951,11 +965,16 @@
     setTimeout(function () { trot(); nextTrot(); }, rand(2500, 6000));
     setTimeout(function () { if (!peek()) setTimeout(peek, 8000); nextPeek(); }, rand(9000, 16000));
   }
-  var brand = document.querySelector(".brand");
-  if (brand) brand.addEventListener("click", function (e) {
-    e.preventDefault();
+  var animalButton = document.querySelector(".brand-animal");
+  if (animalButton) animalButton.addEventListener("click", function () {
     window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
     if (!reduceMotion) trot();
+  });
+  var refreshLink = document.querySelector(".brand-name");
+  if (refreshLink) refreshLink.addEventListener("click", function (event) {
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    window.location.reload();
   });
   // for testing: window.snowCritters.trot() / .peek()
   window.snowCritters = { trot: trot, peek: peek };

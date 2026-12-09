@@ -6,7 +6,7 @@
   <title>Anne’s Snow Report</title>
   <meta name="description" content="Snow, forecasts, I-70 and EGE airport status for Vail, Colorado and nearby ski areas.">
   <meta name="color-scheme" content="light dark">
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=40">
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=42">
   <link rel="icon" href="{{ url_for('static', path='icons/anne.svg') }}" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="{{ url_for('static', path='icons/anne-180.png') }}">
@@ -36,7 +36,7 @@
       }
     })();
   </script>
-  <script src="{{ url_for('static', path='app.js') }}?v=26" defer></script>
+  <script src="{{ url_for('static', path='app.js') }}?v=28" defer></script>
 </head>
 {% set vail_report = official_reports.get(main.place.key) %}
 {% set reported_vail_snow = vail_report.inches if vail_report else none %}
@@ -103,10 +103,14 @@
 {% endmacro %}
 
 <nav class="topnav" aria-label="Main navigation">
-  <a class="brand" href="#top" aria-label="Anne's Snow Report" title="Tap to bring out an animal">
-    <img class="brand-mark" src="{{ url_for('static', path='icons/anne.svg') }}" width="44" height="44" alt="">
-    <span class="brand-name"><span class="brand-anne">Anne’s</span><span class="brand-report">Snow Report</span></span>
-  </a>
+  <div class="brand">
+    <button class="brand-animal" type="button" aria-label="Bring out an animal" title="Bring out an animal">
+      <img class="brand-mark" src="{{ url_for('static', path='icons/anne.svg') }}" width="44" height="44" alt="">
+    </button>
+    <a class="brand-name" href="{{ request.url }}" aria-label="Refresh Anne’s Snow Report" title="Refresh snow report">
+      <span class="brand-anne">Anne’s</span><span class="brand-report">Snow Report</span>
+    </a>
+  </div>
   <div class="navlinks">{{ section_links() }}</div>
   <details class="mobile-sections">
     <summary>Sections</summary>
