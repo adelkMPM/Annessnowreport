@@ -23,6 +23,7 @@ COPPER_SNOW = re.compile(r"^24 Hour Total:[ \t]*(\d+(?:\.\d+)?)[ \t]+inch(?:es)?
 class ResortReport:
     reported_on: date
     inches: str
+    season_inches: float | None = None
 
     @property
     def date_label(self) -> str:
@@ -127,7 +128,13 @@ def parse_epic(data: dict) -> ResortReport:
     timestamp = datetime.fromisoformat(report["reportDateTimeAsDate"])
     if timestamp.tzinfo is None:
         timestamp = timestamp.replace(tzinfo=MOUNTAIN)
-    return ResortReport(timestamp.astimezone(MOUNTAIN).date(), inches=amount[1])
+    season = report.get("seasonSnowfall")
+    season_reading = season.get("snowReading") if isinstance(season, dict) else None
+    season_amount = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*in\s*", season_reading, re.I) if isinstance(season_reading, str) else None
+    return ResortReport(
+        timestamp.astimezone(MOUNTAIN).date(), inches=amount[1],
+        season_inches=float(season_amount[1]) if season_amount else None,
+    )
 
 
 def parse_copper(text: str) -> ResortReport:

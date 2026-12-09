@@ -1227,6 +1227,7 @@
     sky.toggleAttribute("data-alert-flurries", newSky.hasAttribute("data-alert-flurries"));
     if (weatherChanged) updatePrecipitation();
     if (nightChanged) updateContents(".ridge-chalet-art");
+    else updateContents(".chalet-roof-snow");
 
     updateContents(".hero-inner");
     updateWeatherEffects();
@@ -1321,26 +1322,31 @@
   }
 
   var cameraSection = document.getElementById("mountain-cameras");
-  var snowStakeViewer = document.getElementById("snow-stake-viewer");
-  if (cameraSection && snowStakeViewer && typeof snowStakeViewer.showModal === "function") {
-    var snowStakePhoto = snowStakeViewer.querySelector("img");
-    var snowStakeLinkTop;
+  var cameraViewer = document.getElementById("camera-snapshot-viewer");
+  if (cameraSection && cameraViewer && typeof cameraViewer.showModal === "function") {
+    var cameraPhoto = cameraViewer.querySelector("img");
+    var cameraTitle = cameraViewer.querySelector("h2");
+    var cameraLinkId;
+    var cameraLinkTop;
     cameraSection.addEventListener("click", function (event) {
-      var link = event.target.closest("[data-snow-stake-photo]");
+      var link = event.target.closest("[data-camera-photo]");
       if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      snowStakeLinkTop = link.getBoundingClientRect().top;
-      snowStakePhoto.src = link.href;
-      snowStakeViewer.showModal();
+      cameraLinkId = link.id;
+      cameraLinkTop = link.getBoundingClientRect().top;
+      cameraTitle.textContent = link.dataset.cameraPhoto;
+      cameraPhoto.alt = "Enlarged snapshot from " + link.dataset.cameraPhoto;
+      cameraPhoto.src = link.href;
+      cameraViewer.showModal();
     });
-    snowStakeViewer.addEventListener("click", function (event) {
-      if (event.target === snowStakeViewer) snowStakeViewer.close();
+    cameraViewer.addEventListener("click", function (event) {
+      if (event.target === cameraViewer) cameraViewer.close();
     });
-    snowStakeViewer.addEventListener("close", function () {
-      snowStakePhoto.removeAttribute("src");
-      var link = document.getElementById("snow-stake-photo-link");
+    cameraViewer.addEventListener("close", function () {
+      cameraPhoto.removeAttribute("src");
+      var link = document.getElementById(cameraLinkId);
       if (!link) return;
-      var shift = link.getBoundingClientRect().top - snowStakeLinkTop;
+      var shift = link.getBoundingClientRect().top - cameraLinkTop;
       if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: "instant" });
       link.focus({ preventScroll: true });
     });

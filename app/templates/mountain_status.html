@@ -7,22 +7,18 @@
     {% for camera in mountain.cameras %}
     {% set snapshot_url = url_for('mountain_camera', key=camera.key, version=camera.version) if camera.version else none %}
     <figure>
-      {% if snapshot_url %}
-      <img class="mountain-camera-frame" src="{{ snapshot_url }}"
-           alt="Vail webcam view from {{ camera.name }}" loading="{{ 'eager' if loop.first else 'lazy' }}" decoding="async">
-      {% else %}
-      <div class="mountain-camera-frame mountain-camera-empty">Snapshot unavailable</div>
-      {% endif %}
       <figcaption>
-        <strong>
-          {% if camera.key == 'snow-stake' %}
-          <a id="snow-stake-photo-link" href="{{ snapshot_url or camera.live_url }}" target="_blank" rel="noopener"
-             {% if snapshot_url %}data-snow-stake-photo aria-haspopup="dialog"{% endif %}
-             aria-label="{{ camera.name }}, {{ 'enlarge snapshot' if snapshot_url else 'open live camera in a new tab' }}">{{ camera.name }}</a>
-          {% else %}
-          {{ camera.name }}
-          {% endif %}
-        </strong>
+        {% if snapshot_url %}
+        <a id="camera-photo-{{ camera.key }}" href="{{ snapshot_url }}" target="_blank" rel="noopener"
+           data-camera-photo="{{ camera.name }}" aria-haspopup="dialog" aria-label="Enlarge {{ camera.name }} snapshot">
+          <img class="mountain-camera-frame" src="{{ snapshot_url }}" alt=""
+               loading="{{ 'eager' if loop.first else 'lazy' }}" decoding="async">
+          <span><strong>{{ camera.name }}</strong></span>
+        </a>
+        {% else %}
+        <div class="mountain-camera-frame mountain-camera-empty">Snapshot unavailable</div>
+        <span><strong><a href="{{ camera.live_url }}" target="_blank" rel="noopener">{{ camera.name }}</a></strong></span>
+        {% endif %}
         {% if camera.time %}
         <span class="small">{{ 'Last available snapshot' if camera.stale else 'Snapshot' }} · <time datetime="{{ camera.time }}">{{ camera.when }}</time></span>
         {% endif %}

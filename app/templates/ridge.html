@@ -84,7 +84,7 @@
     <ellipse class="chalet-ground-shadow" cx="74" cy="9.5" rx="74" ry="5"/>
     <ellipse class="chalet-light-on-snow" cx="90" cy="9.5" rx="59" ry="7" fill="url(#ridge-chalet-glow)"/>
     <svg class="ridge-chalet-art" x="0" y="-88" width="150" height="101"
-         viewBox="0 250 1050 555" preserveAspectRatio="none">
+         viewBox="0 250 1050 555" preserveAspectRatio="none" overflow="visible">
       <defs>
         <!-- Follow the roof, deck, and snowy foot of the supplied illustration. -->
         <clipPath id="chalet-outline">
@@ -110,6 +110,34 @@
       </defs>
       <image href="{{ url_for('static', path='chalet-illustration.webp') }}"
              width="1152" height="864" clip-path="url(#chalet-outline)"{% if not scene.night %} filter="url(#chalet-daylight)"{% endif %}/>
+      {# Scale the preview's accumulation curve to the chalet illustration.
+         Fall back to the History estimate if the resort omits its season total. #}
+      {% set reported_season = vail_report.season_inches if vail_report else none %}
+      {% set season_total = reported_season if reported_season is not none else (season.new_snow if season else 0) %}
+      {% set season_inches = [[season_total, 0]|max, 300]|min %}
+      {% set fresh_inches = [[reported_vail_snow|float, 0]|max, 24]|min %}
+      {% set settled = 1 + 18 * (season_inches / 300) ** 0.78 if season_inches else 0 %}
+      {% set powder = 1 + 9 * (fresh_inches / 24) ** 0.75 if fresh_inches else 0 %}
+      {% set depth = 2.62 * (settled + powder) %}
+      {% macro roof_top(y, factor) -%}{{ (y - depth * factor)|round(2) }}{%- endmacro %}
+      <g class="chalet-roof-snow">
+        {% if depth %}
+        <linearGradient id="chalet-roof-snow-tone" x2="0" y2="1">
+          <stop stop-color="{{ '#fbfdff' if fresh_inches else '#f6fbff' }}"/>
+          <stop offset=".62" stop-color="#e2edf5"/>
+          <stop offset="1" stop-color="#bacfdc"/>
+        </linearGradient>
+        <path fill="url(#chalet-roof-snow-tone)"
+              d="M0 {{ roof_top(544, 0.54) }}
+                 C110 {{ roof_top(501, 0.85) }} 180 {{ roof_top(473, 1.08) }} 250 {{ roof_top(446, 0.94) }}
+                 S433 {{ roof_top(374, 1.04) }} 510 {{ roof_top(343, 0.87) }}
+                 S651 {{ roof_top(288, 1.06) }} 715 {{ roof_top(263, 1.1) }}
+                 Q721 {{ roof_top(260, 1.1) }} 727 {{ roof_top(265, 1.04) }}
+                 C779 {{ roof_top(308, 0.95) }} 828 {{ roof_top(349, 1.05) }} 878 {{ roof_top(390, 0.87) }}
+                 S977 {{ roof_top(472, 0.82) }} 1030 {{ roof_top(520, 0.52) }}
+                 L1030 525 727 270 Q721 265 715 268 L0 549Z"/>
+        {% endif %}
+      </g>
     </svg>
   </g>
   <path class="ridge-footpath" d="M0 252C126 251 283 239 421 246S623 253 778 249 1012 242 1142 247 1312 254 1440 245" fill="none" stroke="none"/>

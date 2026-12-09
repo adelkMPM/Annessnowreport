@@ -33,7 +33,7 @@
       }
     })();
   </script>
-  <script src="{{ url_for('static', path='app.js') }}?v=40" defer></script>
+  <script src="{{ url_for('static', path='app.js') }}?v=41" defer></script>
 </head>
 {% set vail_report = official_reports.get(main.place.key) %}
 {% set reported_vail_snow = vail_report.inches if vail_report else none %}
@@ -396,12 +396,12 @@
   {% include "vail_events.html" %}
 </main>
 
-<dialog class="snow-stake-viewer" id="snow-stake-viewer" aria-labelledby="snow-stake-viewer-title">
+<dialog class="snow-stake-viewer" id="camera-snapshot-viewer" aria-labelledby="camera-snapshot-viewer-title">
   <div class="snow-stake-viewer-head">
-    <h2 id="snow-stake-viewer-title">Snow Stake Summit</h2>
+    <h2 id="camera-snapshot-viewer-title">Mountain camera snapshot</h2>
     <form method="dialog"><button type="submit" autofocus>Close photo</button></form>
   </div>
-  <img alt="Enlarged snapshot from the Snow Stake Summit camera" decoding="async">
+  <img alt="" decoding="async">
 </dialog>
 
 <footer>
