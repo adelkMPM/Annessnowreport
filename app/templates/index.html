@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Anne’s Snow Report</title>
+  <title>The Anne Report</title>
   <meta name="description" content="Snow, forecasts, I-70 and EGE airport status for Vail, Colorado and nearby ski areas.">
   <meta name="color-scheme" content="light dark">
   <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=43">
@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="{{ url_for('static', path='icons/anne-180.png') }}">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Anne’s Snow Report">
+  <meta name="apple-mobile-web-app-title" content="The Anne Report">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#214a6b">
   <script>
@@ -105,8 +105,8 @@
     <button class="brand-animal" type="button" aria-label="Bring out an animal" title="Bring out an animal">
       <img class="brand-mark" src="{{ url_for('static', path='icons/anne.svg') }}" width="44" height="44" alt="">
     </button>
-    <a class="brand-name" href="{{ request.url }}" aria-label="Refresh Anne’s Snow Report" title="Refresh snow report">
-      <span class="brand-anne">Anne’s</span><span class="brand-report">Snow Report</span>
+    <a class="brand-name" href="{{ request.url }}" aria-label="Refresh The Anne Report" title="Refresh The Anne Report">
+      <span class="brand-anne">The Anne</span> <span class="brand-report">Report</span>
     </a>
   </div>
   <div class="navlinks">{{ section_links() }}</div>
