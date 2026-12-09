@@ -6,6 +6,13 @@
   font-weight: 500;
   font-display: swap;
 }
+@font-face {
+  font-family: "Baskervville";
+  src: url("fonts/baskervville-500-italic-latin.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+}
 :root {
   --nav-clearance: calc(66px + env(safe-area-inset-top, 0px));
   --ink: #0f172a;
@@ -184,14 +191,22 @@ main h2, main h3, .section-title,
 .brand-name:hover { color: var(--ink); text-decoration: none; }
 .brand :is(.brand-animal, .brand-name):focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 .brand-mark { display: block; width: 44px; height: 44px; flex: 0 0 auto; }
-.brand-name { display: grid; align-content: center; gap: 3px; min-height: 44px; color: var(--ink); border-radius: 4px; }
+.brand-name { display: grid; align-content: center; gap: 4px; min-height: 44px; color: var(--ink); border-radius: 4px; }
+.brand-line {
+  display: flex; align-items: baseline; gap: .33rem;
+  font-family: "Baskervville", Georgia, serif; font-weight: 500; line-height: 1;
+}
+.brand-the { font-size: 1.02rem; }
 .brand-anne {
-  font-family: Georgia, "Times New Roman", serif; font-size: 1.8rem;
-  font-style: italic; font-weight: 700; line-height: .98; letter-spacing: -.045em;
+  font-size: 2.2rem; font-style: italic; letter-spacing: -.045em;
 }
 .brand-report {
-  font-size: .64rem; font-weight: 750; line-height: 1; letter-spacing: .14em;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .33rem;
+  font-size: .63rem; font-weight: 700; line-height: 1; letter-spacing: .22em;
   text-transform: uppercase; color: var(--muted);
+}
+.brand-report::before, .brand-report::after {
+  content: ""; height: 1px; background: color-mix(in srgb, var(--muted) 32%, transparent);
 }
 .topnav .mobile-sections { display: none; }
 .navlinks { display: flex; gap: 4px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
@@ -935,8 +950,7 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
   }
   .topnav .brand { gap: 8px; margin-right: auto; }
   .brand-mark { width: 46px; height: 46px; }
-  .brand-anne { font-size: 1.78rem; }
-  .brand-report { font-size: .66rem; }
+  .brand-anne { font-size: 2.05rem; }
   .topnav .navlinks { display: none; }
   .topnav .mobile-sections { display: block; }
   .mobile-sections summary { display: inline-flex; align-items: center; justify-content: center;
