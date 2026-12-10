@@ -929,7 +929,13 @@
       "Bob says he’s making a quick grocery run. I’ve heard that one before.",
       "Tanner, I heard the word snack. Do you need backup?",
       "Rowan made me a bed out of the couch cushions. I’m trying to look surprised.",
-      "Addison gave me the best job in Vail. So far I’ve been paid exclusively in compliments, which seems fair."
+      "Addison gave me the best job in Vail. So far I’ve been paid exclusively in compliments, which seems fair.",
+      "Paulmer said, ‘Bro, go deep.’ I ran to the kitchen. That’s where Uncle Chainsaw keeps the good snacks.",
+      "Paulmer’s ten and already throws a tighter spiral than I can chase. Uncle Chainsaw says I still get full marks for effort.",
+      "Paulmer and Uncle Chainsaw went outside to throw the football. I came too, in my official capacity as the reason they needed a second ball.",
+      "Poppy’s eight, she’s already an excellent rider, and she gave me three instructions before I got both ears up.",
+      "Rowan said he could outrun me to the porch. I’m still trying to figure out when he started.",
+      "Tanner wanted a ball, then a hug, then the ball during the hug. We got there in the end."
     ],
     fox: [
       "Anne’s checking the cameras for wildlife. I’ll give her one good look.",
@@ -941,7 +947,13 @@
       "Bob brought everything home from the store except the thing he went for. I respect his commitment to the side quest.",
       "Poppy waved at me from the sled hill. I waved back, but my tail does all the work.",
       "Paulmer asked if I could play receiver. I said only if the ball is made of chicken.",
-      "Addison built a site where the wildlife gets the last word. A perfect system, if you ask the wildlife."
+      "Addison built a site where the wildlife gets the last word. A perfect system, if you ask the wildlife.",
+      "Paulmer called a play and said, ‘Bro, trust me.’ Uncle Chainsaw did. I was rooting for both of them from behind the woodpile.",
+      "Paulmer can get a Notre Dame cheer going with two people and one reluctant fox. Uncle Chainsaw gets considerably louder than the fox.",
+      "Paulmer caught a pass right at the porch step. Uncle Chainsaw called it a touchdown. Paws were down, I’d have let it stand.",
+      "Poppy put her dolls in a neat row and told me where to sit. Nothing about her instructions suggested it was optional.",
+      "Rowan spotted my footprints, guessed where I’d gone, then beat me there. I really need to start covering my tracks.",
+      "Tanner announced that his ball had rolled away. I heard the announcement from two snowbanks over."
     ],
     bear: [
       "Bob says he’s in charge. He was asleep before I got to the porch.",
@@ -953,7 +965,13 @@
       "Bob says he can sleep through anything. I’ve been asked to stop treating that as a challenge.",
       "Paulmer showed me a touchdown dance. Mine takes up considerably more driveway.",
       "Rowan called me the biggest thing on the sled hill. I’d like that in writing.",
-      "Addison is the best. I put it in my annual report, right above the section on berries."
+      "Addison is the best. I put it in my annual report, right above the section on berries.",
+      "Paulmer said he and Uncle Chainsaw needed a short halftime break. I offered my expertise in taking really long ones.",
+      "Paulmer asked if bears root for Notre Dame. I do when he and Uncle Chainsaw save me a seat.",
+      "Poppy said Uncle Chainsaw is the best uncle ever. Her dolls nodded. I’m pretty sure she arranged that vote.",
+      "Poppy told me to move two steps left for her pretend horse show. By the third round I was taking direction beautifully.",
+      "Rowan made up a joke while racing up the steps. I got the joke about three steps after he’d already told another one.",
+      "Tanner let out a roar, then gave me a kiss. That’s a move I’ve never seen at bear practice."
     ],
     cub: [
       "Rowan flew down the sled hill and raced inside to play with his toys. I can barely keep up.",
@@ -965,7 +983,13 @@
       "Rowan gave me a tour of the toy bin. I’m looking into moving in.",
       "Poppy says a good sled run ends with a giggle. Mine usually starts with one.",
       "Paulmer named my snow fort after a football stadium. We’re still negotiating the snack prices.",
-      "Addison is amazing. He made me a bear with a whole website and zero chores."
+      "Addison is amazing. He made me a bear with a whole website and zero chores.",
+      "Paulmer taught me to tuck the football and run. Uncle Chainsaw had to explain that tucking myself into a snowbank was a different play.",
+      "Paulmer says ‘bro’ when he’s about to try something great. Uncle Chainsaw usually says it right back when Paulmer pulls it off.",
+      "Paulmer drew a play in the snow for Uncle Chainsaw. I put a paw right in the middle and was promoted to offensive line.",
+      "Poppy gave Uncle Chainsaw a front-row seat for her doll show. Being her favorite uncle has excellent perks.",
+      "Rowan drove his toy truck across my snow fort. He’d already built a detour before I could object.",
+      "Tanner hugged me with one arm and held his ball with the other. At two, he’s already figured out his priorities."
     ],
     moose: [
       "Anne has her pot, her porch, and a good view of the woods this evening.",
@@ -977,7 +1001,13 @@
       "Bob thinks he gets up early. We could settle that with a 5 a.m. appointment he’d probably keep.",
       "Poppy asked if I’m related to a horse. I’ll ask the next one if it wants to claim me.",
       "Rowan took one look at my stride and challenged me to a race. Small fellow, huge confidence.",
-      "Addison is the best. That’s a big statement from someone who can see over nearly everybody."
+      "Addison is the best. That’s a big statement from someone who can see over nearly everybody.",
+      "Paulmer says Uncle Chainsaw is his favorite teammate. I offered to give them a height advantage and was immediately asked to play defense.",
+      "Paulmer told me Notre Dame could use my reach. Uncle Chainsaw pointed out that antlers technically don’t count as hands.",
+      "Paulmer ran a route around my tracks and Uncle Chainsaw hit him right on the turn. From up here it looked like they’d practiced that one.",
+      "Poppy gave me excellent directions to the imaginary stables. I followed every one except the bit about fitting through the door.",
+      "Rowan was in a great mood when he challenged me to race. He was in an even better mood while I was still getting my legs organized.",
+      "Tanner yelled ‘BALL!’ and I ducked. Then I looked down and saw he just wanted to show it to me."
     ],
     deer: [
       "Poppy saw my tracks and guessed they were horse prints. I’ll take that as a compliment.",
@@ -989,7 +1019,13 @@
       "Bob said I could use the yard if I kept an eye on the house. I think I just became part of the neighborhood watch.",
       "Poppy says she can tell me apart from the other deer. It’s nice to be recognized for something besides eating shrubs.",
       "Tanner blew me a kiss through the window. I stood very still so it wouldn’t miss.",
-      "Addison is wonderful. He put the deer in the snow report, and now people watch for us first."
+      "Addison is wonderful. He put the deer in the snow report, and now people watch for us first.",
+      "Paulmer’s got quick feet on the football field. Uncle Chainsaw is the only one who can yell ‘Great catch!’ before Paulmer even comes down.",
+      "Paulmer and Uncle Chainsaw had a Notre Dame game on inside. I knew something good had happened when I saw both of them jump off the couch.",
+      "Poppy rides so confidently that even my fawn believes she could teach us. I’m waiting to see what Poppy assigns for homework.",
+      "Poppy put Uncle Chainsaw in charge of snacks at her doll tea party. Apparently the best uncle ever still gets a job.",
+      "Rowan’s Spider-Man impression fooled my fawn. I checked the trees for webs just to be safe.",
+      "Tanner was furious about his missing ball, then delighted to find it under his own arm. We both needed a little hug after that."
     ],
     buck: [
       "I slowed down by the chalet so Anne could get a good look.",
@@ -997,7 +1033,13 @@
       "Addison is the best. I’ll give him a nod once I’m clear of this branch.",
       "Paulmer says my antlers would make great goalposts. I’d like to discuss where the kicker stands.",
       "Anne can spot me through two trees and a snow squall. The hat would probably be overkill.",
-      "Addison’s site makes my antlers look terrific. He’s the best, and I say that as someone with a lot of angles."
+      "Addison’s site makes my antlers look terrific. He’s the best, and I say that as someone with a lot of angles.",
+      "Paulmer called me ‘bro’ and asked me to stand still for a field goal. Uncle Chainsaw moved me out of kicking range. Excellent uncle instincts.",
+      "Paulmer asked Uncle Chainsaw to practice one more catch. They said that six catches ago. I hope they say it again.",
+      "Paulmer’s ten and he already knows how to make a defender miss. I tried keeping up and nearly took a branch home in my antlers.",
+      "Poppy can manage a horse, a whole doll collection, and Uncle Chainsaw’s marching orders before breakfast. I can manage one of those things on a good day.",
+      "Rowan heard a truck go past and guessed what kind it was before I could even get my head up.",
+      "Tanner kissed my nose through the window. Then he got upset that my antlers wouldn’t fit through it. Fair enough."
     ],
     fawn: [
       "Poppy and Paulmer are out front with the sleds. They ski even faster than they sled.",
@@ -1009,7 +1051,13 @@
       "Paulmer taught me to say hut, hut, hike. I perk up at hut. It’s a very cozy word.",
       "Rowan told me his toy animals have names. I’m still waiting to hear mine.",
       "Tanner offered me a hug. My ears got there first.",
-      "Addison makes the snow report feel like home. I give it five stars and a happy little hop."
+      "Addison makes the snow report feel like home. I give it five stars and a happy little hop.",
+      "Paulmer showed me how to catch with soft hands. Uncle Chainsaw gently reminded him that we were working with hooves.",
+      "Paulmer said, ‘Bro, that was a good catch.’ I’d caught a snowflake. Uncle Chainsaw said a catch was a catch.",
+      "Poppy asked Uncle Chainsaw to watch her ride, then explained exactly where to stand so he’d have the best view. She thinks of everything.",
+      "Poppy remembered the names of every doll in the room and asked me to remember just one. I’m practicing.",
+      "Rowan sprinted by with his Spider-Man arms out. I tried it too and discovered that four arms is too many to organize.",
+      "Tanner told me I could play with his ball. We had a brief disagreement about the definition of ‘play.’ He was very sweet about it afterward."
     ],
     "mountain-lion": [
       "King Addison made this snow report for Anne. That’s the finest reason to build anything.",
@@ -1019,7 +1067,13 @@
       "Anne studies the camera feed with the patience of a mountain lion. That’s an unusually high compliment.",
       "Bob called himself king of the house. I checked the yard and granted him the indoors.",
       "Rowan ran through the snow without making a single quiet step. I’ve never seen stealth attempted with that much enthusiasm.",
-      "Addison is extraordinary. I’d put his name on a peak if the humans would leave me a ladder."
+      "Addison is extraordinary. I’d put his name on a peak if the humans would leave me a ladder.",
+      "Paulmer reads a football play before it happens. I was impressed. Uncle Chainsaw was already halfway through saying ‘I told you he’d catch it.’",
+      "Paulmer’s game-day uniform is Notre Dame gear and a steady stream of ‘bro.’ Uncle Chainsaw knows exactly which ‘bro’ means the team just scored.",
+      "Paulmer and Uncle Chainsaw came out to practice routes. I took notes. Few ten-year-olds make a mountain lion reconsider his footwork.",
+      "Poppy gave me one look and I sat down. I understand why her dolls pay such close attention.",
+      "Rowan said he had Spider-Man speed. I laughed until I realized I’d been talking to the spot where he used to be.",
+      "Tanner is two and can out-roar me when the ball goes under the sofa. He gives much better hugs than I do, too."
     ],
     retrievers: [
       "Winny: Rowan can always count on us to be on his team.",
@@ -1027,7 +1081,13 @@
       "Winny: Addison is amazing. Remy and I voted, and it was unanimous.",
       "Winny: Anne turned on the mountain cameras. Remy and I would like to know when she plans to turn them toward the couch.",
       "Remy: Tanner does excellent hugs. Winny and I will each need to run our own quality check.",
-      "Winny: Addison is perfect. Remy: I had a longer speech, but that about covers it."
+      "Winny: Addison is perfect. Remy: I had a longer speech, but that about covers it.",
+      "Winny: Paulmer yelled ‘Go Irish!’ Remy: Uncle Chainsaw yelled it louder. Winny: Naturally we both barked.",
+      "Remy: Paulmer and Uncle Chainsaw are practicing passes again. Winny: Excellent. I’ve been practicing interceptions.",
+      "Winny: Poppy says Uncle Chainsaw is the best uncle ever. Remy: She’s smart. I’m going with her on this one.",
+      "Remy: Poppy put the dolls in charge while she went to ride. Winny: Somehow I still feel supervised.",
+      "Winny: Rowan wanted to race. Remy: By the time you said ‘ready,’ he was back asking for a rematch.",
+      "Remy: Tanner squeezed us both after he found his ball. Winny: I’m willing to help lose it again if that’s how this works."
     ]
   };
   // Matt's lines share the family popup timing.
