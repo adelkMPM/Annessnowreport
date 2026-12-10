@@ -514,7 +514,7 @@
     var pose = function (now) {
       if (!walker.isConnected) return;
       requestAnimationFrame(pose);
-      if (document.hidden || now - lastFrame < 30) return;
+      if (document.hidden || walker.classList.contains("is-looking") || now - lastFrame < 30) return;
       var rect = walker.getBoundingClientRect();
       var bounds = hero.getBoundingClientRect();
       var ratio = rect.width / side.viewBox.baseVal.width;
@@ -1164,24 +1164,64 @@
     lines[kind] = lines[kind].concat(sharedLines, familyLines[kind]);
   });
 
-  var activeBubble = null;
+  // Align the existing front-facing art with each profile's neck in SVG coordinates.
+  var frontHeadPlacement = {
+    dog: [130, 65, .63], fox: [122, 56, .60], bear: [133, 70, .66],
+    moose: [128, 83, .88], deer: [110, 48, .56], buck: [110, 48, .66],
+    fawn: [97, 42, .52], "mountain-lion": [151, 69, .58], retrievers: [123, 66, .65]
+  };
+
+  function prepareFrontHeads(host, kind) {
+    var side = host.querySelector(".critter-svg");
+    if (side.querySelector(".critter-look")) return;
+    var type = kind === "cub" ? "bear" : kind;
+    var face = drawing("tpl-" + type + "-face");
+    var [x, y, scale] = frontHeadPlacement[type];
+
+    function place(container, source, center) {
+      var look = document.createElementNS(side.namespaceURI, "g");
+      look.setAttribute("class", "critter-look");
+      look.setAttribute("transform", "translate(" + x + " " + y + ") scale(" + scale + ") translate(" + -center + " -80)");
+      var art = document.createElementNS(side.namespaceURI, "g");
+      art.setAttribute("class", "critter-look-art");
+      source.querySelectorAll(":scope > .headtilt, :scope > .critter-outfit").forEach(function (layer) {
+        art.appendChild(layer.cloneNode(true));
+      });
+      look.appendChild(art);
+      container.appendChild(look);
+    }
+
+    if (type === "retrievers") {
+      ["winny", "remy"].forEach(function (name) {
+        place(side.querySelector("." + name), face.querySelector("." + name), 36);
+      });
+    } else {
+      place(side, face, 52);
+    }
+  }
+
+  var dismissActiveBubble;
   var recentComments = [];
 
   function showBubble(host, line, duration, container, family) {
-    if (activeBubble) activeBubble.remove();
+    if (dismissActiveBubble) dismissActiveBubble();
+    host.classList.add("is-looking");
     var b = document.createElement("span");
     b.className = family ? "bubble family-bubble" : "bubble";
     b.textContent = line;
     (container || host).appendChild(b);
-    activeBubble = b;
+    dismissActiveBubble = dismissBubble;
+    var timer = setTimeout(dismissBubble, duration);
 
     function dismissBubble() {
+      clearTimeout(timer);
       b.remove();
-      if (activeBubble === b) activeBubble = null;
+      host.classList.remove("is-looking");
+      if (dismissActiveBubble === dismissBubble) dismissActiveBubble = null;
     }
 
     function positionBubble() {
-      if (activeBubble !== b) return;
+      if (dismissActiveBubble !== dismissBubble) return;
       if (!host.isConnected) {
         dismissBubble();
         return;
@@ -1207,11 +1247,11 @@
       if (container) requestAnimationFrame(positionBubble);
     }
     positionBubble();
-    setTimeout(dismissBubble, duration);
   }
 
   var petAndTalk = function (host, kind, container) {
     petAnimal(host);
+    if (container) prepareFrontHeads(host, kind);
     var availableLines = lines[kind].filter(function (line) { return !recentComments.includes(line); });
     var line = pick(availableLines);
     recentComments.push(line);
@@ -1345,7 +1385,9 @@
         slide.setAttribute("aria-label", "Say hello to the sliding bear");
         slide.appendChild(drawing("tpl-bear-side"));
         hero.appendChild(slide);
-        setTimeout(function () { slide.remove(); }, 2800);
+        slide.addEventListener("animationend", function (event) {
+          if (event.target === slide) slide.remove();
+        });
         slide.addEventListener("click", function () {
           petAndTalk(slide, "cub", hero);
         });
