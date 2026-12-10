@@ -1406,7 +1406,6 @@
   }
   var animalButton = document.querySelector(".brand-animal");
   if (animalButton) animalButton.addEventListener("click", function () {
-    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
     if (!reduceMotion) trot();
   });
   var refreshLink = document.querySelector(".brand-name");
