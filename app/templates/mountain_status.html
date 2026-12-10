@@ -52,7 +52,7 @@
     <div class="mountain-opening">
       <span aria-hidden="true">⚑</span>
       <div>
-        <strong>Newly open</strong>
+        <strong>Newly open today</strong>
         <ul>
           {% for opening in ops.openings[:4] %}
           <li>{{ opening.name }} <span>{{ opening.kind }} · <time datetime="{{ opening.time }}">{{ opening.when }}</time></span></li>
@@ -84,6 +84,9 @@
         {% endif %}
       </p>
     </div>
+    {% if not ops.previous_day_verified %}
+    <p class="small">New badges appear once a full previous day of Vail status is available.</p>
+    {% endif %}
     <details id="open-vail-lifts">
       <summary>See open lifts</summary>
       <ul class="mountain-open-list">{% for name in ops.lifts %}<li>{{ name }}{% if name in new_lifts %} <span class="mountain-new-mark">New</span>{% endif %}</li>{% else %}<li>No lifts reported open</li>{% endfor %}</ul>

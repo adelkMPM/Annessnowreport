@@ -1,0 +1,88 @@
+from datetime import datetime, timedelta, timezone
+
+import pytest
+
+from app.mountain import MOUNTAIN, STATUS_URL, TERRAIN_URL, MountainReport, Terrain
+
+
+def fill_day(report, start, reading, skip=lambda checked: False):
+    end = (start + timedelta(days=1)).timestamp()
+    for stamp in range(int(start.timestamp()), int(end), 300):
+        checked = datetime.fromtimestamp(stamp, MOUNTAIN)
+        if not skip(checked):
+            report.record_terrain(reading(checked), checked)
+
+
+def yesterday_status(checked):
+    return Terrain(
+        lifts={"Daily lift": checked.hour == 12, "New lift": False},
+        runs={"Daily run": checked.hour == 10, "New run": False, "Another new run": False,
+              **({"Missing run": False} if checked.hour != 9 else {})},
+        source=TERRAIN_URL,
+        areas={"Daily bowl": checked.hour == 10, "New bowl": False},
+    )
+
+
+def today_status(source=TERRAIN_URL, active=True):
+    return Terrain(
+        lifts={"Daily lift": True, "New lift": active},
+        runs={"Daily run": True, "New run": active, "Another new run": active, "Missing run": True},
+        source=source,
+        areas={"Daily bowl": True, "New bowl": active},
+    )
+
+
+def operations(report, now):
+    return report.view(now)["operations"]
+
+
+@pytest.mark.parametrize("date", [(2026, 12, 9), (2027, 3, 14), (2027, 11, 7)])
+def test_new_openings_require_a_full_vail_day_of_closed_reports(date):
+    report = MountainReport()
+    yesterday = datetime(*date, tzinfo=MOUNTAIN)
+    fill_day(report, yesterday, yesterday_status)
+    morning = yesterday + timedelta(days=1, hours=9)
+    report.record_terrain(today_status(), morning.astimezone(timezone.utc))
+
+    view = operations(report, morning)
+    assert view["previous_day_verified"]
+    assert {item["name"] for item in view["openings"] if item["kind"] == "Lift"} == {"New lift"}
+    assert {item["name"] for item in view["openings"] if item["kind"] == "Run"} == {"New run", "Another new run"}
+    assert {item["name"] for item in view["openings"] if item["kind"] == "First run open"} == {"New bowl"}
+    assert "Daily lift" in view["lifts"]
+    assert {"Daily run", "Missing run"}.issubset(view["runs"])
+    assert all(item["time"] == morning.isoformat() for item in view["openings"])
+
+
+@pytest.mark.parametrize("skip", [
+    lambda checked: checked.hour < 7,
+    lambda checked: checked.hour == 23,
+    lambda checked: checked.hour == 11,
+])
+def test_incomplete_history_does_not_mark_unverified_openings(skip):
+    report = MountainReport()
+    yesterday = datetime(2026, 12, 9, tzinfo=MOUNTAIN)
+    fill_day(report, yesterday, yesterday_status, skip)
+    morning = yesterday + timedelta(days=1, hours=9)
+    report.record_terrain(today_status(), morning)
+    assert not operations(report, morning)["previous_day_verified"]
+    assert not operations(report, morning)["openings"]
+
+
+def test_new_flags_follow_first_opening_and_do_not_survive_a_closure_or_rollover():
+    report = MountainReport()
+    yesterday = datetime(2026, 12, 9, tzinfo=MOUNTAIN)
+    fill_day(report, yesterday, yesterday_status)
+    morning = yesterday + timedelta(days=1, hours=9)
+
+    report.record_terrain(today_status(source=STATUS_URL), morning - timedelta(minutes=5))
+    assert not operations(report, morning)["openings"]
+    report.record_terrain(today_status(), morning)
+    assert operations(report, morning)["openings"]
+    report.record_terrain(today_status(active=False), morning + timedelta(minutes=10))
+    assert not operations(report, morning + timedelta(minutes=10))["openings"]
+    report.record_terrain(today_status(), morning + timedelta(hours=1))
+    assert all(item["time"] == morning.isoformat() for item in operations(report, morning + timedelta(hours=1))["openings"])
+    report.record_terrain(today_status(), morning + timedelta(hours=4))
+    assert not operations(report, morning + timedelta(hours=4))["openings"]
+    assert not operations(report, morning + timedelta(days=1))["openings"]

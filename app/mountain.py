@@ -5,7 +5,7 @@ import logging
 import re
 from collections import deque
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime, time, timedelta
 from html import unescape
 
 import httpx
@@ -28,6 +28,8 @@ MAX_FRAME_BYTES = 2 * 1024 * 1024
 CAMERA_REFRESH_SECONDS = 30 * 60
 CAMERA_STALE_AFTER = timedelta(seconds=CAMERA_REFRESH_SECONDS, minutes=15)
 RECENT_OPENING = timedelta(hours=4)
+MAX_TERRAIN_GAP = 15 * 60  # Allow brief gaps in the five-minute status checks.
+OPENING_LABELS = {"lifts": "Lift", "runs": "Run", "areas": "First run open"}
 
 
 def time_label(stamp, now):
@@ -51,6 +53,21 @@ class Terrain:
     runs: dict[str, bool]
     source: str
     areas: dict[str, bool] = field(default_factory=dict)
+
+
+@dataclass
+class TerrainDay:
+    first_check: float
+    last_check: float
+    closed_all_day: dict[str, set[str]]
+    has_gap: bool = False
+    opened: dict[tuple[str, str], datetime] = field(default_factory=dict)
+
+    def covers(self, midnight):
+        start = (midnight - timedelta(days=1)).timestamp()
+        end = midnight.timestamp()
+        return (not self.has_gap and self.first_check - start <= MAX_TERRAIN_GAP
+                and end - self.last_check <= MAX_TERRAIN_GAP)
 
 
 def reported_lifts(items):
@@ -111,7 +128,7 @@ class MountainReport:
         self.terrain_checked = None
         self.acres = None
         self.acres_checked = None
-        self.opened = {}
+        self.terrain_days = {}
 
     async def fetch_camera(self, client, key):
         stream = CAMERAS[key][1]
@@ -131,19 +148,42 @@ class MountainReport:
         if not frames or frames[0].image != image:
             frames.appendleft(Snapshot(image, datetime.now(MOUNTAIN)))
 
+    def previous_terrain_day(self, source, today):
+        yesterday = today - timedelta(days=1)
+        record = self.terrain_days.get((source, yesterday))
+        midnight = datetime.combine(today, time.min, MOUNTAIN)
+        return record if record and record.covers(midnight) else None
+
     def record_terrain(self, reading, now):
-        if self.terrain and self.terrain.source == reading.source and now - self.terrain_checked <= RECENT_OPENING:
-            for category in ("lifts", "areas", "runs"):
-                previous, current = getattr(self.terrain, category), getattr(reading, category)
-                for name, is_open in current.items():
-                    if is_open and previous.get(name) is False:
-                        self.opened[(category, name)] = now
-            self.opened = {
-                (category, name): since for (category, name), since in self.opened.items()
-                if now - since < RECENT_OPENING and getattr(reading, category).get(name)
-            }
+        now = now.astimezone(MOUNTAIN)
+        checked = now.timestamp()
+        if self.terrain_checked and checked < self.terrain_checked.timestamp():
+            return
+        today = now.date()
+        yesterday = today - timedelta(days=1)
+        self.terrain_days = {key: record for key, record in self.terrain_days.items() if key[1] >= yesterday}
+        key = (reading.source, today)
+        closed_now = {
+            kind: {name for name, status in getattr(reading, kind).items() if status is False}
+            for kind in OPENING_LABELS
+        }
+        record = self.terrain_days.get(key)
+        if record is None:
+            record = self.terrain_days[key] = TerrainDay(checked, checked, closed_now)
         else:
-            self.opened.clear()
+            record.has_gap |= checked - record.last_check > MAX_TERRAIN_GAP
+            record.last_check = checked
+            for kind, closed in closed_now.items():
+                record.closed_all_day[kind].intersection_update(closed)
+
+        previous = self.previous_terrain_day(reading.source, today)
+        if previous:
+            for kind, names in previous.closed_all_day.items():
+                current = getattr(reading, kind)
+                for name in names:
+                    if current.get(name) is True:
+                        record.opened.setdefault((kind, name), now)
+
         self.terrain, self.terrain_checked = reading, now
 
     async def fetch_terrain(self, client):
@@ -201,6 +241,9 @@ class MountainReport:
         terrain = self.terrain
         operations = None
         if terrain:
+            today = now.astimezone(MOUNTAIN).date()
+            current_day = self.terrain_days.get((terrain.source, today))
+            openings = current_day.opened if current_day else {}
             lift_names = sorted(name for name, status in terrain.lifts.items() if status)
             run_names = sorted(name for name, status in terrain.runs.items() if status)
             acres = self.acres if self.acres_checked and now - self.acres_checked <= timedelta(hours=24) else None
@@ -213,11 +256,13 @@ class MountainReport:
                 "checked": time_label(self.terrain_checked, now), "datetime": self.terrain_checked.isoformat(),
                 "source": terrain.source,
                 "stale": now - self.terrain_checked > timedelta(minutes=15),
+                "previous_day_verified": self.previous_terrain_day(terrain.source, today) is not None,
                 "openings": [
-                    {"name": name, "kind": {"lifts": "Lift", "runs": "Run", "areas": "First run open"}[kind],
+                    {"name": name, "kind": OPENING_LABELS[kind],
                      "time": since.isoformat(), "when": time_label(since, now)}
-                    for (kind, name), since in sorted(self.opened.items(), key=lambda event: event[1], reverse=True)
-                    if now - since < RECENT_OPENING
+                    for (kind, name), since in sorted(openings.items(), key=lambda event: event[1], reverse=True)
+                    if getattr(terrain, kind).get(name) is True
+                    and now.timestamp() - since.timestamp() < RECENT_OPENING.total_seconds()
                 ],
             }
         return {"cameras": cameras, "operations": operations, "cameras_url": CAMERAS_URL,
