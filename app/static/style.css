@@ -1175,3 +1175,39 @@ body:not(.night) .ridge-chalet-art { filter: brightness(1.12) saturate(.88); }
     animation: none; opacity: 0;
   }
 }
+
+.ridge-ski-lift { --lift-metal: #334d60; --lift-edge: #e0ecf2; --lift-wall: #5d7684; --lift-chair-seat: #9f5548; }
+.night .ridge-ski-lift { --lift-metal: #6f8596; --lift-edge: #d0dde9; --lift-wall: #485f72; --lift-chair-seat: #ad6455; }
+.ridge-lift-corridor { fill: var(--ridge-snow-light); opacity: .12; }
+.ridge-lift-wire-behind, .ridge-lift-wire, .ridge-lift-hardware, .ridge-lift-chair-frame, .ridge-lift-highlight {
+  fill: none; stroke-linecap: round; stroke-linejoin: round;
+}
+.ridge-lift-wire-behind { stroke: var(--lift-edge); stroke-width: 1.25; opacity: .51; }
+.ridge-lift-wire { stroke: var(--lift-metal); stroke-width: .55; opacity: .91; }
+.ridge-lift-metal-fill, .ridge-lift-roller, .ridge-lift-terminal-roof { fill: var(--lift-metal); }
+.ridge-lift-roller { stroke: var(--lift-edge); stroke-width: .36; }
+.ridge-lift-hardware { stroke: var(--lift-metal); stroke-width: .7; }
+.ridge-lift-footing { fill: var(--ridge-rock-dark); opacity: .55; }
+.ridge-lift-terminal { fill: var(--lift-wall); stroke: var(--lift-edge); stroke-width: .6; }
+.ridge-lift-window { fill: #ead19c; opacity: .82; }
+.ridge-lift-chair-frame { stroke: var(--lift-metal); stroke-width: .83; }
+.ridge-lift-seat { fill: var(--lift-chair-seat); }
+.ridge-lift-highlight { stroke: var(--lift-edge); stroke-width: .42; opacity: .91; }
+.ridge-lift-rider { fill: #355968; }
+.ridge-lift-helmet { fill: #e1d1ad; }
+.ridge-lift-still { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ridge-lift-running { display: none; }
+  .ridge-lift-still { display: inline; }
+}
+
+.ridge-wide-range, .ridge-wide-snow-flow { display: none; }
+@media (min-width: 960px) {
+  .ridge-wide-range { display: inline; opacity: .79; }
+  .ridge-wide-rock { fill: url(#ridge-distant); }
+  .ridge-wide-shade { fill: var(--ridge-rock-light); opacity: .63; }
+  .ridge-wide-cap { fill: var(--ridge-ice); opacity: .79; }
+  .ridge-wide-folds, .ridge-wide-snow-flow { fill: none; stroke-linecap: round; }
+  .ridge-wide-folds { stroke: var(--ridge-detail); stroke-width: 1.05; opacity: .43; }
+  .ridge-wide-snow-flow { display: inline; stroke: var(--ridge-drift); stroke-width: 1.1; opacity: .36; }
+}
