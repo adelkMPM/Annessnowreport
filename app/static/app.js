@@ -1224,57 +1224,6 @@
     return duration;
   };
 
-  if (chalet) {
-    var knocks = Array.from(hero.querySelectorAll(".chalet-knock"));
-    var knockReply = document.getElementById("chalet-knock-reply");
-    var knockLines = {
-      door: [
-        "Come in. Anne saved you a seat by the window.",
-        "Winny and Remy heard you first. There may be a short delay while they negotiate who gets the first cuddle.",
-        "Bob went to answer the door. He’s in the kitchen now, wondering what he went there for.",
-        "Uncle Chainsaw says come on in. Paulmer’s already calling plays from the couch.",
-        "The door cracks open. Somebody’s making cocoa."
-      ],
-      window: [
-        "Anne looks up from the Vail Daily and waves.",
-        "Two golden noses appear on the glass. Winny and Remy have questions about snacks.",
-        "Poppy waves from the window. The dolls wave too, under strict instruction.",
-        "Rowan gives you a Spider-Man wave. Tanner presses a very enthusiastic kiss against the glass.",
-        "A mitten waves back from behind the curtain."
-      ]
-    };
-    var lastKnock;
-    function placeKnocks() {
-      var bounds = hero.getBoundingClientRect();
-      var house = chalet.getBoundingClientRect();
-      var view = chalet.viewBox.baseVal;
-      knocks.forEach(function (button) {
-        var x = house.left + (Number(button.dataset.houseX) - view.x) * house.width / view.width;
-        var y = house.top + (Number(button.dataset.houseY) - view.y) * house.height / view.height;
-        button.style.left = (x - bounds.left) + "px";
-        button.style.top = (y - bounds.top) + "px";
-        button.hidden = x < bounds.left || x > bounds.right || y < bounds.top || y > bounds.bottom;
-      });
-    }
-    placeKnocks();
-    if (window.ResizeObserver) new ResizeObserver(placeKnocks).observe(hero);
-    else window.addEventListener("resize", placeKnocks);
-    knocks.forEach(function (button) {
-      button.addEventListener("click", function () {
-        var linesAtDoor = button.classList.contains("chalet-knock-door") ? knockLines.door : knockLines.window;
-        lastKnock = pick(linesAtDoor.filter(function (line) { return line !== lastKnock; }));
-        knockReply.textContent = lastKnock;
-        showBubble(button, lastKnock, 6500);
-        if (!reduceMotion && typeof button.animate === "function") {
-          button.animate([
-            { scale: "1", offset: 0 }, { scale: ".92", offset: .2 },
-            { scale: "1", offset: .4 }, { scale: ".94", offset: .62 }, { scale: "1", offset: 1 }
-          ], 330);
-        }
-      });
-    });
-  }
-
   // one animal walking across the skyline
   var walker = function (kind, drawingKind, dir, dur, delay, extraClass) {
     var el = document.createElement("div");

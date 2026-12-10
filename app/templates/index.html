@@ -6,7 +6,7 @@
   <title>The Anne Report</title>
   <meta name="description" content="Snow, forecasts, I-70 and EGE airport status for Vail, Colorado and nearby ski areas.">
   <meta name="color-scheme" content="light dark">
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=53">
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=54">
   <link rel="icon" href="{{ url_for('static', path='icons/anne.svg') }}" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="{{ url_for('static', path='icons/anne-180.png') }}">
@@ -33,7 +33,8 @@
       }
     })();
   </script>
-  <script src="{{ url_for('static', path='app.js') }}?v=48" defer></script>
+  <script src="{{ url_for('static', path='app.js') }}?v=49" defer></script>
+  <script src="{{ url_for('static', path='holiday-sky.js') }}?v=1" defer></script>
 </head>
 {% set vail_report = official_reports.get(main.place.key) %}
 {% set reported_vail_snow = vail_report.inches if vail_report else none %}
@@ -219,11 +220,13 @@
   </div>
 
   {% include "ridge.html" %}
-  <button type="button" class="chalet-knock chalet-knock-door" data-house-x="665" data-house-y="699"
-          aria-label="Knock on the chalet door" hidden>Knock</button>
-  <button type="button" class="chalet-knock chalet-knock-window" data-house-x="660" data-house-y="456"
-          aria-label="Knock on the chalet windows" hidden><span class="knock-light" aria-hidden="true"></span></button>
-  <span id="chalet-knock-reply" class="visually-hidden" role="status"></span>
+  <div class="holiday-sky" hidden>
+    <img class="holiday-santa" data-src="{{ url_for('static', path='holiday-santa.svg') }}" width="420" height="130"
+         alt="Santa and his reindeer flying over the chalet" hidden>
+    <canvas class="holiday-fireworks" role="img" aria-label="New Year’s fireworks over the chalet" hidden></canvas>
+    <audio class="holiday-fireworks-audio" data-src="{{ url_for('static', path='holiday-fireworks.wav') }}" preload="none"></audio>
+  </div>
+  <button type="button" class="holiday-fireworks-play" hidden>Play fireworks with sound</button>
 </header>
 
 <main>

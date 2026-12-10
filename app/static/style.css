@@ -1073,25 +1073,38 @@ body:not(.night) .ridge-chalet-art { filter: brightness(1.12) saturate(.88); }
   .trotter .critter-svg { transition: none; }
 }
 
-/* Small, touch-sized targets are positioned over the chalet illustration. */
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-.chalet-knock {
-  position: absolute; z-index: 3; transform: translate(-50%, -50%);
-  min-width: 44px; min-height: 44px; border: 0; padding: 0; border-radius: 12px;
-  background: transparent; color: #fff7e5; cursor: pointer; text-shadow: 0 1px 4px #213246;
-  touch-action: manipulation;
-}
-.chalet-knock[hidden] { display: none; }
-.chalet-knock-door { font-size: .75rem; font-weight: 700; }
-.chalet-knock-door::before { content: ""; position: absolute; z-index: -1; inset: 12px 1px; background: #253549ed;
-  border: 1px solid #f6cf94; border-radius: 10px; }
-.chalet-knock .knock-light { display: block; margin: auto; width: 13px; height: 13px; border: 1px solid #fff3c9;
-  border-radius: 50%; background: #ffd28c65; box-shadow: 0 0 8px #ffe2a5b3; }
-.chalet-knock:is(:hover, :focus-visible, :active) .knock-light { background: #ffe1a3; }
-.chalet-knock:focus-visible { outline: 2px solid #fff3c9; outline-offset: 1px; }
-.chalet-knock .bubble { z-index: 5; text-align: left; line-height: 1.35; }
-
 .mountain-new-mark { display: inline-flex; align-items: center; margin-inline-start: .25em; border-radius: 99px;
   padding: .15em .45em; background: var(--soft); border: 1px solid var(--line); color: var(--ink);
   font-size: .72rem; line-height: 1.1; font-weight: 700; vertical-align: .12em; white-space: nowrap; }
+
+/* The holiday art sits behind the report text and never intercepts taps. */
+.holiday-sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.holiday-sky[hidden], .holiday-sky [hidden], .holiday-fireworks-play[hidden] { display: none; }
+.holiday-santa {
+  position: absolute; top: clamp(15px, 4vw, 58px); left: -105%; width: clamp(205px, 35vw, 460px);
+  height: auto; filter: drop-shadow(0 2px 5px #162437) drop-shadow(0 0 5px #ffe0a55c);
+  animation: santa-flight 34s linear infinite;
+}
+.holiday-sky.is-idle .holiday-santa { animation-play-state: paused; }
+@keyframes santa-flight {
+  0%, 3% { left: -65%; transform: translateY(24%) rotate(-1deg); }
+  14% { left: 8%; transform: translateY(6%) rotate(-1deg); }
+  24% { left: 35%; transform: translateY(-5%) rotate(-2deg); }
+  38%, 100% { left: 105%; transform: translateY(-32%) rotate(-4deg); }
+}
+.holiday-fireworks { position: absolute; width: 100%; height: 100%; inset: 0; }
+.holiday-fireworks-play {
+  position: absolute; z-index: 3; inset-inline-end: max(10px, env(safe-area-inset-right)); bottom: 6px;
+  min-height: 44px; padding: 7px 12px; border: 1px solid #e6c88c; border-radius: 999px;
+  background: #20364dee; color: #fff7e2; font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer;
+}
+.holiday-fireworks-play:focus-visible { outline: 2px solid #fff3c9; outline-offset: 2px; }
+@media (max-width: 520px) {
+  .holiday-santa { width: 72%; }
+  .holiday-fireworks-play { bottom: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .holiday-santa { left: 19%; animation: none; }
+}

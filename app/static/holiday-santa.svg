@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 130">
+  <style>
+    .hind-far { transform-origin: 32px 47px; animation: sweep-hind .78s var(--stride, 0s) ease-in-out infinite; }
+    .front-far { transform-origin: 63px 47px; animation: sweep-front .78s var(--stride, 0s) ease-in-out infinite; }
+    .hind-near { transform-origin: 30px 48px; animation: sweep-hind .78s calc(var(--stride, 0s) - .19s) ease-in-out infinite; }
+    .front-near { transform-origin: 63px 47px; animation: sweep-front .78s calc(var(--stride, 0s) - .20s) ease-in-out infinite; }
+    .hind-hock { transform-origin: 23px 60px; animation: fold-hock .78s calc(var(--stride, 0s) - .19s) ease-in-out infinite; }
+    .front-knee { transform-origin: 72px 62px; animation: fold-knee .78s calc(var(--stride, 0s) - .20s) ease-in-out infinite; }
+    @keyframes sweep-hind { 0%, 100% { transform: rotate(15deg); } 42% { transform: rotate(-36deg); } 72% { transform: rotate(-3deg); } }
+    @keyframes sweep-front { 0%, 100% { transform: rotate(-22deg); } 38% { transform: rotate(28deg); } 72% { transform: rotate(8deg); } }
+    @keyframes fold-hock { 0%, 100% { transform: rotate(-8deg); } 44% { transform: rotate(46deg); } 75% { transform: rotate(-20deg); } }
+    @keyframes fold-knee { 0%, 100% { transform: rotate(-9deg); } 42% { transform: rotate(52deg); } 76% { transform: rotate(12deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      .hind-far, .front-far, .hind-near, .front-near, .hind-hock, .front-knee { animation: none; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="deer-coat" x2=".2" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#d3a16d"/><stop offset=".45" stop-color="#a36a4b"/><stop offset="1" stop-color="#694438"/>
+    </linearGradient>
+    <linearGradient id="reindeer-neck" x2="0" y2="1">
+      <stop stop-color="#c18d5f"/><stop offset="1" stop-color="#8d5a42"/>
+    </linearGradient>
+    <linearGradient id="sleigh-red" x2="0" y2="1">
+      <stop stop-color="#bb5252"/><stop offset=".55" stop-color="#852e41"/><stop offset="1" stop-color="#4d2135"/>
+    </linearGradient>
+    <g id="reindeer" stroke-linecap="round" stroke-linejoin="round">
+      <g class="hind-far" fill="none" stroke="#593b36">
+        <path d="M31 48q0 7-9 14l-9 15" stroke-width="5"/><path d="m13 77-3 2" stroke="#2e222a" stroke-width="4"/>
+      </g>
+      <g class="front-far" fill="none" stroke="#634336">
+        <path d="M62 47q5 5 7 14l16 9" stroke-width="4.3"/><path d="m85 70 3 1" stroke="#34252a" stroke-width="4"/>
+      </g>
+      <path fill="url(#deer-coat)" stroke="#674335" stroke-width="1.5"
+            d="M23 36c11-4 27-1 38-4l8-12 12 5-7 23c-3 6-8 10-17 11-13 1-25 0-34-6l-6-1-5-10 11 2Z"/>
+      <path fill="#edd0a1" opacity=".76" d="M23 37c12-3 27 0 38-4l7-11 7 4-10 15c-12 2-25 1-36 3l-8 2Z"/>
+      <path fill="#f5d5a2" opacity=".34" d="M26 53c8 3 19 4 30 3l9-3-5 4q-14 4-32 0Z"/>
+      <path fill="#ca986c" d="m16 44-7-8 10 1 7 4-4 6Z"/>
+      <path fill="url(#reindeer-neck)" d="m72 24-7-11 8 1 8 8c7 0 11 2 14 7l12 3-1 6-7 4-16-3-12 2Z"/>
+      <path fill="#593d38" d="m67 15 6 1 4 5-5-1Z"/>
+      <path fill="#ead2a3" d="m103 32 4 1-1 6-6 2-7-2 3-5Z"/>
+      <path d="m80 22 1-12-7-5m7 10 7-8 1-6m3 24 4-12-3-7m4 9 7-4m-17-4 5-1m4 4 6-1" fill="none" stroke="#e5c380" stroke-width="2.4"/>
+      <g class="hind-near" fill="none">
+        <path d="M30 48q-2 6-7 12" stroke="#a86d4b" stroke-width="7"/>
+        <g class="hind-hock">
+          <path d="m23 60-12 5-5 11" stroke="#bb8b63" stroke-width="3.2"/>
+          <path d="m6 76-3 2" stroke="#322831" stroke-width="3.8"/>
+        </g>
+      </g>
+      <g class="front-near" fill="none">
+        <path d="M63 47q0 6 9 15" stroke="#ac7751" stroke-width="5.4"/>
+        <g class="front-knee">
+          <path d="m72 62 11 1 12-4" stroke="#c79b70" stroke-width="3.2"/>
+          <path d="m95 59 3-1" stroke="#322831" stroke-width="3.8"/>
+        </g>
+      </g>
+      <path d="M69 32 78 42" fill="none" stroke="#9c3047" stroke-width="5"/>
+      <circle cx="76" cy="40" r="2.6" fill="#dbad64"/><circle cx="75.4" cy="39.3" r="1" fill="#ffe0a0"/>
+      <circle cx="89" cy="28" r="1.45" fill="#2d2024"/><circle cx="89.4" cy="27.7" r=".44" fill="#fff0c9"/>
+    </g>
+  </defs>
+  <g fill="none" stroke-linecap="round">
+    <path d="M4 99c15-1 31-5 59-15M3 106c17-3 29-4 42-10" stroke="#ffda8a" opacity=".45" stroke-width="2"/>
+    <path d="M90 80c55 16 76-2 110-24m-104 26c81 16 148-2 193-34m-183 33c104 11 192-7 273-48"
+          stroke="#f1ce80" stroke-width="1.8" opacity=".87"/>
+  </g>
+  <g transform="translate(116 31) scale(.78)" style="--stride:-.28s"><use href="#reindeer"/></g>
+  <g transform="translate(213 23) scale(.84)" style="--stride:-.47s"><use href="#reindeer"/></g>
+  <g transform="translate(312 13) scale(.90)"><use href="#reindeer"/><circle cx="106" cy="34" r="2.5" fill="#fa6f6f"/></g>
+  <path fill="#5a6262" d="M46 76q-7-9-2-18 5-5 17 0l9 4-3 20Z"/>
+  <path fill="#ac4c51" d="M68 77q-5-13-1-26l15-2q11 10 7 25Z"/>
+  <path d="m68 67 21-1" stroke="#563339" stroke-width="3"/>
+  <path d="M78 65h5v3h-5z" fill="none" stroke="#e4bb75" stroke-width="1.2"/>
+  <path fill="#ead8c8" d="M69 43q3-7 10-7 10 0 10 10-5 13-13 11-8-5-7-14Z"/>
+  <path fill="#dd555a" d="M67 44q-2-15 10-19l13 2-1 5-6 2 6 8Z"/>
+  <path d="m68 43 20-3" stroke="#fff2dd" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="90" cy="26" r="4" fill="#fff2dd"/>
+  <path d="M81 59 95 67l10-5" fill="none" stroke="#b15256" stroke-width="6" stroke-linecap="round"/>
+  <path d="m101 63 4-2" stroke="#f0d9af" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M40 73q-2 17 15 23h41l12-6 8-25-6-5-9 16c-13 7-23 1-32-1Z" fill="url(#sleigh-red)" stroke="#653342" stroke-width="2"/>
+  <path d="M49 84q19 10 47 4l8-5m-47 6q12 2 22 2" fill="none" stroke="#e3a967" stroke-width="1.2" opacity=".8"/>
+  <path d="M45 80c26 8 49 12 62-2M57 95l-3 10m42-12 1 10m-54 0c19 7 54 5 72-2l6-7"
+        fill="none" stroke="#f9d48a" stroke-width="2.5" stroke-linecap="round"/>
+  <g fill="#ffdf98">
+    <path d="M21 77v11m-5-6h10M11 94v9m-4-5h8" stroke="#ffdf98" stroke-linecap="round"/>
+    <circle cx="31" cy="95" r="2"/><circle cx="6" cy="84" r="1.4"/>
+  </g>
+</svg>
