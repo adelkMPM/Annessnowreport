@@ -46,6 +46,8 @@
     {% if ops %}<p class="small">{{ 'Last available check' if ops.stale else 'Checked' }} <time datetime="{{ ops.datetime }}">{{ ops.checked }}</time></p>{% endif %}
   </div>
   {% if ops %}
+    {% set new_lifts = ops.openings | selectattr("kind", "equalto", "Lift") | map(attribute="name") | list %}
+    {% set new_runs = ops.openings | selectattr("kind", "equalto", "Run") | map(attribute="name") | list %}
     {% if ops.openings %}
     <div class="mountain-opening">
       <span aria-hidden="true">⚑</span>
@@ -70,8 +72,10 @@
     </div>
     {% endif %}
     <div class="mountain-stats">
-      <p><strong>{{ ops.lifts | length }} <small>of {{ ops.total_lifts }} · {{ ops.lifts_percent }}%</small></strong> lifts open</p>
-      <p><strong>{{ ops.runs | length }} <small>of {{ ops.total_runs }} · {{ ops.runs_percent }}%</small></strong> runs open</p>
+      <p><strong>{{ ops.lifts | length }} <small>of {{ ops.total_lifts }} · {{ ops.lifts_percent }}%</small></strong> lifts open{% if new_lifts %}
+        <span class="mountain-new-mark">+{{ new_lifts | length }}<span class="visually-hidden"> recently opened lifts</span></span>{% endif %}</p>
+      <p><strong>{{ ops.runs | length }} <small>of {{ ops.total_runs }} · {{ ops.runs_percent }}%</small></strong> runs open{% if new_runs %}
+        <span class="mountain-new-mark">+{{ new_runs | length }}<span class="visually-hidden"> recently opened runs</span></span>{% endif %}</p>
       <p class="mountain-acreage">
         {% if ops.percent is not none %}
         <strong>{{ ops.percent }}%</strong><span>of skiable terrain open <small>{{ ops.acres }} of {{ ops.total_acres }} acres</small></span>
@@ -82,11 +86,11 @@
     </div>
     <details id="open-vail-lifts">
       <summary>See open lifts</summary>
-      <ul class="mountain-open-list">{% for name in ops.lifts %}<li>{{ name }}</li>{% else %}<li>No lifts reported open</li>{% endfor %}</ul>
+      <ul class="mountain-open-list">{% for name in ops.lifts %}<li>{{ name }}{% if name in new_lifts %} <span class="mountain-new-mark">New</span>{% endif %}</li>{% else %}<li>No lifts reported open</li>{% endfor %}</ul>
     </details>
     <details id="open-vail-runs">
       <summary>See open runs</summary>
-      <ul class="mountain-open-list">{% for name in ops.runs %}<li>{{ name }}</li>{% else %}<li>No runs reported open</li>{% endfor %}</ul>
+      <ul class="mountain-open-list">{% for name in ops.runs %}<li>{{ name }}{% if name in new_runs %} <span class="mountain-new-mark">New</span>{% endif %}</li>{% else %}<li>No runs reported open</li>{% endfor %}</ul>
     </details>
   {% else %}
     <p class="small">Lift and run status is temporarily unavailable.</p>

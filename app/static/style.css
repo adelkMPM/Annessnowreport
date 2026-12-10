@@ -1072,3 +1072,26 @@ body:not(.night) .ridge-chalet-art { filter: brightness(1.12) saturate(.88); }
 @media (prefers-reduced-motion: reduce) {
   .trotter .critter-svg { transition: none; }
 }
+
+/* Small, touch-sized targets are positioned over the chalet illustration. */
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.chalet-knock {
+  position: absolute; z-index: 3; transform: translate(-50%, -50%);
+  min-width: 44px; min-height: 44px; border: 0; padding: 0; border-radius: 12px;
+  background: transparent; color: #fff7e5; cursor: pointer; text-shadow: 0 1px 4px #213246;
+  touch-action: manipulation;
+}
+.chalet-knock[hidden] { display: none; }
+.chalet-knock-door { font-size: .75rem; font-weight: 700; }
+.chalet-knock-door::before { content: ""; position: absolute; z-index: -1; inset: 12px 1px; background: #253549ed;
+  border: 1px solid #f6cf94; border-radius: 10px; }
+.chalet-knock .knock-light { display: block; margin: auto; width: 13px; height: 13px; border: 1px solid #fff3c9;
+  border-radius: 50%; background: #ffd28c65; box-shadow: 0 0 8px #ffe2a5b3; }
+.chalet-knock:is(:hover, :focus-visible, :active) .knock-light { background: #ffe1a3; }
+.chalet-knock:focus-visible { outline: 2px solid #fff3c9; outline-offset: 1px; }
+.chalet-knock .bubble { z-index: 5; text-align: left; line-height: 1.35; }
+
+.mountain-new-mark { display: inline-flex; align-items: center; margin-inline-start: .25em; border-radius: 99px;
+  padding: .15em .45em; background: var(--soft); border: 1px solid var(--line); color: var(--ink);
+  font-size: .72rem; line-height: 1.1; font-weight: 700; vertical-align: .12em; white-space: nowrap; }
