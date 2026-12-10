@@ -26,6 +26,7 @@ templates = Jinja2Templates(directory=HERE / "templates")
 
 COTRIP_API_KEY = os.environ.get("COTRIP_API_KEY", "").strip()
 VAIL_CLOSING_DATE = os.environ.get("VAIL_CLOSING_DATE", "").strip()
+APP_VERSION = os.environ.get("RENDER_GIT_COMMIT", "").strip()
 
 client: httpx.AsyncClient | None = None
 caches: dict[str, Cached] = {}
@@ -93,6 +94,11 @@ MANIFEST = {
 async def manifest():
     """Lets phones 'Add to Home Screen' as an app with its own icon."""
     return JSONResponse(MANIFEST, media_type="application/manifest+json")
+
+
+@app.get("/app-version", include_in_schema=False)
+async def app_version():
+    return JSONResponse({"version": APP_VERSION}, headers={"Cache-Control": "no-store"})
 
 
 @app.get("/health", response_class=PlainTextResponse)
@@ -233,6 +239,7 @@ async def home(request: Request, measure: str = "depth", compare: str = "", sky:
             sky_preview = True
 
     return templates.TemplateResponse(request, "index.html", {
+        "app_version": APP_VERSION,
         "main": places[0],
         "current": current,
         "vail_days": weather.vail_days(
@@ -263,4 +270,4 @@ async def home(request: Request, measure: str = "depth", compare: str = "", sky:
         "event_sources": events.SOURCES.values(),
         "event_feeds_available": any(feed is not None for feed in event_feeds.values()),
         "mountain": mountain_report.view(datetime.now(resort_reports.MOUNTAIN)),
-    })
+    }, headers={"Cache-Control": "no-cache"})

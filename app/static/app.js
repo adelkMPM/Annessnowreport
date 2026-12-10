@@ -384,7 +384,8 @@
       petCounter.textContent = pets ? "Season pets: " + pets.toLocaleString() : "";
     }
   };
-  var petAnimal = function (host) {
+  var headerHearts = new WeakMap();
+  var petAnimal = function (host, container) {
     pets = Math.max(pets, Number(storageGet(petKey)) || 0) + 1;
     storageSet(petKey, String(pets));
     showPets();
@@ -392,7 +393,25 @@
       host.classList.add("petted");
       setTimeout(function () { host.classList.remove("petted"); }, 850);
     }
-    host.querySelectorAll(".pet-heart").forEach(function (heart) { heart.remove(); });
+    var effects = host;
+    if (container) {
+      var previous = headerHearts.get(host);
+      if (previous) previous.remove();
+      effects = document.createElement("span");
+      effects.className = "pet-hearts-layer";
+      var origin = host.getBoundingClientRect();
+      var scenery = container.getBoundingClientRect();
+      effects.style.left = (origin.left + origin.width * .48 - scenery.left) + "px";
+      effects.style.top = (origin.top + origin.height * .16 - scenery.top) + "px";
+      container.appendChild(effects);
+      headerHearts.set(host, effects);
+      setTimeout(function () {
+        effects.remove();
+        if (headerHearts.get(host) === effects) headerHearts.delete(host);
+      }, 1500);
+    } else {
+      host.querySelectorAll(".pet-heart").forEach(function (heart) { heart.remove(); });
+    }
     [-23, -7, 11, 26].forEach(function (drift, i) {
       var heart = document.createElement("span");
       heart.className = "pet-heart";
@@ -401,7 +420,7 @@
       heart.style.setProperty("--drift", drift + "px");
       heart.style.setProperty("--delay", i * .065 + "s");
       heart.style.setProperty("--size", 12 + i * 2 + "px");
-      host.appendChild(heart);
+      effects.appendChild(heart);
       setTimeout(function () { heart.remove(); }, 1500);
     });
   };
@@ -1251,7 +1270,6 @@
   }
 
   var petAndTalk = function (host, kind, container) {
-    petAnimal(host);
     if (container) prepareFrontHeads(host, kind);
     var availableLines = lines[kind].filter(function (line) { return !recentComments.includes(line); });
     var line = pick(availableLines);
@@ -1262,6 +1280,7 @@
     var duration = isFamily ? Math.max(6500, Math.min(10500, 2500 + words * 370))
       : Math.max(1800, Math.min(4300, 800 + words * 230));
     showBubble(host, line, duration, container, isFamily);
+    petAnimal(host, container);
     return duration;
   };
 
@@ -1415,14 +1434,67 @@
     event.preventDefault();
     window.location.reload();
   });
+  function visibleReportSection(fresh) {
+    var navBottom = document.querySelector(".topnav").getBoundingClientRect().bottom;
+    return Array.from(document.querySelectorAll("#top, main > section[id]")).find(function (section) {
+      return section.getBoundingClientRect().bottom > navBottom && (!fresh || fresh.getElementById(section.id));
+    });
+  }
+
+  // A data refresh swaps content in place. A new deployment reloads the page and its scripts.
+  if (body.dataset.appVersion) {
+    var checkingVersion = false;
+    var releaseTimer;
+    var lastScroll = -Infinity;
+
+    function loadRelease() {
+      clearTimeout(releaseTimer);
+      if (document.hidden) return;
+      if (dismissActiveBubble || document.querySelector("dialog[open], .mobile-sections[open]")
+        || performance.now() - lastScroll < 1200) {
+        releaseTimer = setTimeout(loadRelease, 2500);
+        return;
+      }
+      var anchor = visibleReportSection();
+      var bookmark = {
+        url: location.href,
+        path: location.pathname + location.search,
+        savedAt: Date.now(),
+        top: window.scrollY,
+        section: anchor ? anchor.id : "",
+        offset: anchor ? anchor.getBoundingClientRect().top : 0,
+        openDetails: Array.from(document.querySelectorAll("main details[open][id]"), function (detail) { return detail.id; })
+      };
+      try {
+        history.replaceState(Object.assign({}, history.state, { anneReleaseScroll: bookmark }), "", bookmark.path);
+      } catch (_) { /* The release can still load if the browser blocks history writes. */ }
+      window.location.reload();
+    }
+
+    async function checkRelease() {
+      if (document.hidden || checkingVersion) return;
+      checkingVersion = true;
+      try {
+        var response = await fetch("/app-version", { cache: "no-store" });
+        if (!response.ok) return;
+        var deployed = await response.json();
+        if (typeof deployed.version === "string" && deployed.version && deployed.version !== body.dataset.appVersion) {
+          loadRelease();
+        }
+      } catch (_) { /* Try again on the next check. */ }
+      finally { checkingVersion = false; }
+    }
+
+    window.addEventListener("scroll", function () { lastScroll = performance.now(); }, { passive: true });
+    document.addEventListener("visibilitychange", checkRelease);
+    window.addEventListener("pageshow", function (event) { if (event.persisted) checkRelease(); });
+    window.addEventListener("online", checkRelease);
+    setInterval(checkRelease, 5 * 60 * 1000);
+  }
+
   // Refresh the mobile report in place, keeping the section under the sticky menu in view.
   function refreshReportContent(fresh) {
-    var header = document.querySelector(".topnav");
-    var navBottom = header.getBoundingClientRect().bottom;
-    var candidates = document.querySelectorAll("#top, main > section[id]");
-    var anchor = Array.from(candidates).find(function (section) {
-      return section.getBoundingClientRect().bottom > navBottom && fresh.getElementById(section.id);
-    });
+    var anchor = visibleReportSection(fresh);
     var anchorTop = anchor ? anchor.getBoundingClientRect().top : 0;
     var anchorId = anchor && anchor.id;
 

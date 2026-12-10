@@ -801,6 +801,8 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
 .pet-heart { position: absolute; z-index: 5; bottom: 84%; left: 48%; color: #c84068; font-size: var(--size, 16px);
   pointer-events: none; opacity: 0; animation: pet-heart 1.1s var(--delay, 0s) ease-out both;
   filter: drop-shadow(0 0 2px rgba(255, 233, 240, .65)); }
+.pet-hearts-layer { position: absolute; width: 0; height: 0; z-index: 5; pointer-events: none; }
+.pet-hearts-layer .pet-heart { bottom: 0; left: 0; }
 @keyframes pet-heart { 10% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--drift), -43px) rotate(-8deg); } }
 
 .winter-yard {

@@ -6,7 +6,7 @@
   <title>The Anne Report</title>
   <meta name="description" content="Snow, forecasts, I-70 and EGE airport status for Vail, Colorado and nearby ski areas.">
   <meta name="color-scheme" content="light dark">
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=60">
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v={{ app_version or '61' }}">
   <link rel="icon" href="{{ url_for('static', path='icons/anne.svg') }}" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="{{ url_for('static', path='icons/anne-180.png') }}">
@@ -17,6 +17,33 @@
   <meta name="theme-color" content="#214a6b">
   <script>
     (function () {
+      var state = history.state;
+      var bookmark = state && state.anneReleaseScroll;
+      if (bookmark) {
+        var cleanState = Object.assign({}, state);
+        delete cleanState.anneReleaseScroll;
+        history.replaceState(cleanState, "");
+        if (bookmark.path === location.pathname + location.search && Date.now() - bookmark.savedAt < 120000) {
+          history.scrollRestoration = "manual";
+          function restoreBookmark() {
+            bookmark.openDetails.forEach(function (id) {
+              var detail = document.getElementById(id);
+              if (detail && detail.tagName === "DETAILS") detail.open = true;
+            });
+            var anchor = bookmark.section && document.getElementById(bookmark.section);
+            var top = anchor ? window.scrollY + anchor.getBoundingClientRect().top - bookmark.offset : bookmark.top;
+            window.scrollTo({ top: top, behavior: "instant" });
+          }
+          document.addEventListener("DOMContentLoaded", restoreBookmark, { once: true });
+          window.addEventListener("pageshow", function () {
+            requestAnimationFrame(function () {
+              if (location.href !== bookmark.url) history.replaceState(history.state, "", bookmark.url);
+              restoreBookmark();
+            });
+          }, { once: true });
+          return;
+        }
+      }
       var standalone = navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
       var navigation = performance.getEntriesByType("navigation")[0];
       var opensAtTop = standalone || !location.hash || (navigation && navigation.type === "reload");
@@ -33,14 +60,15 @@
       }
     })();
   </script>
-  <script src="{{ url_for('static', path='app.js') }}?v=53" defer></script>
-  <script src="{{ url_for('static', path='holiday-sky.js') }}?v=1" defer></script>
+  <script src="{{ url_for('static', path='app.js') }}?v={{ app_version or '54' }}" defer></script>
+  <script src="{{ url_for('static', path='holiday-sky.js') }}?v={{ app_version or '1' }}" defer></script>
 </head>
 {% set vail_report = official_reports.get(main.place.key) %}
 {% set reported_vail_snow = vail_report.inches if vail_report else none %}
 {% set vail_24h_snow = reported_vail_snow if vail_report else (main.w.snow_24h if main.w and main.w.snow_24h_complete else none) %}
 {% set powder = main.w and reported_vail_snow is not none and reported_vail_snow|float >= 6 and 5 <= main.w.as_of.hour < 12 %}
 <body class="scene-{{ scene.name }}{% if scene.night %} night{% endif %}{% if powder %} is-powder{% endif %}"
+      data-app-version="{{ app_version }}"
       data-weather="{{ current.scene.name if current else '' }}"
       data-temp="{{ current.temp if current and current.temp is not none else '' }}"
       data-base-depth="{{ main.w.base_depth if main.w and main.w.base_depth is not none else '' }}"
