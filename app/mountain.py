@@ -1,4 +1,4 @@
-"""Vail's hourly camera stills and reported lift and terrain changes."""
+"""Vail's twice-hourly camera stills and reported lift and terrain changes."""
 import asyncio
 import json
 import logging
@@ -25,6 +25,8 @@ CAMERAS = {
     "back-bowls": ("The Back Bowls", "vailch21"),
 }
 MAX_FRAME_BYTES = 2 * 1024 * 1024
+CAMERA_REFRESH_SECONDS = 30 * 60
+CAMERA_STALE_AFTER = timedelta(seconds=CAMERA_REFRESH_SECONDS, minutes=15)
 RECENT_OPENING = timedelta(hours=4)
 
 
@@ -177,7 +179,7 @@ class MountainReport:
 
     def start(self, client):
         jobs = [
-            (f"Vail camera {key}", 3600, lambda key=key: self.fetch_camera(client, key)) for key in CAMERAS
+            (f"Vail camera {key}", CAMERA_REFRESH_SECONDS, lambda key=key: self.fetch_camera(client, key)) for key in CAMERAS
         ]
         jobs.extend([
             ("Vail lift and run status", 300, lambda: self.fetch_terrain(client)),
@@ -194,7 +196,7 @@ class MountainReport:
                 "live_url": f"{CAMERA_PLAYER}/embed/{stream}",
                 "time": frame.timestamp.isoformat() if frame else None,
                 "when": time_label(frame.timestamp, now) if frame else None,
-                "stale": bool(frame and now - frame.timestamp > timedelta(minutes=75)),
+                "stale": bool(frame and now - frame.timestamp > CAMERA_STALE_AFTER),
             })
         terrain = self.terrain
         operations = None
