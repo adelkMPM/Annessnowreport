@@ -897,25 +897,25 @@
       "A mountain lion mother can raise kittens in a sheltered rocky den."
     ],
     retrievers: [
-      "Winny: I found a stick big enough for both of us.",
-      "Remy: I’ll sniff this side. Winny can sniff the other.",
-      "Winny: Two dogs, eight paws, one really good walk.",
-      "Remy: I’m saving Winny a spot in the sun.",
-      "Winny: Race you to the porch, Remy!",
-      "Remy: We both heard the treat bag.",
-      "Winny: Remy and I make a very good snowplow.",
-      "Remy: Best part of a walk? Doing it with Winny.",
-      "Winny: Golden retrievers got their start in Scotland.",
-      "Remy: Our breed was developed to fetch birds for hunters.",
-      "Winny: We were bred to bring things back from land and water.",
-      "Remy: My dense double coat helps shed water when I swim.",
-      "Winny: The longer fur on my legs is called feathering.",
-      "Remy: Golden coats can range from pale cream to deep gold.",
-      "Winny: We’re known for a gentle grip when we carry things.",
-      "Remy: The fluffy fur under my tail is feathering too.",
-      "Winny: Some golden retrievers put their training to work as guide dogs.",
-      "Remy: Goldens can work with search-and-rescue teams.",
-      "Winny: Golden retrievers shed year-round, with heavier sheds once or twice a year."
+      "I found a stick big enough for both of us.",
+      "I’ll sniff this side. Winny can sniff the other.",
+      "Two dogs, eight paws, one really good walk.",
+      "I’m saving Winny a spot in the sun.",
+      "Race you to the porch, Remy!",
+      "We both heard the treat bag.",
+      "Remy and I make a very good snowplow.",
+      "Best part of a walk? Doing it with Winny.",
+      "Golden retrievers got their start in Scotland.",
+      "Our breed was developed to fetch birds for hunters.",
+      "We were bred to bring things back from land and water.",
+      "My dense double coat helps shed water when I swim.",
+      "The longer fur on my legs is called feathering.",
+      "Golden coats can range from pale cream to deep gold.",
+      "We’re known for a gentle grip when we carry things.",
+      "The fluffy fur under my tail is feathering too.",
+      "Some golden retrievers put their training to work as guide dogs.",
+      "Goldens can work with search-and-rescue teams.",
+      "Golden retrievers shed year-round, with heavier sheds once or twice a year."
     ]
   };
   var familyLines = {
@@ -1076,18 +1076,18 @@
       "Tanner is two and can out-roar me when the ball goes under the sofa. He gives much better hugs than I do, too."
     ],
     retrievers: [
-      "Winny: Rowan can always count on us to be on his team.",
-      "Remy: Tanner, both of us are available for a cuddle.",
-      "Winny: Addison is amazing. Remy and I voted, and it was unanimous.",
-      "Winny: Anne turned on the mountain cameras. Remy and I would like to know when she plans to turn them toward the couch.",
-      "Remy: Tanner does excellent hugs. Winny and I will each need to run our own quality check.",
-      "Winny: Addison is perfect. Remy: I had a longer speech, but that about covers it.",
-      "Winny: Paulmer yelled ‘Go Irish!’ Remy: Uncle Chainsaw yelled it louder. Winny: Naturally we both barked.",
-      "Remy: Paulmer and Uncle Chainsaw are practicing passes again. Winny: Excellent. I’ve been practicing interceptions.",
-      "Winny: Poppy says Uncle Chainsaw is the best uncle ever. Remy: She’s smart. I’m going with her on this one.",
-      "Remy: Poppy put the dolls in charge while she went to ride. Winny: Somehow I still feel supervised.",
-      "Winny: Rowan wanted to race. Remy: By the time you said ‘ready,’ he was back asking for a rematch.",
-      "Remy: Tanner squeezed us both after he found his ball. Winny: I’m willing to help lose it again if that’s how this works."
+      "Rowan can always count on us to be on his team.",
+      "Tanner, both of us are available for a cuddle.",
+      "Addison is amazing. Remy and I voted, and it was unanimous.",
+      "Anne turned on the mountain cameras. Remy and I would like to know when she plans to turn them toward the couch.",
+      "Tanner does excellent hugs. Winny and I will each need to run our own quality check.",
+      "Addison is perfect. I had a longer speech, but that about covers it.",
+      "Paulmer yelled ‘Go Irish!’ Uncle Chainsaw yelled it louder. Naturally we both barked.",
+      "Paulmer and Uncle Chainsaw are practicing passes again. Excellent. I’ve been practicing interceptions.",
+      "Poppy says Uncle Chainsaw is the best uncle ever. She’s smart. I’m going with her on this one.",
+      "Poppy put the dolls in charge while she went to ride. Somehow I still feel supervised.",
+      "Rowan wanted to race. By the time you said ‘ready,’ he was back asking for a rematch.",
+      "Tanner squeezed us both after he found his ball. I’m willing to help lose it again if that’s how this works."
     ]
   };
   // Matt's lines share the family popup timing.
@@ -1147,10 +1147,10 @@
       "I can sneak past almost anything. Matt’s snowboard by the door has caught me twice."
     ],
     retrievers: [
-      "Winny: Matt’s at the door again. Remy, do we greet him or just hand him his slippers?",
-      "Remy: Matt says that’s his parking spot. I don’t remember anyone asking the dogs.",
-      "Remy: Matt’s car is in its usual spot. Winny: You mean our fetch lane?",
-      "Winny: Matt took his boots off like he lives here. Remy: I think the boots answered that one."
+      "Matt’s at the door again. Remy, do we greet him or just hand him his slippers?",
+      "Matt says that’s his parking spot. I don’t remember anyone asking the dogs.",
+      "Matt’s car is in its usual spot. You mean our fetch lane?",
+      "Matt took his boots off like he lives here. I think the boots answered that one."
     ]
   };
   if (scene.indexOf("snow") >= 0) {
