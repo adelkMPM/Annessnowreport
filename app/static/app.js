@@ -1117,19 +1117,26 @@
     var words = b.textContent.split(/\s+/).length;
     var duration = isFamily ? Math.max(6500, Math.min(10500, 2500 + words * 370))
       : Math.max(1800, Math.min(4300, 800 + words * 230));
-    var bounds = host.getBoundingClientRect();
-    var center = bounds.left + bounds.width / 2;
-    if (container) {
-      // Keep the bubble readable even after the animal leaves the scene.
-      var sceneBounds = container.getBoundingClientRect();
-      b.style.left = (center - sceneBounds.left) + "px";
-      b.style.bottom = (sceneBounds.bottom - bounds.top) + "px";
-    }
     (container || host).appendChild(b);
     speechBubbles.set(host, b);
-    var halfWidth = b.offsetWidth / 2;
-    var offset = Math.max(8 + halfWidth - center, Math.min(0, window.innerWidth - 8 - halfWidth - center));
-    b.style.setProperty("--bubble-offset", offset + "px");
+
+    function positionBubble() {
+      // Leave the bubble at its last position if the animal finishes its trip.
+      if (speechBubbles.get(host) !== b || !host.isConnected) return;
+      var bounds = host.getBoundingClientRect();
+      var center = bounds.left + bounds.width / 2;
+      if (container) {
+        var sceneBounds = container.getBoundingClientRect();
+        center = Math.max(sceneBounds.left, Math.min(center, sceneBounds.right));
+        b.style.left = (center - sceneBounds.left) + "px";
+        b.style.bottom = (sceneBounds.bottom - bounds.top) + "px";
+      }
+      var halfWidth = b.offsetWidth / 2;
+      var offset = Math.max(8 + halfWidth - center, Math.min(0, window.innerWidth - 8 - halfWidth - center));
+      b.style.setProperty("--bubble-offset", offset + "px");
+      if (container) requestAnimationFrame(positionBubble);
+    }
+    positionBubble();
     setTimeout(function () {
       b.remove();
       if (speechBubbles.get(host) === b) speechBubbles.delete(host);
