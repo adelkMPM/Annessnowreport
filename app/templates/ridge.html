@@ -39,6 +39,7 @@
       <path class="ridge-aspen-branches" d="M1-25-10-37l-7-4m7 4-1-13m13 18 11-19 3-10M3-41l-9-12-2-11m12 14 7-7 2-12m-1 22 10-6m-22 36 10-11 8-3"/>
       <path class="ridge-aspen-marks" d="M0-20h2m-2-12h2m0-14h2m-2-11h2"/>
     </g>
+    <clipPath id="ridge-strata-clip"><use href="#ridge-mass-outline"/></clipPath>
     <g id="ridge-lift-tower">
       <path class="ridge-lift-footing" d="M-4 14 2 13 5 16-3 18-6 16Z"/>
       <path class="ridge-lift-metal-fill" d="m-.8 0 1.6 0 1 15h-3.6Z"/>
@@ -48,14 +49,27 @@
       <circle class="ridge-lift-roller" cx="4" cy="2.2" r="1.25"/>
     </g>
     <g id="ridge-lift-chair">
-      <path class="ridge-lift-chair-frame" d="M0 0v3.7l-2.4 1.1m-1.6 1.4v3.1l1.1 1.5h5.5L4 9.3V6.2m-6.4 3.9v2.4h4.7"/>
-      <path class="ridge-lift-seat" d="M-3.8 6q3.8-1.2 7.6 0v2.6h-7.6Zm.4 3.2h6.8v1.2h-6.8Z"/>
-      <path class="ridge-lift-highlight" d="M-3 6.1q3-1 5.9 0m-6.4 3.2h6.9"/>
+      <path class="ridge-lift-chair-frame" d="M0 0v4m0 0-3 1.1m-.9 1.3v4l.8.6h6.1l.8-.6V6.4m-6.8 2.8h6.7m-6 1.8v2.4h5.1"/>
+      <path class="ridge-lift-seat" d="M-3.9 7.8q3.85-.7 7.7 0m-7.5 2.2h7.3"/>
+      <path class="ridge-lift-highlight" d="M-3.1 11.3h5.7"/>
     </g>
     <g id="ridge-lift-passenger">
-      <path class="ridge-lift-rider" d="M-1.6 6.3h3l.6 3.2-1 1.7h-1.9L-2 9.5Z"/>
-      <circle class="ridge-lift-helmet" cx="-.1" cy="5.25" r="1.05"/>
-      <path class="ridge-lift-highlight" d="m-.9 12.2 1.8 2.6m-.5-2.6 1.8 2.6"/>
+      <path class="ridge-lift-rider" d="M-2.4 7.1-1.6 6h1.4l.7 1.3v2.4h-2.7Z"/>
+      <path class="ridge-lift-rider" d="M.7 6.9 1.4 6h1.3l.7 1.3v2.4H.9Z"/>
+      <circle class="ridge-lift-helmet" cx="-.95" cy="5.2" r=".92"/>
+      <circle class="ridge-lift-helmet" cx="2" cy="5.1" r=".88"/>
+      <path class="ridge-lift-rider-legs" d="m-1.6 9.4.5 2.4m1.1-2.4.5 2.4m1.1-2.4.5 2.2m.8-2.3.5 2.4"/>
+      <path class="ridge-lift-highlight" d="m-1.5 11.5.9 2.7m.3-2.7.9 2.7m.7-2.7.9 2.5m.3-2.6.9 2.6"/>
+    </g>
+    <g id="ridge-downhill-skier" stroke-linecap="round" stroke-linejoin="round">
+      <path class="ridge-skier-powder" d="M-2 5Q-5 3-7 4m3-1-3-1m3 4-3 1"/>
+      <path class="ridge-skier-shadow" d="M-4 6 4.7 7"/>
+      <path class="ridge-skier-ski" d="M-4 4.4-1.2 5.3 4.3 5.2m-7 .8 2.5.7 4.7-.7"/>
+      <path class="ridge-skier-legs" d="M-.9 1.6.9 3.1 2 5m-2.6-3-.5 2.1 1.1 1.2"/>
+      <path class="ridge-skier-jacket" d="M-2.6-.8q.9-2 2.5-1.8l2 2.2-.9 2.7-2.5.1-.3-1.8Z"/>
+      <path class="ridge-skier-poles" d="M-2.8.5-4.4 3.8m.7-.2-1.4.5m6.6-3 2.8 3.5m-.8.2 1.5-.7"/>
+      <circle class="ridge-lift-helmet" cx="-.8" cy="-3.4" r="1.15"/>
+      <path class="ridge-skier-goggles" d="m-.3-3.4.8.3"/>
     </g>
   </defs>
 
@@ -74,7 +88,7 @@
   <g class="ridge-back-mountains">
     <path class="ridge-outer-spurs" d="M111 202 162 174 198 167 217 150 264 134 297 99 329 115 347 117 377 147 404 149 441 185 480 205H1190l25-24 30-15 19-24 58-48 22 20 25 9 27 25 44 24v88H111Z"/>
     <path class="ridge-outer-snow" d="m217 150 47-16 33-35 32 16 18 2 30 30-25-12-8 3-16-13-10 6-13-12-8 14-11 2-7 9-24 8-14 1Zm1028 16 19-24 58-48 22 20 25 9 27 25-26-15-13 1-10-14-10 2-11-12-13 20-13 3-12 12-13 4Z"/>
-    <path class="ridge-mass" d="M301 219 342 193 375 182 396 166 420 157 439 138 462 128 488 106 504 101 526 76 545 67 560 49 575 43 589 27 599 33 609 45 621 48 638 68 657 77 673 91 689 94 708 111 726 107 742 92 757 84 772 65 789 58 807 39 823 30 835 12 847 19 862 36 880 43 894 60 907 66 925 91 949 105 969 127 1001 141 1019 162 1051 174 1094 204 1149 219V260H301Z"/>
+    <path id="ridge-mass-outline" class="ridge-mass" d="M301 219 342 193 375 182 396 166 420 157 439 138 462 128 488 106 504 101 526 76 545 67 560 49 575 43 589 27 599 33 609 45 621 48 638 68 657 77 673 91 689 94 708 111 726 107 742 92 757 84 772 65 789 58 807 39 823 30 835 12 847 19 862 36 880 43 894 60 907 66 925 91 949 105 969 127 1001 141 1019 162 1051 174 1094 204 1149 219V260H301Z"/>
 
     <path class="ridge-rock-side" d="M589 27 599 33 609 45 621 48 638 68 657 77 673 91 689 94 708 111 727 139 742 168 738 192 693 179 679 158 641 140 621 112 617 93 600 75 600 63 589 53Z
       M835 12 847 19 862 36 880 43 894 60 907 66 925 91 949 105 969 127 1001 141 1019 162 1051 174 1094 204 1039 199 1014 190 981 166 956 158 942 136 919 126 907 103 884 91 873 74 858 66 855 47 841 38Z"/>
@@ -83,21 +97,21 @@
       M704 128 726 107 742 92 757 84 772 65 789 58 807 39 823 30 835 12 847 19 862 36 880 43 894 60 907 66 925 91 949 105 969 127 952 122 934 110 923 106 911 91 897 86 882 66 869 67 859 52 846 46 839 32 829 50 816 58 805 74 791 79 782 91 768 96 748 115 730 116 716 129Z"/>
     <path class="ridge-snow-shadow" d="m589 27 3 15-8 18-12 9-10 15-12 3-13 14-19 10 14-17 15-14 10-15 16-13Zm246-15 5 14-5 12-8 13-12 9-10 14-14 5-17 15-13 8 11-13 11-13 13-9 8-14 17-15Zm21 31 15 10 11 13 12 8 8 13-10-4-11-12-12-2-9-13Z"/>
     <path class="ridge-spindrift" d="m574 76-10 20-20 21-15 7 9-12 12-7 9-15Zm-7 23-8 14-23 19-12 14-21 9 22-19 10-12 13-7Zm47-24 15 15 4 14 13 13-11-4-9-8-6-18Zm198-4-13 20-19 11-13 14-17 6 19-17 15-10Zm6 16-12 19-18 13-10 16-19 16 14-17 10-17 20-16Zm32-36 12 12 8 18 21 17-15-5-12-11-5-17Zm64 48 21 16 13 18 17 8-9 1-15-7-15-17Z"/>
-    <path class="ridge-strata" d="m463 149 14-11 12-4 12-9 21-11m-38 39 14-11 13-4 14-11m-80 40 17-6 13-11m43 18 16-10 9-10 10-6m25-44 9-12 2-10m36 34 13 8 10 14 17 10m-31-18 9 13 16 8 11 13m-152 13 13-7 13-13m188-40 18-14 13-4m-8 29 14-13 11-4 11-14m-4 32 12-11 7-13 13-8m-2-23 9-12 13-8m41-1 8 14 14 9m-12-37 15 12 9 4m-4 51 11 9 19 8 15 20m-7-37 13 8 9 15 13 8 12 12m-34-51 14 12 14 5 14 13m29 39 20 10 14 15"/>
+    <path class="ridge-strata" clip-path="url(#ridge-strata-clip)" d="M463 149l14 -11 12 -4 12 -9 21 -11 M484 153l14 -11 13 -4 14 -11 M445 167l17 -6 13 -11 M518 168l16 -10 9 -10 10 -6 M578 98l9 -12 2 -10 M625 110l13 8 10 14 17 10 M634 124l9 13 16 8 11 13 M518 171l13 -7 13 -13 M732 111l18 -14 13 -4 M755 122l14 -13 11 -4 11 -14 M787 123l12 -11 7 -13 13 -8 M817 68l9 -12 13 -8 M880 47l8 14 14 9 M910 100l11 9 19 8 15 20 M1032 161l20 10 14 15"/>
     <path class="ridge-crestline" d="m523 80 22-13 15-18 15-6 14-16m37 29 12 12 19 9 16 14m99-26 17-7 18-19 16-9 12-18m27 24 18 7 14 17 13 6"/>
   </g>
 
   <path class="ridge-foothill" d="M0 218 56 204 111 197 153 178 202 186 243 168 288 179 339 186 395 207 451 215 506 206 555 211 607 198 667 201 727 219 776 218 833 198 886 194 953 204 1003 197 1049 185 1097 175 1141 182 1183 168 1223 185 1276 192 1319 205 1370 190 1440 184V260H0Z"/>
 
   <g class="ridge-ski-lift">
-    {% set lift_route = "M547 124 Q555 117 567 113 580 108 591 101 603 91 614 85 628 72 636 66 Q641 62 643 66 644 69 639 72 Q627 83 617 89 604 97 594 105 581 113 570 117 557 122 550 128 Q545 132 543 129 541 127 547 124Z" %}
-    <path class="ridge-lift-corridor" d="M534 137q21-18 42-28 26-16 44-37l12-10 8 3-26 30q-29 23-69 46Z"/>
+    {% set lift_route = "M546 125 Q551 114 558 103 565 91 572 79 579 66 584 55 588 45 592 36 Q596 30 599 34 603 37 599 41 Q594 49 589 58 584 70 578 82 571 96 563 106 556 118 550 128 Q547 134 543 130 540 129 546 125Z" %}
+    <path class="ridge-lift-corridor" d="M537 139q12-24 28-47 16-27 25-52l9-4q-15 32-25 55-17 27-29 53Z"/>
     <path class="ridge-lift-wire-behind" d="{{ lift_route }}"/>
     <path class="ridge-lift-wire" d="{{ lift_route }}"/>
-    <use href="#ridge-lift-tower" transform="translate(568 115) scale(.86)"/>
-    <use href="#ridge-lift-tower" transform="translate(592.5 103) scale(.93)"/>
-    <use href="#ridge-lift-tower" transform="translate(615.5 87) scale(.78)"/>
-    <g transform="translate(639 70) scale(.87)">
+    <use href="#ridge-lift-tower" transform="translate(559 104) scale(.85)"/>
+    <use href="#ridge-lift-tower" transform="translate(575 81) scale(.93)"/>
+    <use href="#ridge-lift-tower" transform="translate(586 56) scale(.78)"/>
+    <g transform="translate(597 41) scale(.75)">
       <path class="ridge-lift-footing" d="M-7 6 6 6 10 9-5 11-9 9Z"/>
       <path class="ridge-lift-terminal" d="M-5-1h10v8H-5Z"/>
       <path class="ridge-lift-terminal-roof" d="M-7-1 0-5 7-1 5 0H-5Z"/>
@@ -112,18 +126,44 @@
       <path class="ridge-lift-hardware" d="M-6 7h12m-4-3v3"/>
     </g>
     <g class="ridge-lift-running">
-      {% for delay in [0, -3.5, -7, -10.5, -14, -17.5, -21, -24.5] %}
+      {% for delay in [0, -6, -12, -18, -24, -30, -36, -42] %}
       <g class="ridge-lift-moving-chair">
-        <animateMotion path="{{ lift_route }}" begin="{{ delay }}s" dur="28s" repeatCount="indefinite" rotate="0"/>
+        <animateMotion path="{{ lift_route }}" begin="{{ delay }}s" dur="48s" repeatCount="indefinite" rotate="0"/>
         <use href="#ridge-lift-chair"/>
         {% if loop.index is odd %}<use href="#ridge-lift-passenger"/>{% endif %}
       </g>
       {% endfor %}
     </g>
     <g class="ridge-lift-still">
-      {% for x, y in [(553,120),(574,110),(591,101),(609,88),(626,74),(632,79),(611,94),(588,109),(566,118)] %}
+      {% for x, y in [(553,113),(565,91),(577,69),(590,43),(595,47),(584,67),(571,94),(555,120)] %}
       <use href="#ridge-lift-chair" x="{{ x }}" y="{{ y }}"/>
       {% endfor %}
+    </g>
+  </g>
+
+  <g class="ridge-downhill">
+    {% set ski_tracks = [
+      ('M606 61 C625 69 610 76 613 82 S640 90 629 100 619 112 638 120', -1.8, 12, 'amber'),
+      ('M610 69 C620 75 624 83 617 91 S613 104 633 110 650 119 644 129', -6.5, 14, 'red'),
+      ('M606 61 C625 69 610 76 613 82 S640 90 629 100 619 112 638 120', -9.4, 12, 'blue')
+    ] %}
+    <g class="ridge-lift-running">
+      {% for route, delay, duration, jacket in ski_tracks %}
+      <g class="ridge-moving-skier ridge-skier-{{ jacket }}">
+        <animateMotion path="{{ route }}" begin="{{ delay }}s" dur="{{ duration }}s" repeatCount="indefinite" rotate="0"/>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.89;1"
+                 begin="{{ delay }}s" dur="{{ duration }}s" repeatCount="indefinite"/>
+        <g>
+          <animateTransform attributeName="transform" type="rotate" values="9;-13;12;-8;9" dur="3.4s"
+                            begin="{{ delay }}s" repeatCount="indefinite"/>
+          <use href="#ridge-downhill-skier"/>
+        </g>
+      </g>
+      {% endfor %}
+    </g>
+    <g class="ridge-lift-still">
+      <use href="#ridge-downhill-skier" class="ridge-skier-amber" x="615" y="82"/>
+      <use href="#ridge-downhill-skier" class="ridge-skier-red" x="622" y="105"/>
     </g>
   </g>
 
