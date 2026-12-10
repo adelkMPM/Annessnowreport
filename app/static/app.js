@@ -1164,12 +1164,11 @@
     lines[kind] = lines[kind].concat(sharedLines, familyLines[kind]);
   });
 
-  var speechBubbles = new WeakMap();
+  var activeBubble = null;
   var recentComments = [];
   var petAndTalk = function (host, kind, container) {
     petAnimal(host);
-    var previous = speechBubbles.get(host);
-    if (previous) previous.remove();
+    if (activeBubble) activeBubble.remove();
     var b = document.createElement("div");
     var availableLines = lines[kind].filter(function (line) { return !recentComments.includes(line); });
     var line = pick(availableLines);
@@ -1182,15 +1181,15 @@
     var duration = isFamily ? Math.max(6500, Math.min(10500, 2500 + words * 370))
       : Math.max(1800, Math.min(4300, 800 + words * 230));
     (container || host).appendChild(b);
-    speechBubbles.set(host, b);
+    activeBubble = b;
 
     function dismissBubble() {
       b.remove();
-      if (speechBubbles.get(host) === b) speechBubbles.delete(host);
+      if (activeBubble === b) activeBubble = null;
     }
 
     function positionBubble() {
-      if (speechBubbles.get(host) !== b) return;
+      if (activeBubble !== b) return;
       if (!host.isConnected) {
         dismissBubble();
         return;
