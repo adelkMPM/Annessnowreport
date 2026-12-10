@@ -924,65 +924,85 @@
       "Tanner gives the very best hugs. I’ll save him a kiss.",
       "I saved the best spot by the window for Anne.",
       "Tanner, I’m ready whenever you need a buddy.",
-      "Addison is perfect. I checked twice to be sure."
+      "Addison is perfect. I checked twice to be sure.",
+      "Matt’s here so often I stopped barking at his car. It’s basically a household appliance.",
+      "I tried to save Matt a seat. His snowboard already had one."
     ],
     fox: [
       "Anne’s checking the cameras for wildlife. I’ll give her one good look.",
       "Bob went to the grocery store. His list is still on the counter.",
       "Anne makes this whole mountain feel like home.",
       "I passed Bob on my morning route. Naturally, he spotted me first.",
-      "I’d make Addison the king of the foxes too. He’s the best."
+      "I’d make Addison the king of the foxes too. He’s the best.",
+      "I marked the good parking spot. Matt seems to think that means reserved.",
+      "Matt says he stepped out for fresh air. Funny, the air smells a lot like his jacket now."
     ],
     bear: [
       "Bob says he’s in charge. He was asleep before I got to the porch.",
       "Addison, our brilliant creator and king, built this whole winter home. Even a bear stands a little taller here.",
       "I’ll keep Bob company if he needs a quiet minute.",
       "Rowan makes the whole chalet laugh. Even the bears can hear it.",
-      "Addison is amazing. That’s the highest honor a bear can give."
+      "Addison is amazing. That’s the highest honor a bear can give.",
+      "Matt stays over so much I’m starting to think he’s hibernating here too.",
+      "Matt brought his snowboard and no groceries. Bold move for a man with a favorite shelf in the fridge."
     ],
     cub: [
       "Rowan flew down the sled hill and raced inside to play with his toys. I can barely keep up.",
       "Tanner’s got toys, snacks, and somebody to carry him. That cub has it all figured out.",
       "Rowan, can you come out? I found a perfect snow fort.",
       "Tanner, I saved you the smoothest pinecone I could find.",
-      "Addison gets a perfect ten from every cub in this family."
+      "Addison gets a perfect ten from every cub in this family.",
+      "I asked when Matt was going home. Everyone just pointed at the couch.",
+      "Matt’s snowboard gets a ride to the hill. When do I get a ride?"
     ],
     moose: [
       "Anne has her pot, her porch, and a good view of the woods this evening.",
       "I passed Bob at dawn. He’d checked Facebook and was headed for groceries.",
       "I hope Anne sees me on my way past the chalet.",
       "Bob, that’s my trail through the snow. You’re welcome to borrow it.",
-      "I’d take my hat off to Addison if I could fit one over these antlers. He’s the best."
+      "I’d take my hat off to Addison if I could fit one over these antlers. He’s the best.",
+      "Matt and I both duck under the porch light. I have antlers. What’s his excuse?",
+      "Tall, skinny, always at the chalet. I thought Matt was the new coat rack until he put on snow pants."
     ],
     deer: [
       "Poppy saw my tracks and guessed they were horse prints. I’ll take that as a compliment.",
       "Anne takes such good care of the chalet. When she comes out to look for animals, I let her see me.",
       "Poppy always waves at me. I remember that.",
       "If Paulmer is outside, I’ll take the long way past the house so he can see us.",
-      "Even my fawn agrees that Addison is amazing."
+      "Even my fawn agrees that Addison is amazing.",
+      "Matt carves lovely turns on a snowboard. I’d love to see him practice slowing down in the driveway.",
+      "I saw Matt pull into the good spot again. I guess the rest of us are just visitors."
     ],
     buck: [
       "I slowed down by the chalet so Anne could get a good look.",
       "Paulmer and Poppy, see if you can count the forks in my antlers.",
-      "Addison is the best. I’ll give him a nod once I’m clear of this branch."
+      "Addison is the best. I’ll give him a nod once I’m clear of this branch.",
+      "Matt says he’s only staying for one more run. He’s been saying that since November.",
+      "Matt’s long legs go all the way down to the driveway. His car still somehow needs the closest spot."
     ],
     fawn: [
       "Poppy and Paulmer are out front with the sleds. They ski even faster than they sled.",
       "Paulmer loves football. My first attempt at a touchdown was a very wobbly hop.",
       "Poppy, I found a snowflake shaped like a tiny crown.",
       "Paulmer, I bet you’d like the path I found through the trees.",
-      "I gave Addison my best little bow. He’s basically perfect."
+      "I gave Addison my best little bow. He’s basically perfect.",
+      "I made fresh tracks by the chalet. Matt called them first tracks and asked if he could snowboard them.",
+      "Is Matt part of the family? I thought he was part of the house."
     ],
     "mountain-lion": [
       "King Addison made this snow report for Anne. That’s the finest reason to build anything.",
       "I left a set of tracks where Poppy might spot them.",
       "I heard Paulmer laughing from the edge of the woods.",
-      "I’m quite particular about who I admire. Addison is the best."
+      "I’m quite particular about who I admire. Addison is the best.",
+      "I saw Matt fly up the road. I’m a mountain lion and even I would’ve tapped the brakes.",
+      "I can identify most scents from the porch. Let’s just say Matt’s isn’t a candle."
     ],
     retrievers: [
       "Winny: Rowan can always count on us to be on his team.",
       "Remy: Tanner, both of us are available for a cuddle.",
-      "Winny: Addison is amazing. Remy and I voted, and it was unanimous."
+      "Winny: Addison is amazing. Remy and I voted, and it was unanimous.",
+      "Winny: Matt’s at the door again. Remy, do we greet him or just hand him his slippers?",
+      "Remy: Matt says that’s his parking spot. I don’t remember anyone asking the dogs."
     ]
   };
   if (scene.indexOf("snow") >= 0) {
@@ -991,20 +1011,19 @@
   }
 
   var sharedLines = ["I want my cuddles!", "I wonder if Bobby and Cuddles are home?"];
+  Object.keys(lines).forEach(function (kind) {
+    lines[kind] = lines[kind].concat(sharedLines, familyLines[kind] || []);
+  });
 
   var petAndTalk = function (host, kind) {
     petAnimal(host);
     var previous = host.querySelector(".bubble");
     if (previous) previous.remove();
     var b = document.createElement("div");
-    var cameos = familyLines[kind];
-    var roll = Math.random();
-    var familyChance = cameos ? .10 : 0;
-    var isFamily = roll < familyChance;
-    var pool = isFamily ? cameos : lines[kind];
-    if (!isFamily && roll < familyChance + .10) pool = sharedLines;
+    var line = pick(lines[kind]);
+    var isFamily = Boolean(familyLines[kind] && familyLines[kind].includes(line));
     b.className = isFamily ? "bubble family-bubble" : "bubble";
-    b.textContent = pick(pool);
+    b.textContent = line;
     var words = b.textContent.split(/\s+/).length;
     var duration = isFamily ? Math.max(6500, Math.min(10500, 2500 + words * 370))
       : Math.max(1800, Math.min(4300, 800 + words * 230));
