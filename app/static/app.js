@@ -897,25 +897,25 @@
       "A mountain lion mother can raise kittens in a sheltered rocky den."
     ],
     retrievers: [
-      "I found a stick big enough for both of us.",
-      "I’ll sniff this side. Winny can sniff the other.",
+      "We found a stick big enough for both of us.",
+      "We’ll split the sniffing. Between us, we can check both sides of the trail.",
       "Two dogs, eight paws, one really good walk.",
-      "I’m saving Winny a spot in the sun.",
-      "Race you to the porch, Remy!",
+      "We’re saving each other a spot in the sun.",
+      "We raced to the porch. It was a tie, according to both of us.",
       "We both heard the treat bag.",
-      "Remy and I make a very good snowplow.",
-      "Best part of a walk? Doing it with Winny.",
-      "Golden retrievers got their start in Scotland.",
+      "We make a very good snowplow together.",
+      "The best part of a walk? We get to do it together.",
+      "Our golden retriever ancestors got their start in Scotland.",
       "Our breed was developed to fetch birds for hunters.",
       "We were bred to bring things back from land and water.",
-      "My dense double coat helps shed water when I swim.",
-      "The longer fur on my legs is called feathering.",
-      "Golden coats can range from pale cream to deep gold.",
+      "Our dense double coats help shed water when we swim.",
+      "The longer fur on our legs is called feathering.",
+      "Our coats can range from pale cream to deep gold.",
       "We’re known for a gentle grip when we carry things.",
-      "The fluffy fur under my tail is feathering too.",
-      "Some golden retrievers put their training to work as guide dogs.",
-      "Goldens can work with search-and-rescue teams.",
-      "Golden retrievers shed year-round, with heavier sheds once or twice a year."
+      "The fluffy fur under our tails is feathering too.",
+      "Some of us goldens put our training to work as guide dogs.",
+      "We goldens can work with search-and-rescue teams.",
+      "We shed year-round, with heavier sheds once or twice a year."
     ]
   };
   var familyLines = {
@@ -1078,16 +1078,16 @@
     retrievers: [
       "Rowan can always count on us to be on his team.",
       "Tanner, both of us are available for a cuddle.",
-      "Addison is amazing. Remy and I voted, and it was unanimous.",
-      "Anne turned on the mountain cameras. Remy and I would like to know when she plans to turn them toward the couch.",
-      "Tanner does excellent hugs. Winny and I will each need to run our own quality check.",
-      "Addison is perfect. I had a longer speech, but that about covers it.",
+      "Addison is amazing. We voted, and it was unanimous.",
+      "Anne turned on the mountain cameras. We’d like to know when she plans to point one at the couch.",
+      "Tanner does excellent hugs. We’ll each need to run our own quality check.",
+      "Addison is perfect. We had a longer speech, but that about covers it.",
       "Paulmer yelled ‘Go Irish!’ Uncle Chainsaw yelled it louder. Naturally we both barked.",
-      "Paulmer and Uncle Chainsaw are practicing passes again. Excellent. I’ve been practicing interceptions.",
-      "Poppy says Uncle Chainsaw is the best uncle ever. She’s smart. I’m going with her on this one.",
-      "Poppy put the dolls in charge while she went to ride. Somehow I still feel supervised.",
-      "Rowan wanted to race. By the time you said ‘ready,’ he was back asking for a rematch.",
-      "Tanner squeezed us both after he found his ball. I’m willing to help lose it again if that’s how this works."
+      "Paulmer and Uncle Chainsaw are practicing passes again. Excellent. We’ve been practicing interceptions.",
+      "Poppy says Uncle Chainsaw is the best uncle ever. She’s smart. We’re with her on this one.",
+      "Poppy put the dolls in charge while she went to ride. Somehow we still feel supervised.",
+      "Rowan wanted to race us. By the time we heard ‘ready,’ he was back asking for a rematch.",
+      "Tanner squeezed us both after he found his ball. We’d gladly help lose it again if that’s how this works."
     ]
   };
   // Matt's lines share the family popup timing.
@@ -1147,10 +1147,10 @@
       "I can sneak past almost anything. Matt’s snowboard by the door has caught me twice."
     ],
     retrievers: [
-      "Matt’s at the door again. Remy, do we greet him or just hand him his slippers?",
-      "Matt says that’s his parking spot. I don’t remember anyone asking the dogs.",
-      "Matt’s car is in its usual spot. You mean our fetch lane?",
-      "Matt took his boots off like he lives here. I think the boots answered that one."
+      "Matt’s at the door again. Do we greet him or just hand him his slippers?",
+      "Matt says that’s his parking spot. We don’t remember him asking us.",
+      "Matt’s car is in its usual spot. We call that our fetch lane.",
+      "Matt took his boots off like he lives here. We think the boots answered that one."
     ]
   };
   if (scene.indexOf("snow") >= 0) {
@@ -1161,7 +1161,8 @@
   var sharedLines = ["I want my cuddles!", "I wonder if Bobby and Cuddles are home?"];
   Object.keys(lines).forEach(function (kind) {
     familyLines[kind] = (familyLines[kind] || []).concat(mattLines[kind] || []);
-    lines[kind] = lines[kind].concat(sharedLines, familyLines[kind]);
+    var common = kind === "retrievers" ? ["We want our cuddles!", "We wonder if Bobby and Cuddles are home?"] : sharedLines;
+    lines[kind] = lines[kind].concat(common, familyLines[kind]);
   });
 
   // Align the existing front-facing art with each profile's neck in SVG coordinates.
