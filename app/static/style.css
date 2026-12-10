@@ -1112,20 +1112,45 @@ body:not(.night) .ridge-chalet-art { filter: brightness(1.12) saturate(.88); }
 /* Stop on the trail while the head turns toward the person who tapped. */
 .trotter.is-looking, .winter-slider.is-looking { animation-play-state: paused; z-index: 3; }
 .trotter.zoomie.is-looking .critter-svg { animation-play-state: paused; }
-.critter-look { display: none; }
-.is-looking .critter-svg .head,
-.is-looking .critter-svg > .critter-outfit { visibility: hidden; }
-.is-looking .critter-look { display: inline; }
+.critter-look { opacity: 0; pointer-events: none; transition: opacity .12s ease-out; }
+.is-looking .critter-svg .head { animation: turn-profile .38s ease-in-out both; }
+.is-looking .critter-svg > .critter-outfit { animation: turn-profile-outfit .38s ease-in-out both; }
+.is-looking .critter-look { opacity: 1; transition: none; }
 .is-looking .critter-look-art {
-  transform-box: fill-box; transform-origin: center bottom; animation: look-toward-viewer .17s ease-out;
+  transform-box: fill-box; transform-origin: center 78%; animation: turn-to-viewer .38s ease-in-out both;
 }
-@keyframes look-toward-viewer {
-  from { transform: scaleX(.66) rotate(-5deg); }
-  to { transform: scaleX(1) rotate(0); }
+@keyframes turn-profile {
+  0% { transform: rotate(0) scaleX(1); opacity: 1; }
+  25% { transform: rotate(-4deg) scaleX(.95); opacity: 1; }
+  54%, 100% { transform: translateX(-3%) rotate(3deg) scaleX(.68); opacity: 0; }
+}
+@keyframes turn-profile-outfit {
+  0%, 25% { opacity: 1; }
+  54%, 100% { opacity: 0; }
+}
+@keyframes turn-to-viewer {
+  0%, 28% { transform: translateX(9%) rotate(7deg) scaleX(.64); opacity: 0; }
+  58% { transform: translateX(3%) rotate(3deg) scaleX(.85); opacity: 1; }
+  82% { transform: rotate(-1.5deg) scaleX(1.02); opacity: 1; }
+  100% { transform: rotate(0) scaleX(1); opacity: 1; }
 }
 .trotter.is-posed.is-looking .limb-rest { display: inline; }
 .trotter.is-posed.is-looking .stride-path { display: none; }
 .peek-wrap.is-looking .headtilt { animation: none; }
+
+.is-looking .critter-eyes {
+  transform-box: fill-box; transform-origin: center;
+  animation: critter-blink 4.8s var(--blink-delay, .67s) ease-in-out infinite;
+}
+.is-looking .retriever.remy .critter-eyes { --blink-delay: .91s; }
+@keyframes critter-blink {
+  0%, 6%, 10%, 54%, 58%, 100% { transform: scaleY(1); }
+  8%, 56% { transform: scaleY(.07); }
+}
 @media (prefers-reduced-motion: reduce) {
-  .is-looking .critter-look-art { animation: none; }
+  .critter-look { transition: none; }
+  .is-looking .critter-look-art, .is-looking .critter-eyes { animation: none; }
+  .is-looking .critter-svg .head, .is-looking .critter-svg > .critter-outfit {
+    animation: none; opacity: 0;
+  }
 }

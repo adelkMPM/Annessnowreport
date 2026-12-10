@@ -140,10 +140,12 @@
 
 {# The face templates share an eye treatment, but keep each animal’s ears, muzzle and markings. #}
 {% macro eyes(spread, y) %}
-  {% for x in [52-spread, 52+spread] %}
-    <ellipse cx="{{ x }}" cy="{{ y }}" rx="3.1" ry="3.3" fill="#312527"/>
-    <circle cx="{{ x + 0.6 }}" cy="{{ y - 1 }}" r="0.85" fill="#ffdeb1"/>
-  {% endfor %}
+  <g class="critter-eyes">
+    {% for x in [52-spread, 52+spread] %}
+      <ellipse cx="{{ x }}" cy="{{ y }}" rx="3.1" ry="3.3" fill="#312527"/>
+      <circle cx="{{ x + 0.6 }}" cy="{{ y - 1 }}" r="0.85" fill="#ffdeb1"/>
+    {% endfor %}
+  </g>
 {% endmacro %}
 
 <template id="tpl-moose-face">
