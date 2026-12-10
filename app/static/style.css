@@ -214,7 +214,8 @@ main h2, main h3, .section-title,
 .navlinks a:hover { background: rgba(37, 99, 235, .1); text-decoration: none; color: var(--blue); }
 
 /* ---------- hero ---------- */
-.hero { position: relative; overflow: hidden; color: white; padding: 34px max(22px, env(safe-area-inset-right, 0px)) clamp(185px, 20vw, 287px) max(22px, env(safe-area-inset-left, 0px)); text-shadow: 0 1px 12px rgba(15, 23, 42, .45); }
+.hero { --ridge-height: clamp(245px, 24vw, 335px); position: relative; overflow: hidden; color: white;
+  padding: 34px max(22px, env(safe-area-inset-right, 0px)) calc(var(--ridge-height) - 4px) max(22px, env(safe-area-inset-left, 0px)); text-shadow: 0 1px 12px rgba(15, 23, 42, .45); }
 .hero-inner { max-width: 1100px; margin: 0 auto; position: relative; z-index: 1; }
 .eyebrow { margin: 0 0 10px; font-size: .95rem; font-weight: 600; opacity: .92; letter-spacing: .02em; }
 .now { display: flex; align-items: center; gap: 18px; }
@@ -244,7 +245,7 @@ main h2, main h3, .section-title,
 .pill .icon { width: 1.05em; height: 1.05em; }
 @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(220, 38, 38, .25); } }
 
-.ridge { position: absolute; inset: auto 0 -1px; width: 100%; height: clamp(245px, 24vw, 335px);
+.ridge { position: absolute; inset: auto 0 -1px; width: 100%; height: var(--ridge-height);
   pointer-events: none; --ridge-ice: #e2eff7; --ridge-blue: #a3c2d6;
   --ridge-rock-light: #7798af; --ridge-rock-dark: #3b5b72;
   --ridge-snow-light: #f5fbfd; --ridge-ground: #dcebf2;
@@ -260,9 +261,7 @@ main h2, main h3, .section-title,
 .ridge-tree-base { stop-color: var(--ridge-tree-base); }
 .ridge-distant-light { fill: var(--ridge-snow-light); opacity: .45; }
 .ridge-foothill { fill: var(--ridge-foothill); }
-.ridge-shade { fill: var(--ridge-shade); opacity: .58; }
-.ridge-seams, .ridge-drifts { fill: none; stroke-linecap: round; stroke-width: 1.65; }
-.ridge-seams { stroke: var(--ridge-detail); opacity: .42; }
+.ridge-drifts { fill: none; stroke-linecap: round; stroke-width: 1.65; }
 .ridge-drifts { stroke: var(--ridge-drift); opacity: .56; }
 .scene-fog .ridge, .scene-heavy-snow .ridge { opacity: .8; }
 .night .ridge { --ridge-ice: #91a9c6; --ridge-blue: #526a88; --ridge-rock-light: #536c8b;
@@ -476,9 +475,8 @@ footer p { background: var(--card); border-radius: 12px; padding: 12px 16px; bac
 
 /* ---------- phones & tablets ---------- */
 @media (max-width: 760px) {
-  .hero { padding-top: 24px; padding-bottom: 199px; }
+  .hero { --ridge-height: 228px; padding-top: 24px; }
   main { padding-inline: max(11px, env(safe-area-inset-left, 0px)) max(11px, env(safe-area-inset-right, 0px)); }
-  .ridge { height: 228px; }
   .now-icon { width: 70px; height: 70px; }
   .hero-stats > div { min-width: 0; flex: 1 1 30%; padding: 12px; }
   .hero-stats .big { font-size: 1.8rem; }
@@ -1048,9 +1046,32 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
 /* The cutout sits between the distant trees and the animals' snow trail. */
 .chalet-ground-shadow { fill: var(--ridge-shade); opacity: .36; }
 body:not(.night) .ridge-chalet-art { filter: brightness(1.12) saturate(.88); }
-.ridge-back-mountains { opacity: .76; }
-.ridge-chalet-woods { fill: #4d737e; opacity: .72; }
-.night .ridge-chalet-woods { fill: #283e48; opacity: .92; }
+.ridge-back-mountains { opacity: .88; }
+.ridge-outer-spurs { fill: var(--ridge-rock-light); opacity: .58; }
+.ridge-outer-snow { fill: var(--ridge-ice); opacity: .64; }
+.ridge-mass { fill: url(#ridge-rock); }
+.ridge-rock-side { fill: var(--ridge-rock-dark); opacity: .61; }
+.ridge-deep-gully { fill: var(--ridge-rock-dark); opacity: .58; }
+.ridge-snow-cap { fill: url(#ridge-snow); }
+.ridge-snow-shadow { fill: var(--ridge-shade); opacity: .60; }
+.ridge-spindrift { fill: var(--ridge-snow-light); opacity: .49; }
+.ridge-strata, .ridge-crestline, .ridge-tree-glints, .ridge-aspen-branches, .ridge-aspen-marks {
+  fill: none; stroke-linecap: round; stroke-linejoin: round;
+}
+.ridge-strata { stroke: var(--ridge-detail); stroke-width: .95; opacity: .34; }
+.ridge-crestline { stroke: var(--ridge-snow-light); stroke-width: 1.4; opacity: .76; }
+.ridge-timberline { opacity: .64; }
+.ridge-chalet-woods { opacity: .94; }
+.ridge-tree-needles { fill: url(#ridge-pines); }
+.ridge-tree-bark, .ridge-tree-shadow { fill: var(--ridge-tree-base); }
+.ridge-tree-shadow { opacity: .66; }
+.ridge-tree-snow { fill: var(--ridge-snow-light); opacity: .55; }
+.ridge-tree-glints { stroke: var(--ridge-detail); stroke-width: 1.05; opacity: .44; }
+.ridge-aspen-trunk { fill: var(--ridge-ice); opacity: .83; }
+.ridge-aspen-branches { stroke: var(--ridge-ice); stroke-width: 1.4; opacity: .70; }
+.ridge-aspen-marks { stroke: var(--ridge-tree-base); stroke-width: .95; opacity: .84; }
+.night .ridge-chalet-woods { opacity: .86; }
+.night .ridge-tree-snow { opacity: .42; }
 .ridge-trail-snow { fill: var(--ridge-drift); opacity: .19; }
 .chalet-light-on-snow { display: none; }
 .night .chalet-light-on-snow { display: inline; }
