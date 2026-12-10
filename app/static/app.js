@@ -1165,12 +1165,16 @@
   });
 
   var speechBubbles = new WeakMap();
+  var recentComments = [];
   var petAndTalk = function (host, kind, container) {
     petAnimal(host);
     var previous = speechBubbles.get(host);
     if (previous) previous.remove();
     var b = document.createElement("div");
-    var line = pick(lines[kind]);
+    var availableLines = lines[kind].filter(function (line) { return !recentComments.includes(line); });
+    var line = pick(availableLines);
+    recentComments.push(line);
+    if (recentComments.length > 20) recentComments.shift();
     var isFamily = Boolean(familyLines[kind] && familyLines[kind].includes(line));
     b.className = isFamily ? "bubble family-bubble" : "bubble";
     b.textContent = line;
@@ -1180,13 +1184,28 @@
     (container || host).appendChild(b);
     speechBubbles.set(host, b);
 
+    function dismissBubble() {
+      b.remove();
+      if (speechBubbles.get(host) === b) speechBubbles.delete(host);
+    }
+
     function positionBubble() {
-      // Leave the bubble at its last position if the animal finishes its trip.
-      if (speechBubbles.get(host) !== b || !host.isConnected) return;
+      if (speechBubbles.get(host) !== b) return;
+      if (!host.isConnected) {
+        dismissBubble();
+        return;
+      }
       var bounds = host.getBoundingClientRect();
       var center = bounds.left + bounds.width / 2;
       if (container) {
         var sceneBounds = container.getBoundingClientRect();
+        if (bounds.right <= Math.max(0, sceneBounds.left)
+          || bounds.left >= Math.min(window.innerWidth, sceneBounds.right)
+          || bounds.bottom <= Math.max(0, sceneBounds.top)
+          || bounds.top >= Math.min(window.innerHeight, sceneBounds.bottom)) {
+          dismissBubble();
+          return;
+        }
         center = Math.max(sceneBounds.left, Math.min(center, sceneBounds.right));
         b.style.left = (center - sceneBounds.left) + "px";
         b.style.bottom = (sceneBounds.bottom - bounds.top) + "px";
@@ -1197,10 +1216,7 @@
       if (container) requestAnimationFrame(positionBubble);
     }
     positionBubble();
-    setTimeout(function () {
-      b.remove();
-      if (speechBubbles.get(host) === b) speechBubbles.delete(host);
-    }, duration);
+    setTimeout(dismissBubble, duration);
     return duration;
   };
 
