@@ -48,28 +48,18 @@
       <circle class="ridge-lift-roller" cx="-4" cy="-1.5" r="1.25"/>
       <circle class="ridge-lift-roller" cx="4" cy="2.2" r="1.25"/>
     </g>
-    <g id="ridge-lift-chair">
+    <g id="ridge-lift-chair" transform="scale(.80)">
       <path class="ridge-lift-chair-frame" d="M0 0v4m0 0-3 1.1m-.9 1.3v4l.8.6h6.1l.8-.6V6.4m-6.8 2.8h6.7m-6 1.8v2.4h5.1"/>
       <path class="ridge-lift-seat" d="M-3.9 7.8q3.85-.7 7.7 0m-7.5 2.2h7.3"/>
       <path class="ridge-lift-highlight" d="M-3.1 11.3h5.7"/>
     </g>
-    <g id="ridge-lift-passenger">
+    <g id="ridge-lift-passenger" transform="scale(.80)">
       <path class="ridge-lift-rider" d="M-2.4 7.1-1.6 6h1.4l.7 1.3v2.4h-2.7Z"/>
       <path class="ridge-lift-rider" d="M.7 6.9 1.4 6h1.3l.7 1.3v2.4H.9Z"/>
       <circle class="ridge-lift-helmet" cx="-.95" cy="5.2" r=".92"/>
       <circle class="ridge-lift-helmet" cx="2" cy="5.1" r=".88"/>
       <path class="ridge-lift-rider-legs" d="m-1.6 9.4.5 2.4m1.1-2.4.5 2.4m1.1-2.4.5 2.2m.8-2.3.5 2.4"/>
       <path class="ridge-lift-highlight" d="m-1.5 11.5.9 2.7m.3-2.7.9 2.7m.7-2.7.9 2.5m.3-2.6.9 2.6"/>
-    </g>
-    <g id="ridge-downhill-skier" stroke-linecap="round" stroke-linejoin="round">
-      <path class="ridge-skier-powder" d="M-2 5Q-5 3-7 4m3-1-3-1m3 4-3 1"/>
-      <path class="ridge-skier-shadow" d="M-4 6 4.7 7"/>
-      <path class="ridge-skier-ski" d="M-4 4.4-1.2 5.3 4.3 5.2m-7 .8 2.5.7 4.7-.7"/>
-      <path class="ridge-skier-legs" d="M-.9 1.6.9 3.1 2 5m-2.6-3-.5 2.1 1.1 1.2"/>
-      <path class="ridge-skier-jacket" d="M-2.6-.8q.9-2 2.5-1.8l2 2.2-.9 2.7-2.5.1-.3-1.8Z"/>
-      <path class="ridge-skier-poles" d="M-2.8.5-4.4 3.8m.7-.2-1.4.5m6.6-3 2.8 3.5m-.8.2 1.5-.7"/>
-      <circle class="ridge-lift-helmet" cx="-.8" cy="-3.4" r="1.15"/>
-      <path class="ridge-skier-goggles" d="m-.3-3.4.8.3"/>
     </g>
   </defs>
 
@@ -129,7 +119,7 @@
       <path class="ridge-lift-hardware" d="M-6 7h12m-4-3v3"/>
     </g>
     <g class="ridge-lift-running">
-      {% for delay in [0, -7, -14, -21, -28, -35, -42, -49, -56, -63, -70, -77, -84, -91, -98, -105] %}
+      {% for delay in [0, -11.2, -22.4, -33.6, -44.8, -56, -67.2, -78.4, -89.6, -100.8] %}
       <g class="ridge-lift-moving-chair">
         <animateMotion path="{{ lift_route }}" begin="{{ delay }}s" dur="112s" repeatCount="indefinite" rotate="0"/>
         <use href="#ridge-lift-chair"/>
@@ -138,35 +128,9 @@
       {% endfor %}
     </g>
     <g class="ridge-lift-still">
-      {% for x, y in [(398,185),(427,163),(457,144),(491,118),(525,88),(555,66),(584,43),(592,46),(569,62),(537,86),(505,113),(472,139),(441,161),(412,182)] %}
+      {% for x, y in [(402,181),(445,152),(486,122),(530,84),(571,54),(591,47),(552,75),(514,105),(472,139),(427,169)] %}
       <use href="#ridge-lift-chair" x="{{ x }}" y="{{ y }}"/>
       {% endfor %}
-    </g>
-  </g>
-
-  <g class="ridge-downhill">
-    {% set ski_tracks = [
-      ('M842 29 C846 29 849 33 848 38 S850 44 856 44 865 44 865 51 867 59 874 58 879 56 882 62 884 66 893 72', -1.8, 12, 'amber'),
-      ('M847 28 C851 30 852 35 855 38 S863 40 863 47 861 53 868 55 876 53 879 59 878 63 886 65 893 67 897 76', -6.5, 14, 'red'),
-      ('M841 25 C845 28 843 33 849 35 S858 37 857 42 856 48 864 49 871 52 872 57 877 60 883 64 892 69 895 74', -9.4, 12, 'blue')
-    ] %}
-    <g class="ridge-lift-running">
-      {% for route, delay, duration, jacket in ski_tracks %}
-      <g class="ridge-moving-skier ridge-skier-{{ jacket }}">
-        <animateMotion path="{{ route }}" begin="{{ delay }}s" dur="{{ duration }}s" repeatCount="indefinite" rotate="0"/>
-        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.89;1"
-                 begin="{{ delay }}s" dur="{{ duration }}s" repeatCount="indefinite"/>
-        <g>
-          <animateTransform attributeName="transform" type="rotate" values="9;-13;12;-8;9" dur="3.4s"
-                            begin="{{ delay }}s" repeatCount="indefinite"/>
-          <use href="#ridge-downhill-skier" y="-5"/>
-        </g>
-      </g>
-      {% endfor %}
-    </g>
-    <g class="ridge-lift-still">
-      <use href="#ridge-downhill-skier" class="ridge-skier-amber" x="857" y="39"/>
-      <use href="#ridge-downhill-skier" class="ridge-skier-red" x="882" y="60"/>
     </g>
   </g>
 

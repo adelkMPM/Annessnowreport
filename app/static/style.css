@@ -1176,14 +1176,14 @@ body:not(.night) .ridge-chalet-art { filter: brightness(1.12) saturate(.88); }
   }
 }
 
-.ridge-ski-lift { --lift-metal: #334d60; --lift-edge: #e0ecf2; --lift-wall: #5d7684; --lift-chair-seat: #9f5548; }
-.night .ridge-ski-lift { --lift-metal: #6f8596; --lift-edge: #d0dde9; --lift-wall: #485f72; --lift-chair-seat: #ad6455; }
+.ridge-ski-lift { opacity: .74; --lift-metal: #456172; --lift-edge: #cedee7; --lift-wall: #758d9c; --lift-chair-seat: #796259; }
+.night .ridge-ski-lift { opacity: .70; --lift-metal: #8497a7; --lift-edge: #b2c3d1; --lift-wall: #526a80; --lift-chair-seat: #816f68; }
 .ridge-lift-corridor { fill: var(--ridge-snow-light); opacity: .12; }
 .ridge-lift-wire-behind, .ridge-lift-wire, .ridge-lift-hardware, .ridge-lift-chair-frame, .ridge-lift-highlight {
   fill: none; stroke-linecap: round; stroke-linejoin: round;
 }
-.ridge-lift-wire-behind { stroke: var(--lift-edge); stroke-width: 1.25; opacity: .51; }
-.ridge-lift-wire { stroke: var(--lift-metal); stroke-width: .55; opacity: .91; }
+.ridge-lift-wire-behind { stroke: var(--lift-edge); stroke-width: 1.1; opacity: .34; }
+.ridge-lift-wire { stroke: var(--lift-metal); stroke-width: .5; opacity: .77; }
 .ridge-lift-metal-fill, .ridge-lift-roller, .ridge-lift-terminal-roof { fill: var(--lift-metal); }
 .ridge-lift-roller { stroke: var(--lift-edge); stroke-width: .36; }
 .ridge-lift-hardware { stroke: var(--lift-metal); stroke-width: .7; }
@@ -1195,7 +1195,7 @@ body:not(.night) .ridge-chalet-art { filter: brightness(1.12) saturate(.88); }
 .ridge-lift-highlight { stroke: var(--lift-edge); stroke-width: .42; opacity: .91; }
 .ridge-lift-rider { fill: #355968; }
 .ridge-lift-rider-legs { fill: none; stroke: #3b4853; stroke-width: .62; stroke-linecap: round; }
-.ridge-lift-helmet { fill: #e1d1ad; }
+.ridge-lift-helmet { fill: #d1c4ac; }
 .ridge-lift-still { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .ridge-lift-running { display: none; }
@@ -1212,15 +1212,3 @@ body:not(.night) .ridge-chalet-art { filter: brightness(1.12) saturate(.88); }
   .ridge-wide-folds { stroke: var(--ridge-detail); stroke-width: 1.05; opacity: .43; }
   .ridge-wide-snow-flow { display: inline; stroke: var(--ridge-drift); stroke-width: 1.1; opacity: .36; }
 }
-
-.ridge-downhill { --skier-jacket: #bf6554; }
-.ridge-skier-amber { --skier-jacket: #d9a14d; }
-.ridge-skier-red { --skier-jacket: #b95b52; }
-.ridge-skier-blue { --skier-jacket: #5196ac; }
-.ridge-skier-jacket { fill: var(--skier-jacket); stroke: #4c5562; stroke-width: .36; }
-.ridge-skier-powder, .ridge-skier-shadow, .ridge-skier-ski, .ridge-skier-legs, .ridge-skier-poles, .ridge-skier-goggles { fill: none; }
-.ridge-skier-powder { stroke: var(--ridge-snow-light); stroke-width: .6; opacity: .67; }
-.ridge-skier-shadow { stroke: var(--ridge-rock-dark); stroke-width: 1.6; opacity: .31; }
-.ridge-skier-ski { stroke: #e2ecf1; stroke-width: .82; }
-.ridge-skier-legs { stroke: #3b4856; stroke-width: 1.15; }
-.ridge-skier-poles, .ridge-skier-goggles { stroke: #3b4b55; stroke-width: .53; }
