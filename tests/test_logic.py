@@ -420,3 +420,16 @@ def test_snow_window():
     # best 3-hour stretch: 2-4 am = 0.3 + 0.4 + 0.2 = 0.9 (1-3 am is only 0.8)
     assert weather.snow_window(hours, span=3) == "Wed 2 AM–5 AM"
     assert weather.snow_window([{"time": start, "snow": 0.2}], span=3) is None   # under 1/2 inch
+
+
+def test_i70_full_closures_are_not_mistaken_for_lane_closures():
+    from app.i70 import classify
+    assert classify("I-70 westbound: road closed between Exit 190 and Exit 180 due to a crash") == "closed"
+    assert classify("Closed between Exit 205 and Exit 216") == "closed"
+    assert classify("Eastbound I-70 closed at Exit 176 for safety closure") == "closed"
+    assert classify("All lanes closed, right lane expected to reopen soon") == "closed"
+    assert classify("Right lane closed between Exit 190 and Exit 180") == "caution"
+    assert classify("Exit 176 off-ramp closed") == "caution"
+    assert classify("Shoulder closure for maintenance") == "caution"
+    assert classify("Traction law in effect") == "chain"
+    assert classify("Dry roads") == "info"

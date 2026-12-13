@@ -97,14 +97,19 @@ def in_corridor(item: dict) -> bool:
 
 CHAIN = re.compile(r"\b(chain law|traction law|passenger vehicle chain|code 1[56])\b", re.I)
 CLOSED = re.compile(r"\b(closed|closure|closures)\b", re.I)
-PARTIAL = re.compile(r"\b(lane|lanes|shoulder|ramp|exit|on-ramp|off-ramp|rest area)\b", re.I)
+# "Exit 190" is usually just where a closure is, so a bare "exit" doesn't make it partial;
+# an exit ramp closing does ("ramp", "on-ramp", "off-ramp").
+PARTIAL = re.compile(r"\b(lane|lanes|shoulder|ramp|on-ramp|off-ramp|rest area)\b", re.I)
+# Wording that always means the whole road is shut, even if lanes are mentioned too.
+FULL = re.compile(r"\b(road closed|full closure|all lanes (are )?closed|closed in both directions|"
+                  r"(east|west)bound (i-?70 )?(is )?closed|i-?70 (is )?closed)\b", re.I)
 WINTRY = re.compile(r"\b(icy|ice|snow|snowy|slush|slushy|slick|packed)\b", re.I)
 
 
 def classify(text: str) -> str:
     """'closed' (road closed), 'chain' (chain/traction law), 'caution' (lane
     closures, crashes, slick roads) or 'info'."""
-    if CLOSED.search(text) and not PARTIAL.search(text):
+    if FULL.search(text) or (CLOSED.search(text) and not PARTIAL.search(text)):
         return "closed"
     if CHAIN.search(text):
         return "chain"
