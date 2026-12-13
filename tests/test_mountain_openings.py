@@ -86,3 +86,19 @@ def test_new_flags_follow_first_opening_and_do_not_survive_a_closure_or_rollover
     report.record_terrain(today_status(), morning + timedelta(hours=4))
     assert not operations(report, morning + timedelta(hours=4))["openings"]
     assert not operations(report, morning + timedelta(days=1))["openings"]
+
+
+def test_vail_feed_reads_numeric_lift_status():
+    import json
+    from app.mountain import parse_official, reported_lifts
+    assert reported_lifts([("A", 1), ("B", 0), ("C", "Open"), ("D", "closed"), ("", 1), ("E", None)]) == \
+        {"A": True, "B": False, "C": True, "D": False}
+    feed = {
+        "Lifts": [{"Name": f"Lift {i}", "Status": 1 if i < 12 else 0} for i in range(34)],
+        "GroomingAreas": [{"Name": "Lionshead", "Trails": [
+            {"Name": f"Run {i}", "IsOpen": i < 74} for i in range(277)]}],
+    }
+    html = "<script>FR.TerrainStatusFeed = " + json.dumps(feed) + ";</script>"
+    terrain = parse_official(html)
+    assert sum(terrain.lifts.values()) == 12 and len(terrain.lifts) == 34
+    assert sum(terrain.runs.values()) == 74

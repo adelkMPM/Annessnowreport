@@ -70,8 +70,24 @@ class TerrainDay:
                 and end - self.last_check <= MAX_TERRAIN_GAP)
 
 
+def is_open(value):
+    """Vail's own feed uses numbers (1 = open, 0 = closed); status.live uses words."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return value == 1
+    if isinstance(value, str):
+        return value.strip().lower() in ("open", "1")
+    return None
+
+
 def reported_lifts(items):
-    return {name.strip(): value.lower() == "open" for name, value in items if name.strip() and value}
+    out = {}
+    for name, value in items:
+        status = is_open(value)
+        if isinstance(name, str) and name.strip() and status is not None:
+            out[name.strip()] = status
+    return out
 
 
 def parse_official(html):
@@ -193,7 +209,7 @@ class MountainReport:
                 response.raise_for_status()
                 reading = parse(response.text)
             except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError) as exc:
-                log.debug("Vail terrain source %s: %s", url, exc)
+                log.warning("Vail terrain source %s failed: %r", url, exc)
             else:
                 self.record_terrain(reading, datetime.now(MOUNTAIN))
                 return
