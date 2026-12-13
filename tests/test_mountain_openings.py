@@ -104,3 +104,21 @@ def test_vail_feed_reads_numeric_lift_status():
     terrain = parse_official(html)
     assert sum(terrain.lifts.values()) == 12 and len(terrain.lifts) == 34
     assert sum(terrain.runs.values()) == 74
+
+
+def test_vail_app_data_merges_maps_and_counts_open_lifts_and_runs():
+    from app.mountain import APP_URL, parse_app
+
+    def trail_map(lift_ids):
+        return {
+            "lifts": [{"data": {"id": i, "name": f"Lift {i}", "openingStatus": "OPEN" if i < 12 else "CLOSED"}}
+                      for i in lift_ids],
+            "trails": [{"data": {"id": 1000 + i, "name": f"Run {i}", "sector": "Mid-Vail" if i < 200 else "China Bowl",
+                                 "openingStatus": "OPEN" if i < 76 else "CLOSED"}} for i in range(277)],
+        }
+    # the same lifts and runs show up on more than one trail map
+    terrain = parse_app([trail_map(range(34)), trail_map(range(20))])
+    assert terrain.source == APP_URL
+    assert len(terrain.lifts) == 34 and sum(terrain.lifts.values()) == 12
+    assert len(terrain.runs) == 277 and sum(terrain.runs.values()) == 76
+    assert terrain.areas == {"Mid-Vail": True, "China Bowl": False}

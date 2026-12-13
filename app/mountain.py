@@ -17,6 +17,11 @@ CAMERAS_URL = "https://www.vail.com/the-mountain/mountain-conditions/mountain-ca
 CAMERA_PLAYER = "https://player.brownrice.com"
 TERRAIN_URL = "https://www.vail.com/the-mountain/mountain-conditions/terrain-and-lift-status"
 STATUS_URL = "https://status.live/ski/vail"
+# The service behind Vail's own mobile app. Not documented by Vail, so it may change;
+# the website and status.live are tried if it fails.
+APP_URL = "https://digital-gw.azmtn.com/uiservice/api/v1/resorts/15/maps"
+SOURCE_NAMES = {APP_URL: "Vail’s mobile app data", TERRAIN_URL: "Vail’s website", STATUS_URL: "Status.live"}
+TERRAIN_REFRESH_SECONDS = 10 * 60
 ACREAGE_URL = "https://www.onthesnow.com/colorado/vail/skireport"
 TOTAL_ACRES = 5317  # Vail Mountain Information, skiable terrain
 CAMERAS = {
@@ -29,7 +34,7 @@ CAMERA_REFRESH_SECONDS = 30 * 60
 CAMERA_STALE_AFTER = timedelta(seconds=CAMERA_REFRESH_SECONDS, minutes=15)
 RECENT_OPENING = timedelta(hours=4)
 TERRAIN_TOO_OLD = timedelta(hours=3)
-MAX_TERRAIN_GAP = 15 * 60  # Allow brief gaps in the five-minute status checks.
+MAX_TERRAIN_GAP = 25 * 60  # Allow a missed check or two in the ten-minute status checks.
 OPENING_LABELS = {"lifts": "Lift", "runs": "Run", "areas": "First run open"}
 
 
@@ -112,6 +117,24 @@ def validated_terrain(lifts, runs, source, areas=None):
     if len(lifts) < 20 or len(runs) < 100:
         raise ValueError("Incomplete Vail terrain inventory")
     return Terrain(lifts, runs, source, areas or {})
+
+
+def parse_app(data):
+    """Vail's app answer: one block per trail map, each listing lifts and trails
+    (the same lift appears on several maps, so they're merged by id)."""
+    lifts, runs, sectors = {}, {}, {}
+    for trail_map in data:
+        for kind, out in (("lifts", lifts), ("trails", runs)):
+            for item in trail_map.get(kind) or []:
+                d = item.get("data") or {}
+                name, status = d.get("name"), is_open(d.get("openingStatus"))
+                if not isinstance(name, str) or not name.strip() or status is None:
+                    continue
+                out[d.get("id", name)] = (name.strip(), status)
+                if kind == "trails" and isinstance(d.get("sector"), str) and d["sector"].strip():
+                    sectors.setdefault(d["sector"].strip(), []).append(status)
+    areas = {sector: any(states) for sector, states in sectors.items()}
+    return validated_terrain(dict(lifts.values()), dict(runs.values()), APP_URL, areas)
 
 
 def parse_status(html):
@@ -204,11 +227,14 @@ class MountainReport:
         self.terrain, self.terrain_checked = reading, now
 
     async def fetch_terrain(self, client):
-        for url, parse in ((TERRAIN_URL, parse_official), (STATUS_URL, parse_status)):
+        sources = ((APP_URL, "application/json", lambda r: parse_app(r.json())),
+                   (TERRAIN_URL, "text/html", lambda r: parse_official(r.text)),
+                   (STATUS_URL, "text/html", lambda r: parse_status(r.text)))
+        for url, accept, parse in sources:
             try:
-                response = await client.get(url, headers={"Accept": "text/html"}, timeout=7, follow_redirects=True)
+                response = await client.get(url, headers={"Accept": accept}, timeout=10, follow_redirects=True)
                 response.raise_for_status()
-                reading = parse(response.text)
+                reading = parse(response)
             except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError) as exc:
                 log.warning("Vail terrain source %s failed: %r", url, exc)
             else:
@@ -239,7 +265,7 @@ class MountainReport:
             (f"Vail camera {key}", CAMERA_REFRESH_SECONDS, lambda key=key: self.fetch_camera(client, key)) for key in CAMERAS
         ]
         jobs.extend([
-            ("Vail lift and run status", 300, lambda: self.fetch_terrain(client)),
+            ("Vail lift and run status", TERRAIN_REFRESH_SECONDS, lambda: self.fetch_terrain(client)),
             ("Vail open acreage", 900, lambda: self.fetch_acres(client)),
         ])
         return [asyncio.create_task(self.poll(*job)) for job in jobs]
@@ -272,8 +298,8 @@ class MountainReport:
                 "acres": f"{acres:,}" if acres is not None else None, "total_acres": f"{TOTAL_ACRES:,}",
                 "percent": round(100 * acres / TOTAL_ACRES) if acres is not None else None,
                 "checked": time_label(self.terrain_checked, now), "datetime": self.terrain_checked.isoformat(),
-                "source": terrain.source,
-                "stale": now - self.terrain_checked > timedelta(minutes=15),
+                "source": terrain.source, "source_name": SOURCE_NAMES.get(terrain.source, "Vail"),
+                "stale": now - self.terrain_checked > timedelta(minutes=25),
                 "previous_day_verified": self.previous_terrain_day(terrain.source, today) is not None,
                 "openings": [
                     {"name": name, "kind": OPENING_LABELS[kind],

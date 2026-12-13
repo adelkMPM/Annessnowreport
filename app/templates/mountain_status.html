@@ -96,13 +96,17 @@
       <ul class="mountain-open-list">{% for name in ops.runs %}<li>{{ name }}{% if name in new_runs %} <span class="mountain-new-mark">New</span>{% endif %}</li>{% else %}<li>No runs reported open</li>{% endfor %}</ul>
     </details>
   {% else %}
-    <p class="mountain-unavailable">Vail’s website doesn’t allow this site to read its lift report automatically.
+    <p class="mountain-unavailable">Vail’s lift status couldn’t be loaded just now.
       Tap below for the live list of open lifts and runs, straight from Vail.</p>
   {% endif %}
   <div class="mountain-source-row">
     <a class="mountain-source" href="{{ mountain.terrain_url }}" target="_blank" rel="noopener">Vail’s full lift and terrain report</a>
-    {% if ops and ops.source != mountain.terrain_url %}
-    <a class="small" href="{{ ops.source }}" target="_blank" rel="noopener">Status.live</a>
+    {% if ops %}
+    {% if ops.source.startswith("http") and "status.live" in ops.source %}
+    <a class="small" href="{{ ops.source }}" target="_blank" rel="noopener">{{ ops.source_name }}</a>
+    {% else %}
+    <span class="small">From {{ ops.source_name }}</span>
+    {% endif %}
     {% endif %}
     {% if ops and ops.acres is not none %}
     <a class="small" href="{{ mountain.acreage_url }}" target="_blank" rel="noopener">Acreage via OnTheSnow</a>
