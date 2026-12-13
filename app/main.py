@@ -34,7 +34,7 @@ mountain_report = mountain.MountainReport()
 
 
 def _setup_caches():
-    caches["vail:conditions"] = Cached("Vail Mountain conditions", 10 * 60, lambda: resort_reports.fetch_vail(client))
+    caches["vail:conditions"] = Cached("Vail Mountain conditions", 20 * 60, lambda: resort_reports.fetch_vail(client))
     for p in PLACES:
         if p.key != "vail" and p.key in resort_reports.REPORT_SOURCES:
             caches[f"report:{p.key}"] = Cached(f"the {p.name} snow report", 30 * 60,

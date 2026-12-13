@@ -44,11 +44,11 @@
             <dl class="resort-compare-metrics">
               <div><dt>High / low</dt><dd>{{ measurement(resort.high, '°') }} / {{ measurement(resort.low, '°F') }}</dd></div>
               <div><dt>Peak gusts</dt><dd>{{ measurement(resort.gust, ' mph') }}</dd></div>
-              {# the resort's own measurements; the weather model's estimates only when a report is missing #}
-              {% set base = report.base_inches if report and report.base_inches is not none else resort.base %}
-              {% set week = report.seven_day_inches if report and report.seven_day_inches is not none else resort.past_snow %}
-              <div><dt>Base depth{% if base is not none and not (report and report.base_inches is not none) %} <small>est.</small>{% endif %}</dt><dd>{{ measurement(base|round|int if base is not none else none, '″') }}</dd></div>
-              <div><dt>Snow last 7 days{% if week is not none and not (report and report.seven_day_inches is not none) %} <small>est.</small>{% endif %}</dt><dd>{{ measurement((week|int if week == week|int else week) if week is not none else none, '″') }}</dd></div>
+              {# only the resort's own measurements: weather-model guesses at snow on the ground are far too low #}
+              {% set base = report.base_inches if report else none %}
+              {% set week = report.seven_day_inches if report else none %}
+              <div><dt>Base depth</dt><dd>{{ measurement(base|round|int if base is not none else none, '″') }}</dd></div>
+              <div><dt>Snow last 7 days</dt><dd>{{ measurement((week|int if week == week|int else week) if week is not none else none, '″') }}</dd></div>
             </dl>
           </article>
         {% endfor %}
@@ -58,6 +58,6 @@
     <p>Resort forecasts are unavailable right now.</p>
   {% endfor %}
   {% if comparison_periods %}
-    <p class="small resort-compare-source">Reported totals, base depth and 7-day snow come from each resort’s own report. When a report is missing, weather-model estimates fill in and are marked “est.” Forecasts cover full calendar days in Mountain Time.</p>
+    <p class="small resort-compare-source">Reported totals, base depth and 7-day snow come from each resort’s own report. A dash means that resort’s report couldn’t be loaded just now. Forecasts cover full calendar days in Mountain Time.</p>
   {% endif %}
 </section>

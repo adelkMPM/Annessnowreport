@@ -56,7 +56,8 @@ class Cached:
                 self.error = f"Couldn't reach {self.name} just now."
                 if self.value is not None:
                     self.error += " Showing the last update we have."
-                # "too many requests": back off for 15 minutes instead of retrying every minute
-                too_many = isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code == 429
-                self.retry_at = time.monotonic() + (15 * 60 if too_many else 60)
+                # "not authorized", "forbidden" or "too many requests": the site is turning
+                # us away, so wait 15 minutes instead of asking again every minute.
+                refused = isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code in (401, 403, 429)
+                self.retry_at = time.monotonic() + (15 * 60 if refused else 60)
             return self.value, self.error
