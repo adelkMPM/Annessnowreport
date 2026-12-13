@@ -55,22 +55,30 @@ def contains(geometry: dict, pt) -> bool:
 def zone_danger(data: dict, pt=POINT) -> dict | None:
     for feature in data.get("features", []):
         if contains(feature.get("geometry"), pt):
-            p = feature.get("properties", {})
+            p = feature.get("properties") or {}
+            link = _safe_link(p.get("link"))
             if p.get("off_season"):
                 return {"level": 0, "name": "No rating (off season)", "color": "#94a3b8",
-                        "advice": "", "link": p.get("link") or FORECAST_LINK}
+                        "advice": "", "link": link}
             try:
                 level = int(p.get("danger_level"))
             except (TypeError, ValueError):
                 return None
             if level not in LEVELS:  # e.g. -1 = no rating issued
                 return {"level": 0, "name": "No rating today", "color": "#94a3b8",
-                        "advice": "", "link": p.get("link") or FORECAST_LINK}
+                        "advice": "", "link": link}
             name, color = LEVELS[level]
             return {"level": level, "name": name, "color": color,
-                    "advice": (p.get("travel_advice") or "").strip(),
-                    "link": p.get("link") or FORECAST_LINK}
+                    "advice": advice.strip() if isinstance(advice := p.get("travel_advice"), str) else "",
+                    "link": link}
     return None
+
+
+def _safe_link(value) -> str:
+    """Only plain https links from the feed go on the page."""
+    if isinstance(value, str) and value.lower().startswith("https://") and " " not in value:
+        return value
+    return FORECAST_LINK
 
 
 async def fetch_avalanche(client: httpx.AsyncClient) -> dict | None:

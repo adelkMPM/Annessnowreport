@@ -173,7 +173,7 @@ main h2, main h3, .section-title,
 @keyframes flash { 0%, 91%, 94%, 100% { opacity: 0; } 92% { opacity: .55; } 93% { opacity: .1; } 93.5% { opacity: .4; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .cloud, .stars, .fogbank, .flash { animation: none !important; }
+  .cloud, .stars, .fogbank, .flash, .pill.red { animation: none !important; }
   .cloud { transform: translateX(var(--x, 20vw)); }
   .c1 { --x: 55vw; } .c2 { --x: 75vw; } .c3 { --x: 35vw; } .c4 { --x: 5vw; } .c5 { --x: 65vw; } .c6 { --x: 85vw; }
 }
@@ -1214,4 +1214,12 @@ body:not(.night) .ridge-chalet-art { filter: brightness(1.12) saturate(.88); }
   .ridge-wide-folds, .ridge-wide-snow-flow { fill: none; stroke-linecap: round; }
   .ridge-wide-folds { stroke: var(--ridge-detail); stroke-width: 1.05; opacity: .43; }
   .ridge-wide-snow-flow { display: inline; stroke: var(--ridge-drift); stroke-width: 1.1; opacity: .36; }
+}
+
+/* While snow or rain is falling, phones would re-blur every card for every frame
+   of the animation behind them. Use solid cards instead to save battery. */
+@media (max-width: 900px) {
+  .is-precipitating .card, .is-precipitating footer p {
+    background: var(--card-solid); backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
 }

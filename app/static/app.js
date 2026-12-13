@@ -38,6 +38,9 @@
   
         var resize = function () {
           var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          // Phones resize the window when the address bar slides in or out while
+          // scrolling; keep the flakes where they are unless the width changed.
+          var keepFlakes = parts.length > 0 && window.innerWidth === width;
           width = window.innerWidth;
           height = window.innerHeight;
           canvas.width = Math.round(width * dpr);
@@ -45,9 +48,11 @@
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           var density = Math.max(.4, width * height / (1280 * 800));
           var base = alertFlurries ? 46 : heavy ? 290 : isSnow ? 155 : scene === "storm" ? 220 : 150;
-          parts = Array.from({ length: Math.min(520, Math.round(base * density)) }, function () {
-            return particle(false);
-          });
+          if (!keepFlakes) {
+            parts = Array.from({ length: Math.min(520, Math.round(base * density)) }, function () {
+              return particle(false);
+            });
+          }
           if (reduceMotion) paint(0);
         };
   
@@ -94,6 +99,11 @@
         };
   
         var draw = function (now) {
+          // About 30 frames a second is smooth enough for snow and much easier on phone batteries.
+          if (previousFrame !== undefined && now - previousFrame < 30) {
+            frameId = window.requestAnimationFrame(draw);
+            return;
+          }
           var step = previousFrame === undefined ? 0 : Math.min((now - previousFrame) / (1000 / 60), 2);
           previousFrame = now;
           paint(step);
@@ -101,9 +111,13 @@
         };
         resize();
         window.addEventListener("resize", resize);
-        if (!reduceMotion) frameId = window.requestAnimationFrame(draw);
+        if (!reduceMotion) {
+          frameId = window.requestAnimationFrame(draw);
+          document.documentElement.classList.add("is-precipitating");
+        }
         stopPrecipitation = function () {
           window.cancelAnimationFrame(frameId);
+          document.documentElement.classList.remove("is-precipitating");
           window.removeEventListener("resize", resize);
           ctx.clearRect(0, 0, width, height);
         };
@@ -256,7 +270,12 @@
       updateHistoryChart(query.get("measure"), query.get("compare"));
     });
     historyChart.addEventListener("change", function (event) {
-      if (event.target.matches(".compare-form select")) event.target.form.requestSubmit();
+      if (event.target.matches(".compare-form select")) {
+        // requestSubmit needs iOS 16+; older iPhones get an equivalent submit event.
+        var form = event.target.form;
+        if (form.requestSubmit) form.requestSubmit();
+        else form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      }
     });
     historyChart.addEventListener("submit", function (event) {
       if (!event.target.matches(".compare-form")) return;
@@ -534,13 +553,13 @@
       if (!walker.isConnected) return;
       requestAnimationFrame(pose);
       if (document.hidden || walker.classList.contains("is-looking") || now - lastFrame < 30) return;
+      lastFrame = now;  // also throttles the checks below while the animal is off screen
       var rect = walker.getBoundingClientRect();
       var bounds = hero.getBoundingClientRect();
       var ratio = rect.width / side.viewBox.baseVal.width;
       if (!ratio) return;
       if (width === undefined || Math.abs(width - rect.width) > .2) { origin = rect.left; width = rect.width; }
       if (rect.right <= bounds.left || rect.left >= bounds.right || bounds.bottom <= 0 || bounds.top >= window.innerHeight) return;
-      lastFrame = now;
       slowAtChalet(rect.left - bounds.left + rect.width / 2);
       var traveled = Math.abs((rect.left - origin) / ratio);
       legs.forEach(function (leg) {
@@ -1416,7 +1435,7 @@
   }
   if (!reduceMotion) {
     var nextTrot = function () {
-      setTimeout(function () { if (!document.hidden && hero && !hero.querySelector(".trotter")) trot(); nextTrot(); }, rand(19000, 35000));
+      setTimeout(function () { if (!document.hidden && hero && hero.getBoundingClientRect().bottom > 0 && !hero.querySelector(".trotter")) trot(); nextTrot(); }, rand(19000, 35000));
     };
     var nextPeek = function () {
       setTimeout(function () { if (!document.hidden) peek(); nextPeek(); }, rand(24000, 48000));

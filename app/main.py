@@ -41,7 +41,7 @@ def _setup_caches():
                                                lambda p=p: resort_reports.fetch_report(client, p))
     caches["forecasts"] = Cached("the weather forecast", 20 * 60, lambda: weather.fetch_forecasts(client, PLACES))
     caches["history"] = Cached("the Vail Mountain snow station", 6 * 60 * 60,
-                               lambda: snow_history.fetch_history(client, events.vail_today()))
+                               lambda: snow_history.fetch_history(client, events.vail_today(), caches["history"].value))
     caches["airport"] = Cached("the FAA", 5 * 60, lambda: airport.fetch_airport(client))
     caches["models"] = Cached("the forecast models", 60 * 60, lambda: weather.fetch_models(client, PLACES[0]))
     caches["avalanche"] = Cached("the avalanche forecast", 30 * 60, lambda: avalanche.fetch_avalanche(client))

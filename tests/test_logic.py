@@ -237,10 +237,20 @@ def test_zone_danger():
         {"geometry": SQUARE, "properties": {"danger_level": 3, "travel_advice": "Careful ", "link": "x"}},
     ]}
     z = avalanche.zone_danger(data, (1, 1))
-    assert (z["level"], z["name"], z["advice"], z["link"]) == (3, "Considerable", "Careful", "x")
+    assert (z["level"], z["name"], z["advice"], z["link"]) == (3, "Considerable", "Careful", avalanche.FORECAST_LINK)
     data["features"][1]["properties"]["danger_level"] = -1
     assert avalanche.zone_danger(data, (1, 1))["level"] == 0
     assert avalanche.zone_danger(data, (100, 100)) is None
+
+
+def test_zone_danger_odd_data_and_unsafe_links():
+    data = {"features": [{"geometry": SQUARE, "properties": {
+        "danger_level": 2, "travel_advice": 7, "link": "javascript:alert(1)"}}]}
+    z = avalanche.zone_danger(data, (1, 1))
+    assert (z["advice"], z["link"]) == ("", avalanche.FORECAST_LINK)
+    data["features"][0]["properties"]["link"] = "https://avalanche.state.co.us/forecasts"
+    assert avalanche.zone_danger(data, (1, 1))["link"] == "https://avalanche.state.co.us/forecasts"
+    assert avalanche.zone_danger({"features": [{"geometry": SQUARE, "properties": None}]}, (1, 1)) is None
 
 
 # ---------- drive time ----------
@@ -433,6 +443,17 @@ def test_snow_window():
     # best 3-hour stretch: 2-4 am = 0.3 + 0.4 + 0.2 = 0.9 (1-3 am is only 0.8)
     assert weather.snow_window(hours, span=3) == "Wed 2 AM–5 AM"
     assert weather.snow_window([{"time": start, "snow": 0.2}], span=3) is None   # under 1/2 inch
+
+
+def test_i70_closures_that_are_over_or_only_possible_are_not_closed():
+    for text in ("I-70 westbound has reopened following an earlier closure",
+                 "Intermittent closures possible for avalanche control",
+                 "Code 15 passenger vehicle chain law, expect closures",
+                 "Rolling closures between Exit 205 and Exit 216"):
+        assert i70.classify(text) != "closed", text
+    assert i70.classify("Westbound I 70 closed at Exit 180, right lane blocked") == "closed"
+    assert i70.classify("Closed between Exit 205 and Exit 216, expected to reopen at 5 PM") == "closed"
+    assert i70.is_i70({"routeName": "", "roadName": "I-70"})
 
 
 def test_i70_full_closures_are_not_mistaken_for_lane_closures():

@@ -21,15 +21,26 @@ class Cached:
         self.error: str | None = None
         self.retry_at = 0.0
         self._lock = asyncio.Lock()
+        self._refreshing: asyncio.Task | None = None
 
     def _can_reuse(self) -> bool:
         now = time.monotonic()
         return now < self.retry_at or (self.fetched_at is not None and now - self.fetched_at < self.ttl)
 
     async def get(self) -> tuple[Any, str | None]:
-        """Return (value, error message or None). Value is None if we never succeeded."""
+        """Return (value, error message or None). Value is None if we never succeeded.
+
+        Once we have an answer, an expired one is still returned straight away
+        and refreshed in the background, so no visitor waits on a slow source."""
         if self._can_reuse():
             return self.value, self.error
+        if self.value is not None:
+            if self._refreshing is None or self._refreshing.done():
+                self._refreshing = asyncio.create_task(self._refresh())
+            return self.value, self.error
+        return await self._refresh()
+
+    async def _refresh(self) -> tuple[Any, str | None]:
         async with self._lock:
             if self._can_reuse():
                 return self.value, self.error

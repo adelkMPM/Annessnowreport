@@ -79,15 +79,23 @@ def last_index(values: list) -> int | None:
     return None
 
 
-async def fetch_history(client: httpx.AsyncClient, today: date) -> dict[str, dict[date, float]]:
+RECENT_DAYS = 60
+
+
+async def fetch_history(client: httpx.AsyncClient, today: date,
+                        previous: dict[str, dict[date, float]] | None = None) -> dict[str, dict[date, float]]:
+    """All readings since 1978 the first time; after that only the last
+    RECENT_DAYS, merged into what we already have (past seasons don't change)."""
+    have_all = bool(previous and previous.get("WTEQ") and previous.get("SNWD"))
+    begin = today - timedelta(days=RECENT_DAYS) if have_all else date(1978, 10, 1)
     params = {
         "stationTriplets": STATION,
         "elements": "WTEQ,SNWD",
         "duration": "DAILY",
-        "beginDate": "1978-10-01",
+        "beginDate": begin.isoformat(),
         "endDate": today.isoformat(),
     }
-    r = await client.get(AWDB, params=params, timeout=90)
+    r = await client.get(AWDB, params=params, timeout=30 if have_all else 90)
     r.raise_for_status()
     out: dict[str, dict[date, float]] = {"WTEQ": {}, "SNWD": {}}
     for block in r.json()[0]["data"]:
@@ -103,6 +111,11 @@ async def fetch_history(client: httpx.AsyncClient, today: date) -> dict[str, dic
                     out[code][day] = reading
     if not any(out.values()):
         raise ValueError("SNOTEL returned no valid snow readings")
+    if have_all:
+        merged = {code: dict(previous[code]) for code in out}
+        for code, readings in out.items():
+            merged[code].update(readings)
+        out = merged
     return out
 
 

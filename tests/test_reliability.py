@@ -26,9 +26,16 @@ def test_cache_cools_down_after_initial_failure_and_serves_last_good_data(monkey
         clock[0] += 61
         assert await feed.get() == ([1], None)
         clock[0] += 121
+        # Expired: visitors get the saved answer at once; one refresh runs behind the scenes.
         stale = await asyncio.gather(*(feed.get() for _ in range(5)))
-        assert fetch.call_count == 3 and all(value == [1] and error for value, error in stale)
+        assert stale == [([1], None)] * 5
+        await feed._refreshing
+        assert fetch.call_count == 3
+        value, error = await feed.get()
+        assert value == [1] and "last update" in error
         clock[0] += 61
+        assert (await feed.get())[0] == [1]
+        await feed._refreshing
         assert await feed.get() == ([2], None)
 
     asyncio.run(exercise())
@@ -91,3 +98,33 @@ def test_cdot_skips_invalid_travel_times_and_filter_entries():
         {"name": "Denver to Vail", "now": 83, "usual": None},
     ]
     assert i70.markers({"mileMarker": "inf", "endMarker": "170"}) == [170]
+
+
+def test_snotel_after_the_first_download_fetches_only_recent_days_and_merges():
+    asked = []
+    document = [{"data": [{"stationElement": {"elementCode": "SNWD"},
+                           "values": [{"date": "2026-12-09", "value": 20}]},
+                          {"stationElement": {"elementCode": "WTEQ"},
+                           "values": [{"date": "2026-12-09", "value": 5}]}]}]
+
+    def answer(request):
+        asked.append(request.url.params["beginDate"])
+        return httpx.Response(200, json=document)
+
+    previous = {"SNWD": {date(1990, 1, 1): 30, date(2026, 12, 9): 18}, "WTEQ": {date(1990, 1, 1): 9}}
+
+    async def fetch(prev):
+        async with httpx.AsyncClient(transport=httpx.MockTransport(answer)) as client:
+            return await snow_history.fetch_history(client, date(2026, 12, 9), prev)
+
+    assert asyncio.run(fetch(None))["SNWD"] == {date(2026, 12, 9): 20}
+    merged = asyncio.run(fetch(previous))
+    assert asked == ["1978-10-01", "2026-10-10"]  # 60 days back
+    assert merged["SNWD"] == {date(1990, 1, 1): 30, date(2026, 12, 9): 20}
+    assert merged["WTEQ"] == {date(1990, 1, 1): 9, date(2026, 12, 9): 5}
+    assert previous["SNWD"][date(2026, 12, 9)] == 18  # the saved copy isn't changed
+
+
+def test_one_odd_discover_card_does_not_break_the_list():
+    parser = events._DiscoverBusyDay(date(2026, 12, 9))
+    parser.feed('<div class><a href>x</a></div><div class="event-card"><a>y</a></div>')

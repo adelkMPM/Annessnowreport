@@ -7,6 +7,7 @@ CDOT doesn't publish field-by-field documentation, so this reads the feed
 defensively: it looks in several likely places for the road name, mile
 markers and description.
 """
+import asyncio
 import math
 import re
 
@@ -78,7 +79,7 @@ I70 = re.compile(r"\bI[-\s]?70\b(?![-\s]?(B|Bus|Business|Spur)\b)", re.I)
 
 def is_i70(props: dict) -> bool:
     for key in ROUTE_KEYS:
-        if isinstance(props.get(key), str):
+        if isinstance(props.get(key), str) and props[key].strip():
             return bool(I70.search(props[key]))
     return any(I70.search(s) for s in _strings(props))
 
@@ -102,14 +103,20 @@ CLOSED = re.compile(r"\b(closed|closure|closures)\b", re.I)
 PARTIAL = re.compile(r"\b(lane|lanes|shoulder|ramp|on-ramp|off-ramp|rest area)\b", re.I)
 # Wording that always means the whole road is shut, even if lanes are mentioned too.
 FULL = re.compile(r"\b(road closed|full closure|all lanes (are )?closed|closed in both directions|"
-                  r"(east|west)bound (i-?70 )?(is )?closed|i-?70 (is )?closed)\b", re.I)
+                  r"(east|west)bound (i[-\s]?70 )?(is )?closed|i[-\s]?70 (is )?closed)\b", re.I)
+# A closure that's already over: never "CLOSED". ("Expected to reopen" means it still is.)
+OVER = re.compile(r"\b((has|have) reopened|reopened (to|following|after)|now open)\b", re.I)
+# Closures that might happen, or come and go: a caution unless the wording says the road is shut.
+MAYBE = re.compile(r"\b(possible|possibly|intermittent|intermittently|rolling|periodic|earlier|"
+                   r"may be closed|expect (intermittent |rolling |periodic )?closures?)\b", re.I)
 WINTRY = re.compile(r"\b(icy|ice|snow|snowy|slush|slushy|slick|packed)\b", re.I)
 
 
 def classify(text: str) -> str:
     """'closed' (road closed), 'chain' (chain/traction law), 'caution' (lane
     closures, crashes, slick roads) or 'info'."""
-    if FULL.search(text) or (CLOSED.search(text) and not PARTIAL.search(text)):
+    if not OVER.search(text) and (
+            FULL.search(text) or (CLOSED.search(text) and not PARTIAL.search(text) and not MAYBE.search(text))):
         return "closed"
     if CHAIN.search(text):
         return "chain"
@@ -166,12 +173,16 @@ def to_alert(feed: str, item: dict) -> dict | None:
     if not is_i70(props) or not in_corridor(item):
         return None
     text = " ".join(_strings(props))
-    level = classify(text)
+    description = next((props[k] for k in TEXT_KEYS if isinstance(props.get(k), str) and props[k].strip()), "")
+    # Judge by the description when there is one, so a stray "closure" in some
+    # other field (e.g. "reopened after an earlier closure") doesn't decide it.
+    level = classify(description) if description else "info"
+    if level == "info":
+        level = classify(text)
     if feed == "roadConditions" and level == "info":
         return None  # plain "dry roads" segments aren't alerts
     if feed == "incidents" and level == "info":
         level = "caution"
-    description = next((props[k] for k in TEXT_KEYS if isinstance(props.get(k), str) and props[k].strip()), "")
     mm = markers(props)
     where = ""
     if mm:
@@ -196,9 +207,13 @@ def summarize(alerts: list[dict]) -> dict:
 
 
 async def fetch_i70(client: httpx.AsyncClient, api_key: str) -> dict:
+    feeds = ("incidents", "roadConditions")
+    # Ask for both at once; if either fails, both fail, so we never show a
+    # half picture as "clear".
+    responses = await asyncio.gather(*(client.get(COTRIP.format(feed=feed), params={"apiKey": api_key}, timeout=10)
+                                       for feed in feeds))
     alerts = []
-    for feed in ("incidents", "roadConditions"):
-        r = await client.get(COTRIP.format(feed=feed), params={"apiKey": api_key})
+    for feed, r in zip(feeds, responses):
         r.raise_for_status()
         for item in features(r.json()):
             alert = to_alert(feed, item)

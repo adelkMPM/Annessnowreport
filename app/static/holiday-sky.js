@@ -203,16 +203,14 @@
     if (mode === "santa" && !santa.hasAttribute("src")) santa.src = santa.dataset.src;
     if (mode === "fireworks") {
       fireworks ||= createFireworks(canvas, stage);
-      if (!audio.hasAttribute("src")) {
-        audio.preload = "auto";
-        audio.src = audio.dataset.src;
-      }
     }
     updateVisibility();
   }
 
   playButton.addEventListener("click", () => {
     stopShow();
+    // Only download the sound when someone actually asks to hear it.
+    if (!audio.hasAttribute("src")) audio.src = audio.dataset.src;
     audio.currentTime = 0;
     audio.play().catch(() => {});
     if (!reducedMotion.matches) fireworks?.play();

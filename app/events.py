@@ -90,7 +90,7 @@ class _DiscoverBusyDay(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        classes = attrs.get("class", "").split()
+        classes = (attrs.get("class") or "").split()
         if "event-card" in classes:
             self.times = []
             self.href = ""
@@ -98,7 +98,7 @@ class _DiscoverBusyDay(HTMLParser):
             if self.time_depth or "date-range" in classes:
                 self.time_depth += 1
         elif tag == "a":
-            self.href = attrs.get("href", "")
+            self.href = attrs.get("href") or ""
         elif tag == "h3":
             self.title = []
             self.reading_title = True

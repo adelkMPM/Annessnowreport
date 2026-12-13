@@ -130,7 +130,7 @@ def parse_app(data):
                 name, status = d.get("name"), is_open(d.get("openingStatus"))
                 if not isinstance(name, str) or not name.strip() or status is None:
                     continue
-                out[d.get("id", name)] = (name.strip(), status)
+                out[d.get("id") or name] = (name.strip(), status)
                 if kind == "trails" and isinstance(d.get("sector"), str) and d["sector"].strip():
                     sectors.setdefault(d["sector"].strip(), []).append(status)
     areas = {sector: any(states) for sector, states in sectors.items()}
