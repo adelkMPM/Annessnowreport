@@ -44,8 +44,11 @@
             <dl class="resort-compare-metrics">
               <div><dt>High / low</dt><dd>{{ measurement(resort.high, '°') }} / {{ measurement(resort.low, '°F') }}</dd></div>
               <div><dt>Peak gusts</dt><dd>{{ measurement(resort.gust, ' mph') }}</dd></div>
-              <div><dt>Base depth</dt><dd>{{ measurement(resort.base, '″') }}</dd></div>
-              <div><dt>Snow last 7 days</dt><dd>{{ measurement(resort.past_snow, '″') }}</dd></div>
+              {# the resort's own measurements; the weather model's estimates only when a report is missing #}
+              {% set base = report.base_inches if report and report.base_inches is not none else resort.base %}
+              {% set week = report.seven_day_inches if report and report.seven_day_inches is not none else resort.past_snow %}
+              <div><dt>Base depth{% if base is not none and not (report and report.base_inches is not none) %} <small>est.</small>{% endif %}</dt><dd>{{ measurement(base|round|int if base is not none else none, '″') }}</dd></div>
+              <div><dt>Snow last 7 days{% if week is not none and not (report and report.seven_day_inches is not none) %} <small>est.</small>{% endif %}</dt><dd>{{ measurement((week|int if week == week|int else week) if week is not none else none, '″') }}</dd></div>
             </dl>
           </article>
         {% endfor %}
@@ -55,6 +58,6 @@
     <p>Resort forecasts are unavailable right now.</p>
   {% endfor %}
   {% if comparison_periods %}
-    <p class="small resort-compare-source">Reported totals come from the resorts. When a report is missing, Open-Meteo estimates fill in the 24-hour total if available. Forecasts cover full calendar days in Mountain Time.</p>
+    <p class="small resort-compare-source">Reported totals, base depth and 7-day snow come from each resort’s own report. When a report is missing, weather-model estimates fill in and are marked “est.” Forecasts cover full calendar days in Mountain Time.</p>
   {% endif %}
 </section>

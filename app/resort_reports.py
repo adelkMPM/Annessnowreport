@@ -24,6 +24,9 @@ class ResortReport:
     reported_on: date
     inches: str
     season_inches: float | None = None
+    seven_day_inches: float | None = None   # Vail/Beaver Creek only: reported new snow, last 7 days
+    base_inches: float | None = None        # mid-mountain snow depth
+    conditions: str | None = None           # e.g. "Snow Groomed"
 
     @property
     def date_label(self) -> str:
@@ -128,20 +131,33 @@ def parse_epic(data: dict) -> ResortReport:
     timestamp = datetime.fromisoformat(report["reportDateTimeAsDate"])
     if timestamp.tzinfo is None:
         timestamp = timestamp.replace(tzinfo=MOUNTAIN)
-    season = report.get("seasonSnowfall")
-    season_reading = season.get("snowReading") if isinstance(season, dict) else None
-    season_amount = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*in\s*", season_reading, re.I) if isinstance(season_reading, str) else None
+    conditions = report.get("snowConditions")
+    conditions = conditions.strip() if isinstance(conditions, str) and conditions.strip() else None
     return ResortReport(
         timestamp.astimezone(MOUNTAIN).date(), inches=amount[1],
-        season_inches=float(season_amount[1]) if season_amount else None,
+        season_inches=_reading(report.get("seasonSnowfall")),
+        seven_day_inches=_reading((report.get("newSnowReadings") or {}).get("sevenDays")),
+        base_inches=_reading((report.get("baseSnowReadings") or {}).get("midMountain")),
+        conditions=conditions,
     )
+
+
+def _reading(block) -> float | None:
+    """{"snowReading": "15in"} -> 15.0; anything else -> None."""
+    text = block.get("snowReading") if isinstance(block, dict) else None
+    amount = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*in\s*", text, re.I) if isinstance(text, str) else None
+    return float(amount[1]) if amount else None
 
 
 def parse_copper(text: str) -> ResortReport:
     published, amount = COPPER_DATE.search(text), COPPER_SNOW.search(text)
     if published is None or amount is None:
         raise ValueError("Copper report has no dated 24-hour snowfall")
-    return ResortReport(date.fromisoformat(published[1]), inches=amount[1])
+    base = re.search(r"^Base Depth:[ \t]*(\d+(?:\.\d+)?)\b", text, re.M)
+    week = re.search(r"^7 Day Total:[ \t]*(\d+(?:\.\d+)?)[ \t]+inch", text, re.M)
+    return ResortReport(date.fromisoformat(published[1]), inches=amount[1],
+                        base_inches=float(base[1]) if base else None,
+                        seven_day_inches=float(week[1]) if week else None)
 
 
 def parse_aspen(data: dict) -> ResortReport:
@@ -149,7 +165,16 @@ def parse_aspen(data: dict) -> ResortReport:
     if not re.fullmatch(r"\d+(?:\.\d+)?", amount):
         raise ValueError("Aspen Mountain report has no numeric 24-hour snowfall")
     published = datetime.strptime(data["lastUpdated"], "%I:%M %p %b %d, %Y").date()
-    return ResortReport(published, inches=amount)
+    return ResortReport(published, inches=amount,
+                        base_inches=_number((data.get("snowBase") or {}).get("inches")),
+                        seven_day_inches=_number((data.get("snow7Days") or {}).get("inches")))
+
+
+def _number(value) -> float | None:
+    try:
+        return float(str(value).strip())
+    except (TypeError, ValueError):
+        return None
 
 
 async def fetch_epic(client: httpx.AsyncClient, key: str) -> dict:

@@ -433,3 +433,21 @@ def test_i70_full_closures_are_not_mistaken_for_lane_closures():
     assert classify("Shoulder closure for maintenance") == "caution"
     assert classify("Traction law in effect") == "chain"
     assert classify("Dry roads") == "info"
+
+
+def test_resort_reports_give_measured_base_depth_and_7_day_snow():
+    from app.resort_reports import parse_aspen, parse_copper, parse_epic
+    epic = parse_epic({"snowReport": {
+        "reportDateTimeAsDate": "2026-12-13T12:36:00+00:00", "snowConditions": "Snow Groomed",
+        "newSnowReadings": {"twentyFourHours": {"snowReading": "1in"}, "sevenDays": {"snowReading": "15in"}},
+        "baseSnowReadings": {"summit": {"snowReading": "0in"}, "midMountain": {"snowReading": "26in"}},
+        "seasonSnowfall": {"snowReading": "61in"}}})
+    assert (epic.inches, epic.seven_day_inches, epic.base_inches, epic.season_inches, epic.conditions) == \
+        ("1", 15.0, 26.0, 61.0, "Snow Groomed")
+    copper = parse_copper("Published Date: 2026-12-13 05:00:00\n24 Hour Total: 1 inch\nBase Depth: 23\n7 Day Total: 8 inches\n")
+    assert (copper.base_inches, copper.seven_day_inches) == (23.0, 8.0)
+    aspen = parse_aspen({"snow24Hours": {"inches": "1"}, "snowBase": {"inches": "24"}, "snow7Days": {"inches": "7"},
+                         "lastUpdated": "01:03 AM Dec 13, 2026"})
+    assert (aspen.base_inches, aspen.seven_day_inches) == (24.0, 7.0)
+    # a report without these numbers still works; the page falls back to estimates
+    assert parse_copper("Published Date: 2026-12-13 05:00:00\n24 Hour Total: 0 inches\n").base_inches is None

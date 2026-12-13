@@ -71,7 +71,7 @@
       data-app-version="{{ app_version }}"
       data-weather="{{ current.scene.name if current else '' }}"
       data-temp="{{ current.temp if current and current.temp is not none else '' }}"
-      data-base-depth="{{ main.w.base_depth if main.w and main.w.base_depth is not none else '' }}"
+      data-base-depth="{{ vail_report.base_inches if vail_report and vail_report.base_inches is not none else (main.w.base_depth if main.w and main.w.base_depth is not none else '') }}"
       {% if scene.name in ("snow", "heavy-snow") or (main.w and main.w.snow_24h_complete and main.w.snow_24h >= 0.1) %}data-new-snow{% endif %}
       data-weather-time="{{ current.as_of.isoformat() if current else '' }}"
       data-closing-date="{{ vail_closing_date }}">
@@ -195,10 +195,20 @@
         <span>new snow · {% if vail_report %}reported 24h{% elif vail_24h_snow is not none %}estimated 24h{% else %}24h unavailable{% endif %}</span>
       </div>
       {% if main.w %}
-        <div><span class="big">{{ headline_snow(main.w.snow_7d) }}</span><span>last 7 days</span></div>
+        {% if vail_report and vail_report.seven_day_inches is not none %}
+        <div><span class="big">{{ headline_snow(vail_report.seven_day_inches|int if vail_report.seven_day_inches == vail_report.seven_day_inches|int else vail_report.seven_day_inches) }}</span><span>last 7 days · reported</span></div>
+        {% else %}
+        <div><span class="big">{{ headline_snow(main.w.snow_7d if main.w.snow_7d_complete else none) }}</span><span>last 7 days{% if main.w.snow_7d_complete %} · estimated{% endif %}</span></div>
+        {% endif %}
         <div class="accent"><span class="big">{{ headline_snow(main.w.snow_next_7d) }}</span><span>expected · next 7 days</span></div>
       {% endif %}
     </div>
+    {% if vail_report and (vail_report.base_inches is not none or vail_report.conditions) %}
+    <p class="hero-report-line">
+      {%- if vail_report.base_inches is not none %}Base {{ vail_report.base_inches|round|int }}″ mid-mountain{% endif %}
+      {%- if vail_report.base_inches is not none and vail_report.conditions %} · {% endif %}
+      {%- if vail_report.conditions %}{{ vail_report.conditions|capitalize }}{% endif %} · Vail’s report, {{ vail_report.date_label }}</p>
+    {% endif %}
 
     <div class="pills">
       {% if not i70_configured %}
