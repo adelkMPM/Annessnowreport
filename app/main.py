@@ -4,7 +4,7 @@ import json
 import logging
 import os
 from contextlib import asynccontextmanager
-from datetime import date, datetime
+from datetime import datetime
 from pathlib import Path
 
 import httpx
@@ -41,7 +41,7 @@ def _setup_caches():
                                                lambda p=p: resort_reports.fetch_report(client, p))
     caches["forecasts"] = Cached("the weather forecast", 20 * 60, lambda: weather.fetch_forecasts(client, PLACES))
     caches["history"] = Cached("the Vail Mountain snow station", 6 * 60 * 60,
-                               lambda: snow_history.fetch_history(client, date.today()))
+                               lambda: snow_history.fetch_history(client, events.vail_today()))
     caches["airport"] = Cached("the FAA", 5 * 60, lambda: airport.fetch_airport(client))
     caches["models"] = Cached("the forecast models", 60 * 60, lambda: weather.fetch_models(client, PLACES[0]))
     caches["avalanche"] = Cached("the avalanche forecast", 30 * 60, lambda: avalanche.fetch_avalanche(client))
@@ -131,7 +131,7 @@ async def mountain_camera(key: str, version: int):
 def history_graph(history, measure: str, compare_year: int | None):
     graph = None
     if history:
-        graph = snow_history.build_graph(history, measure, date.today(), compare_year)
+        graph = snow_history.build_graph(history, measure, events.vail_today(), compare_year)
         graph["svg"] = Markup(chart.line_chart(graph["lines"], graph["unit"], graph["day_index"]))
         graph["svg_small"] = Markup(chart.line_chart(graph["lines"], graph["unit"], graph["day_index"], compact=True))
         graph["json"] = Markup(json.dumps({
@@ -220,7 +220,7 @@ async def home(request: Request, measure: str = "depth", compare: str = "", sky:
     season = None
     if history:
         try:
-            season = snow_history.season_stats(history, date.today())
+            season = snow_history.season_stats(history, events.vail_today())
         except (KeyError, ValueError, TypeError):
             logging.exception("could not work out season stats")
 

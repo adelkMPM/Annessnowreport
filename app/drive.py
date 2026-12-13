@@ -29,12 +29,27 @@ CORRIDOR = re.compile(r"\b(vail|denver|golden|c-?470|idaho springs|georgetown|si
                       r"copper|eisenhower|dillon|eagle|avon)\b", re.I)
 
 
-def _minutes(v) -> float | None:
-    """Numbers over 400 are taken as seconds, smaller ones as minutes."""
+def _minutes(v, seconds: bool | None = None) -> float | None:
+    """A travel time in minutes. `seconds` says which unit the feed uses; when
+    unknown, numbers over 400 are taken as seconds, smaller ones as minutes."""
     n = _num(v)
     if n is None or n <= 0:
         return None
-    return n / 60 if n > 400 else n
+    if seconds is None:
+        seconds = n > 400
+    return n / 60 if seconds else n
+
+
+def feed_uses_seconds(props: list[dict]) -> bool:
+    """CDOT uses one unit for the whole feed. No I-70 drive near Vail takes
+    400 minutes, so any time that large means the feed counts seconds, and
+    then a short stretch's 300 is 5 minutes, not 5 hours."""
+    for p in props:
+        for k in NOW_KEYS + USUAL_KEYS:
+            n = _num(p.get(k))
+            if n is not None and n > 400:
+                return True
+    return False
 
 
 def fmt(minutes: float | None) -> str:
@@ -65,13 +80,14 @@ def usual_from_miles(p: dict) -> float | None:
 
 def routes(data) -> list[dict]:
     out = []
-    for item in features(data):
-        p = _props(item)
+    all_props = [_props(item) for item in features(data)]
+    seconds = feed_uses_seconds(all_props)
+    for p in all_props:
         name = next((p[k] for k in NAME_KEYS if isinstance(p.get(k), str) and p[k].strip()), "")
         if not name or not CORRIDOR.search(name):
             continue
-        now = next((m for m in (_minutes(p.get(k)) for k in NOW_KEYS) if m is not None), None)
-        usual = next((m for m in (_minutes(p.get(k)) for k in USUAL_KEYS) if m is not None), None)
+        now = next((m for m in (_minutes(p.get(k), seconds) for k in NOW_KEYS) if m is not None), None)
+        usual = next((m for m in (_minutes(p.get(k), seconds) for k in USUAL_KEYS) if m is not None), None)
         if now is None:
             continue
         if usual is None:

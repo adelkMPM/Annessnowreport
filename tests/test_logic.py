@@ -256,7 +256,7 @@ def test_drive_minutes_and_format():
 
 def test_drive_headline_prefers_denver_to_vail():
     data = {"features": [
-        {"properties": {"name": "Silverthorne to Frisco", "travelTime": 10, "averageTravelTime": 9}},
+        {"properties": {"name": "Silverthorne to Frisco", "travelTime": 600, "averageTravelTime": 540}},
         {"properties": {"name": "C-470 to Vail (westbound)", "travelTime": 6720, "averageTravelTime": 6000}},
         {"properties": {"name": "Pueblo to Walsenburg", "travelTime": 60}},  # not our corridor
     ]}
@@ -267,6 +267,19 @@ def test_drive_headline_prefers_denver_to_vail():
     assert (h["now"], h["usual"], h["slow"]) == ("1 hr 52 min", "1 hr 40 min", False)  # 12 min late
     found[1]["now"] = 120
     assert drive.headline(found)["slow"] is True
+
+
+def test_drive_short_stretch_in_seconds_is_not_read_as_hours():
+    # A 300-second (5 minute) stretch in a feed that counts seconds.
+    data = {"features": [
+        {"properties": {"name": "Vail Pass to Vail", "travelTime": 300, "averageTravelTime": 240}},
+        {"properties": {"name": "Denver to Vail", "travelTime": 6720}},
+    ]}
+    short = drive.routes(data)[0]
+    assert (short["now"], short["usual"]) == (5, 4)
+    # A feed in minutes stays in minutes.
+    data = {"features": [{"properties": {"name": "Denver to Vail", "travelTime": 112, "averageTravelTime": 100}}]}
+    assert drive.routes(data)[0]["now"] == 112
 
 
 def test_drive_from_airport():
