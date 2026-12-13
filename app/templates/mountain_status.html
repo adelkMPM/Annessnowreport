@@ -96,7 +96,8 @@
       <ul class="mountain-open-list">{% for name in ops.runs %}<li>{{ name }}{% if name in new_runs %} <span class="mountain-new-mark">New</span>{% endif %}</li>{% else %}<li>No runs reported open</li>{% endfor %}</ul>
     </details>
   {% else %}
-    <p class="small">Lift and run status is temporarily unavailable.</p>
+    <p class="mountain-unavailable">Vail’s website doesn’t allow this site to read its lift report automatically.
+      Tap below for the live list of open lifts and runs, straight from Vail.</p>
   {% endif %}
   <div class="mountain-source-row">
     <a class="mountain-source" href="{{ mountain.terrain_url }}" target="_blank" rel="noopener">Vail’s full lift and terrain report</a>

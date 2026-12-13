@@ -1,9 +1,16 @@
 """Forecasts from Open-Meteo (free, no key)."""
 from datetime import date, datetime, time, timedelta
 
+import asyncio
+import logging
+import time as _time
+
 import httpx
 
+from app import nws
 from app.places import Place
+
+log = logging.getLogger("snow")
 from app.resort_reports import VailConditions, VailForecastDay
 
 OPEN_METEO = "https://api.open-meteo.com/v1/forecast"
@@ -106,11 +113,30 @@ def _base_depth_inches(data: dict) -> int | None:
     factor = {"ft": 12, "m": 1 / .0254}.get(unit)
     return _round(value * factor) if value is not None and factor is not None else None
 
-async def fetch_open_meteo(client: httpx.AsyncClient, place: Place) -> dict:
+# When Open-Meteo says "too many requests" (HTTP 429), leave it alone for a while
+# and use the National Weather Service instead.
+OPEN_METEO_PAUSE = 30 * 60
+_open_meteo_paused_until = 0.0
+
+
+def _note_open_meteo_refusal(exc: Exception) -> None:
+    global _open_meteo_paused_until
+    if isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code == 429:
+        try:
+            wait = max(OPEN_METEO_PAUSE, int(exc.response.headers.get("retry-after", 0)))
+        except ValueError:
+            wait = OPEN_METEO_PAUSE
+        _open_meteo_paused_until = _time.monotonic() + wait
+
+
+async def fetch_open_meteo(client: httpx.AsyncClient, places) -> dict:
+    """Forecasts for every place in ONE request (Open-Meteo accepts lists of
+    coordinates), so the site asks 1 time instead of once per ski area."""
+    places = list(places)
     params = {
-        "latitude": place.lat,
-        "longitude": place.lon,
-        "elevation": place.elevation_m,
+        "latitude": ",".join(str(p.lat) for p in places),
+        "longitude": ",".join(str(p.lon) for p in places),
+        "elevation": ",".join(str(p.elevation_m) for p in places),
         "current": "temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,is_day,snow_depth",
         "hourly": "snowfall,temperature_2m,wind_gusts_10m",
         "daily": "weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,"
@@ -125,7 +151,35 @@ async def fetch_open_meteo(client: httpx.AsyncClient, place: Place) -> dict:
     }
     r = await client.get(OPEN_METEO, params=params)
     r.raise_for_status()
-    return r.json()
+    data = r.json()
+    if isinstance(data, dict):  # one place comes back as a single answer, several as a list
+        data = [data]
+    if len(data) != len(places):
+        raise ValueError("Open-Meteo returned the wrong number of forecasts")
+    return {p.key: d for p, d in zip(places, data)}
+
+
+async def fetch_forecasts(client: httpx.AsyncClient, places) -> dict:
+    """{place key: forecast}. Open-Meteo first; if it refuses or fails, the
+    National Weather Service for each place (places it can't answer are left out)."""
+    places = list(places)
+    if _time.monotonic() >= _open_meteo_paused_until:
+        try:
+            return await fetch_open_meteo(client, places)
+        except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
+            _note_open_meteo_refusal(exc)
+            reason = f"HTTP {exc.response.status_code}" if isinstance(exc, httpx.HTTPStatusError) else type(exc).__name__
+            log.warning("Open-Meteo forecasts failed (%s); using the National Weather Service", reason)
+    found = await asyncio.gather(*(nws.fetch_nws(client, p) for p in places), return_exceptions=True)
+    out = {}
+    for p, result in zip(places, found):
+        if isinstance(result, Exception):
+            log.warning("NWS forecast for %s failed: %s", p.name, type(result).__name__)
+        else:
+            out[p.key] = result
+    if not out:
+        raise RuntimeError("no forecast source answered")
+    return out
 
 
 def summarize(data: dict) -> dict:
@@ -183,6 +237,7 @@ def summarize(data: dict) -> dict:
         icon += "-night"
     return {
         "as_of": now,
+        "source": data.get("source", "open-meteo"),
         "temp": _round(current["temperature_2m"]),
         "wind": _round(current["wind_speed_10m"]),
         "gust": _round(current.get("wind_gusts_10m")),

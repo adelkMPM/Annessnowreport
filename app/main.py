@@ -39,8 +39,7 @@ def _setup_caches():
         if p.key != "vail" and p.key in resort_reports.REPORT_SOURCES:
             caches[f"report:{p.key}"] = Cached(f"the {p.name} snow report", 30 * 60,
                                                lambda p=p: resort_reports.fetch_report(client, p))
-        caches[p.key] = Cached(f"the {p.name} forecast", 20 * 60,
-                               lambda p=p: weather.fetch_open_meteo(client, p))
+    caches["forecasts"] = Cached("the weather forecast", 20 * 60, lambda: weather.fetch_forecasts(client, PLACES))
     caches["history"] = Cached("the Vail Mountain snow station", 6 * 60 * 60,
                                lambda: snow_history.fetch_history(client, date.today()))
     caches["airport"] = Cached("the FAA", 5 * 60, lambda: airport.fetch_airport(client))
@@ -185,9 +184,10 @@ async def home(request: Request, measure: str = "depth", compare: str = "", sky:
     event_days = events.calendar(events.vail_today(), event_feeds["vail_events"] or [], event_feeds["library_events"] or [])
     event_notes = [caches[key].error for key in events.SOURCES if key in caches and caches[key].error]
 
+    forecasts = results["forecasts"][0] or {}
     places = []
     for p in PLACES:
-        data, _ = results[p.key]
+        data = forecasts.get(p.key)
         summary = None
         if data:
             try:

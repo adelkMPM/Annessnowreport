@@ -28,6 +28,7 @@ MAX_FRAME_BYTES = 2 * 1024 * 1024
 CAMERA_REFRESH_SECONDS = 30 * 60
 CAMERA_STALE_AFTER = timedelta(seconds=CAMERA_REFRESH_SECONDS, minutes=15)
 RECENT_OPENING = timedelta(hours=4)
+TERRAIN_TOO_OLD = timedelta(hours=3)
 MAX_TERRAIN_GAP = 15 * 60  # Allow brief gaps in the five-minute status checks.
 OPENING_LABELS = {"lifts": "Lift", "runs": "Run", "areas": "First run open"}
 
@@ -256,7 +257,8 @@ class MountainReport:
             })
         terrain = self.terrain
         operations = None
-        if terrain:
+        # Older than a few hours is no longer "status": show the link to Vail's report instead.
+        if terrain and now - self.terrain_checked <= TERRAIN_TOO_OLD:
             today = now.astimezone(MOUNTAIN).date()
             current_day = self.terrain_days.get((terrain.source, today))
             openings = current_day.opened if current_day else {}

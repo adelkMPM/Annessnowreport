@@ -85,7 +85,9 @@ def test_new_flags_follow_first_opening_and_do_not_survive_a_closure_or_rollover
     assert all(item["time"] == morning.isoformat() for item in operations(report, morning + timedelta(hours=1))["openings"])
     report.record_terrain(today_status(), morning + timedelta(hours=4))
     assert not operations(report, morning + timedelta(hours=4))["openings"]
-    assert not operations(report, morning + timedelta(days=1))["openings"]
+    # a reading from yesterday is too old to show at all: the page links to Vail's report instead
+    assert operations(report, morning + timedelta(days=1)) is None
+    assert operations(report, morning + timedelta(hours=6, minutes=59)) is not None
 
 
 def test_vail_feed_reads_numeric_lift_status():
