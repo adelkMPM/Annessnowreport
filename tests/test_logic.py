@@ -202,8 +202,6 @@ def test_wind_warning_levels():
     assert weather.wind_warning(39) is None
     assert "holds possible" in weather.wind_warning(40)
     assert "closures likely" in weather.wind_warning(65)
-    assert weather.wind_note(24) == "light wind"
-    assert weather.wind_note(30) == "breezy, gusts 30 mph"
 
 
 def test_overnight_snow_window():

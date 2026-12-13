@@ -7,14 +7,12 @@ those come back empty and the page shows a dash instead of a wrong number.
 """
 import re
 from datetime import datetime, timedelta, timezone
-from zoneinfo import ZoneInfo
 
 import httpx
 
-from app.places import Place
+from app.places import MOUNTAIN, Place
 
 POINTS = "https://api.weather.gov/points/{lat:.4f},{lon:.4f}"
-MOUNTAIN = ZoneInfo("America/Denver")
 MM_PER_INCH = 25.4
 _grid_urls: dict[str, str] = {}  # place key -> NWS grid forecast URL (these don't change)
 

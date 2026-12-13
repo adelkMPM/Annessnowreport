@@ -1736,7 +1736,4 @@
   window.setInterval(updateMountainStatus, 60 * 1000);
   document.addEventListener("visibilitychange", updateMountainStatus);
   window.addEventListener("pageshow", function (event) { if (event.persisted) updateMountainStatus(); });
-
-  // for testing: window.snowCritters.trot() / .peek()
-  window.snowCritters = { trot: trot, peek: peek };
 })();

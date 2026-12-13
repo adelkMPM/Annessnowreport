@@ -4,6 +4,10 @@ Coordinates and elevation point at mid-mountain, so forecasts describe the
 slopes rather than the town at the bottom.
 """
 from dataclasses import dataclass
+from zoneinfo import ZoneInfo
+
+# Vail's time zone; every date and time on the site is in Mountain Time.
+MOUNTAIN = ZoneInfo("America/Denver")
 
 
 @dataclass(frozen=True)
@@ -39,8 +43,6 @@ PLACES = [
         "https://www.aspensnowmass.com/four-mountains/aspen-mountain/mountain-cams/aspen-mountain-snow-stake",
     ),
 ]
-
-MAIN = PLACES[0]  # Vail: shown first and largest
 
 # Other useful links shown in the "Cameras & links" section.
 EXTRA_LINKS = [

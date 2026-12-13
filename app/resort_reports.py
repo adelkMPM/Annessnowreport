@@ -2,13 +2,11 @@
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 import re
-from zoneinfo import ZoneInfo
 
 import httpx
 
-from app.places import Place
+from app.places import MOUNTAIN, Place
 
-MOUNTAIN = ZoneInfo("America/Denver")
 EPIC_IDS = {"vail": 15, "beaver-creek": 3}
 EPIC_WEATHER = "https://digital-gw.azmtn.com/uiservice/api/v1/resorts/{}/weather"
 COPPER_REPORT = "https://api.coppercolorado.com/api/v1/dor/agent-friendly/snow-reports"

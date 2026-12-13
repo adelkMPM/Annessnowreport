@@ -22,6 +22,16 @@ STATUS_URL = "https://status.live/ski/vail"
 APP_URL = "https://digital-gw.azmtn.com/uiservice/api/v1/resorts/15/maps"
 SOURCE_NAMES = {APP_URL: "Vail’s mobile app data", TERRAIN_URL: "Vail’s website", STATUS_URL: "Status.live"}
 TERRAIN_REFRESH_SECONDS = 10 * 60
+# Overnight nothing changes, so check half as often. Must stay under
+# MAX_TERRAIN_GAP (with room for a failed try) or "opened today" switches off.
+TERRAIN_NIGHT_REFRESH_SECONDS = 20 * 60
+TERRAIN_DAY_HOURS = (6, 17)  # 6 AM to 5 PM Mountain Time: checked every 10 minutes
+
+
+def terrain_refresh_seconds(now: datetime | None = None) -> int:
+    hour = (now or datetime.now(MOUNTAIN)).hour
+    start, end = TERRAIN_DAY_HOURS
+    return TERRAIN_REFRESH_SECONDS if start <= hour < end else TERRAIN_NIGHT_REFRESH_SECONDS
 ACREAGE_URL = "https://www.onthesnow.com/colorado/vail/skireport"
 TOTAL_ACRES = 5317  # Vail Mountain Information, skiable terrain
 CAMERAS = {
@@ -258,14 +268,15 @@ class MountainReport:
                 log.warning("%s refresh failed: %s", label, exc)
                 await asyncio.sleep(120)
             else:
-                await asyncio.sleep(max(1, interval - (asyncio.get_running_loop().time() - started)))
+                wait = interval() if callable(interval) else interval
+                await asyncio.sleep(max(1, wait - (asyncio.get_running_loop().time() - started)))
 
     def start(self, client):
         jobs = [
             (f"Vail camera {key}", CAMERA_REFRESH_SECONDS, lambda key=key: self.fetch_camera(client, key)) for key in CAMERAS
         ]
         jobs.extend([
-            ("Vail lift and run status", TERRAIN_REFRESH_SECONDS, lambda: self.fetch_terrain(client)),
+            ("Vail lift and run status", terrain_refresh_seconds, lambda: self.fetch_terrain(client)),
             ("Vail open acreage", 900, lambda: self.fetch_acres(client)),
         ])
         return [asyncio.create_task(self.poll(*job)) for job in jobs]

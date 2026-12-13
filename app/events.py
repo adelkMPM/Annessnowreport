@@ -8,11 +8,12 @@ from datetime import date, datetime, time, timedelta, timezone
 from html import unescape
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
-from zoneinfo import ZoneInfo
 
 import httpx
 
-VAIL_TIME = ZoneInfo("America/Denver")
+from app.places import MOUNTAIN
+
+VAIL_TIME = MOUNTAIN
 DAYS = 14
 DISCOVER_PAGE = "https://discovervail.com/events/"
 DISCOVER_FEED = "https://discovervail.com/wp-json/nsz-events/"

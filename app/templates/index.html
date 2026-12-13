@@ -6,7 +6,7 @@
   <title>The Anne Report</title>
   <meta name="description" content="Snow, forecasts, I-70 and EGE airport status for Vail, Colorado and nearby ski areas.">
   <meta name="color-scheme" content="light dark">
-  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v={{ app_version or '61' }}">
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v={{ app_version or 'dev' }}">
   <link rel="icon" href="{{ url_for('static', path='icons/anne.svg') }}" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="{{ url_for('static', path='icons/anne-180.png') }}">
@@ -60,8 +60,8 @@
       }
     })();
   </script>
-  <script src="{{ url_for('static', path='app.js') }}?v={{ app_version or '54' }}" defer></script>
-  <script src="{{ url_for('static', path='holiday-sky.js') }}?v={{ app_version or '1' }}" defer></script>
+  <script src="{{ url_for('static', path='app.js') }}?v={{ app_version or 'dev' }}" defer></script>
+  <script src="{{ url_for('static', path='holiday-sky.js') }}?v={{ app_version or 'dev' }}" defer></script>
 </head>
 {% set vail_report = official_reports.get(main.place.key) %}
 {% set reported_vail_snow = vail_report.inches if vail_report else none %}

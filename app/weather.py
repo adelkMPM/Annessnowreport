@@ -427,16 +427,6 @@ def models_summary(data: dict) -> dict | None:
 
 
 
-def wind_note(gust) -> str:
-    if gust is None:
-        return ""
-    if gust < 25:
-        return "light wind"
-    if gust < 40:
-        return f"breezy, gusts {gust} mph"
-    return f"windy, gusts {gust} mph"
-
-
 def wind_warning(gust) -> str | None:
     """Strong gusts make the resort stop lifts ("wind holds")."""
     if gust is None or gust < 40:

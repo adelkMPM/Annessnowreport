@@ -122,3 +122,13 @@ def test_vail_app_data_merges_maps_and_counts_open_lifts_and_runs():
     assert len(terrain.lifts) == 34 and sum(terrain.lifts.values()) == 12
     assert len(terrain.runs) == 277 and sum(terrain.runs.values()) == 76
     assert terrain.areas == {"Mid-Vail": True, "China Bowl": False}
+
+
+def test_lifts_are_checked_less_often_overnight_but_within_the_gap_limit():
+    from datetime import datetime
+    from app import mountain
+    day = mountain.terrain_refresh_seconds(datetime(2026, 12, 13, 9, 0, tzinfo=mountain.MOUNTAIN))
+    night = mountain.terrain_refresh_seconds(datetime(2026, 12, 13, 23, 0, tzinfo=mountain.MOUNTAIN))
+    assert (day, night) == (600, 1200)
+    # a check, then one failed try (2-minute retry) must still fit in the gap limit
+    assert night + 120 + 60 < mountain.MAX_TERRAIN_GAP
