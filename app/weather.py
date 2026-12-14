@@ -367,8 +367,16 @@ async def fetch_models(client: httpx.AsyncClient, place: Place) -> dict:
         "timezone": "America/Denver",
         "precipitation_unit": "inch",
     }
-    r = await client.get(OPEN_METEO, params=params)
-    r.raise_for_status()
+    # Open-Meteo is the only source for the model comparison. While it's turning
+    # us away, don't ask again: that only stretches out its limit for the main forecast too.
+    if _time.monotonic() < _open_meteo_paused_until:
+        raise RuntimeError("Open-Meteo is paused after a too-many-requests answer")
+    try:
+        r = await client.get(OPEN_METEO, params=params)
+        r.raise_for_status()
+    except httpx.HTTPStatusError as exc:
+        _note_open_meteo_refusal(exc)
+        raise
     return r.json()
 
 

@@ -84,3 +84,25 @@ def test_too_many_requests_switches_to_the_weather_service_and_pauses_open_meteo
     asyncio.run(weather.fetch_forecasts(_client(handler), PLACES))
     assert asked["open-meteo"] == 1
     weather._open_meteo_paused_until = 0.0
+
+
+def test_model_comparison_waits_while_open_meteo_is_paused(monkeypatch):
+    calls = []
+
+    def answer(request):
+        calls.append(request)
+        return httpx.Response(429, request=request)
+
+    monkeypatch.setattr(weather, "_open_meteo_paused_until", 0.0)
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(answer)) as client:
+            for _ in range(2):
+                try:
+                    await weather.fetch_models(client, PLACES[0])
+                except Exception:
+                    pass
+
+    asyncio.run(run())
+    assert len(calls) == 1  # the second try waits instead of asking again
+    assert weather._open_meteo_paused_until > 0
