@@ -1252,7 +1252,7 @@ body { background: var(--paper); }
 .hero { --art-width: min(80vw,1190px); background: #0b3042; padding: 0;
   min-height: calc(var(--art-width) * .66667); isolation: isolate; color: #fff7e8; }
 /* Reflect just the top strip of the active sky above the mountain scene. */
-.upper-sky { position: absolute; bottom: calc(100% - 1px); width: 100%; height: max(100%, 500px);
+.upper-sky { position: absolute; bottom: calc(100% - 7%); width: 100%; height: max(100%, 500px);
   background-size: 100% 1250%; transform: scaleY(-1); filter: blur(7px); }
 .night:is(.scene-clear,.scene-partly) .upper-sky { background-size: 100% 5000%; }
 .night:not(.scene-clear,.scene-partly) .upper-sky { filter: blur(7px) brightness(.54) saturate(.86); }
@@ -1304,7 +1304,7 @@ main h2,main .section-title { font-size: clamp(1.45rem,2.4vw,2rem); letter-spaci
   .brand-name { font-size: clamp(1.15rem,5.65vw,1.8rem); }
   .hero { --art-width: 100vw; padding-bottom: 61vw; }
   .hero-inner { text-align: center; width: 100%; padding: 16px 10px 6px; }
-  .hero::before { background: linear-gradient(#051c32aa, #081e34b8 calc(100% - 70vw),transparent calc(100% - 52vw)); }
+  .hero::before { background: linear-gradient(#0b3042, #081e3488 20%,#081e34b8 calc(100% - 70vw),transparent calc(100% - 52vw)); }
   .now-sub.sun { justify-content: center; margin-top: 6px; font-size: .8rem; }
   .now-sub { font-size: .84rem; }
   .eyebrow { font-size: .86rem; margin-bottom: 2px; }
@@ -1334,13 +1334,13 @@ main h2,main .section-title { font-size: clamp(1.45rem,2.4vw,2rem); letter-spaci
 .wild-profile { position: absolute; pointer-events: none; }
 .wild-profile canvas { width: 100%; display: block; }
 .leftward .wild-profile { transform: scaleX(-1); }
-.turn-head { position: absolute; opacity: 0; transform: scaleX(.4) rotate(-10deg); transition: opacity .16s,transform .32s ease-out; }
-.is-looking .turn-head { transform: none; opacity: 1; }
-.is-looking .wild-profile canvas { clip-path: polygon(0 0,65% 0,65% 52%,100% 63%,100% 100%,0 100%); }
+.turn-head { position: absolute; opacity: 0; transform-origin: 48% 78%; }
+.trotter.turning-away { animation-play-state: paused; }
+.hero > .bubble { margin-bottom: 10px; }
 .turn-head .wild-face { background-image: none; }
 .turn-head .wild-face::before { content: ""; position: absolute; inset: 0;
   background: url(alpine/portraits.webp) 0 0 / 300% 300%; background-position: inherit;
-  mask-image: linear-gradient(black 75%,transparent 99%); }
+  mask-image: linear-gradient(black var(--collar),transparent calc(var(--collar) + 19%)); }
 .portrait-group { display: flex; justify-content: center; width: 100%; height: 100%; }
 .peek.portrait-ready { position: relative; height: 100%; }
 .wild-face { display: block; position: relative; aspect-ratio: 1; height: 100%; background: url(alpine/portraits.webp) 0 0 / 300% 300%; clip-path: inset(-60% 0 5%); }
@@ -1365,7 +1365,7 @@ main h2,main .section-title { font-size: clamp(1.45rem,2.4vw,2rem); letter-spaci
   content: ""; position: absolute; inset: 0; z-index: 1;
   background: radial-gradient(ellipse 8% 9% at 86.4% 5%,#07253f 48%,transparent 100%);
 }
-.snow-extension { position: absolute; height: 100%; width: 100%; right: 100%; transform: scaleX(-1); mask-image: linear-gradient(transparent 55%,black 72%); }
+.snow-extension { position: absolute; height: 100%; width: 100%; right: calc(100% - 2px); transform: scaleX(-1); mask-image: linear-gradient(transparent 55%,black 72%); }
 .hero::before { mask-image: linear-gradient(black 54%,transparent 80%); }
 .hero .snow-extension,.hero .chalet-view { pointer-events: none; }
 .night:not(.scene-clear,.scene-partly) .snow-extension { filter: brightness(.54) saturate(.86); }
@@ -1393,16 +1393,41 @@ main h2,main .section-title { font-size: clamp(1.45rem,2.4vw,2rem); letter-spaci
   .hero .sky .moon { z-index: 1; }
 }
 @media(min-width:1650px) {
-  .hero { max-width: 1550px; margin-inline: auto; }
+  .hero { --art-width: min(76vw,1500px); }
 }
 
 /* Each painted face carries its own hat, including both retrievers. */
 :is(.painted,.portrait-ready) .outfit-santa,
 .is-december :is(.painted,.portrait-ready) :is(.outfit-cold,.outfit-sun,.outfit-goggles),
-.winter-cap, .is-looking .wild-profile > .winter-cap { display: none; }
+.winter-cap { display: none; }
 .is-december .winter-cap {
   display: block; position: absolute; pointer-events: none; aspect-ratio: 48/32;
   transform: translate(-50%,-85%); background: url("alpine/cap.svg") center/contain no-repeat;
 }
 .is-december .peek-wrap:not(.up) .peek { transform: translateY(150%); }
 .is-december .peek-wrap .peek-mask { clip-path: inset(-40px -12px 4%); }
+
+/* Let the evening sky meet the masthead, and the last drift meet the paper. */
+.hero { --drift: calc(var(--art-width) * .073); }
+.hero::after {
+  content: ""; position: absolute; inset: auto 0 0; height: var(--drift);
+  background: linear-gradient(transparent, color-mix(in srgb,var(--paper) 30%,transparent) 45%,var(--paper));
+  z-index: 1; pointer-events: none;
+}
+.chalet-view { mask-image: linear-gradient(transparent,black 7%); }
+.report-overview { margin-top: max(-35px,-2.8vw); }
+.hero-stats { box-shadow: 0 9px 25px #132f421a,0 2px 5px #3048600d; border-radius: 16px; }
+@media(min-width:901px) {
+  .hero::before { background: linear-gradient(90deg,#0b3042 calc(100% - var(--art-width)),transparent calc(100% - var(--art-width) * .66)),
+    linear-gradient(#0b3042, transparent 17%); }
+  .chalet-view { mask-image: linear-gradient(transparent,black 7%),linear-gradient(90deg,transparent,black 6%); mask-composite: intersect; }
+  .hero { background: linear-gradient(#0b3042 45%, #35556c 65%, #92a5b5); }
+  .night .hero { background: linear-gradient(#0b3042 45%, #26394a 65%, #4f6076); }
+}
+
+.night .trotter.painted { filter: brightness(.87) saturate(.91) drop-shadow(1px 2px 1px #10263a45); }
+.night .trotter.painted.by-chalet { filter: brightness(.96) saturate(.96) drop-shadow(0 1px 1px #15223555); }
+.trotter.painted { transition: filter 1.4s; }
+.peek-wrap.is-looking .wild-face { animation: listen .9s ease-in-out both; }
+@keyframes listen { 45% { transform: translateY(-4%) rotate(6deg); } 100% { transform: rotate(2deg); } }
+@media(prefers-reduced-motion:reduce){ .peek-wrap.is-looking .wild-face { animation: none; } }

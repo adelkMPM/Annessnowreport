@@ -526,7 +526,7 @@
       if (!walker.isConnected) return;
       requestAnimationFrame(pose);
       if (document.hidden || now - lastFrame < 16) return;
-      if (walker.classList.contains("is-looking") && !walker.classList.contains("petted")) return;
+      if (!paint && walker.classList.contains("is-looking") && !walker.classList.contains("petted")) return;
       lastFrame = now;  // also throttles the checks below while the animal is off screen
       var rect = walker.getBoundingClientRect();
       var bounds = hero.getBoundingClientRect();
@@ -1224,6 +1224,7 @@
 
   function showBubble(host, line, duration, container, family) {
     if (dismissActiveBubble) dismissActiveBubble();
+    host.classList.remove("turning-away");
     host.classList.add("is-looking");
     var b = document.createElement("span");
     b.className = family ? "bubble family-bubble" : "bubble";
@@ -1236,6 +1237,10 @@
       clearTimeout(timer);
       b.remove();
       host.classList.remove("is-looking");
+      if (host.classList.contains("painted") && !reduceMotion) {
+        host.classList.add("turning-away");
+        setTimeout(function () { host.classList.remove("turning-away"); }, 350);
+      }
       if (dismissActiveBubble === dismissBubble) dismissActiveBubble = null;
     }
 
