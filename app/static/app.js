@@ -3,6 +3,13 @@
   "use strict";
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  var masthead = document.querySelector(".topnav");
+  function shadeMasthead() {
+    if (masthead) masthead.classList.toggle("over-report", window.scrollY > 8);
+  }
+  shadeMasthead();
+  window.addEventListener("scroll", shadeMasthead, { passive: true });
+
   // ---------- falling snow or rain behind the page ----------
   var sky = document.querySelector(".sky");
   var canvas = document.getElementById("precip");

@@ -72,11 +72,11 @@
     </div>
     {% endif %}
     <div class="mountain-stats">
-      <p><strong>{{ ops.lifts | length }} <small>of {{ ops.total_lifts }} · {{ ops.lifts_percent }}%</small></strong> lifts open{% if new_lifts %}
+      <p style="--open-share:{{ ops.lifts_percent }}%"><strong>{{ ops.lifts | length }} <small>of {{ ops.total_lifts }} · {{ ops.lifts_percent }}%</small></strong> lifts open{% if new_lifts %}
         <span class="mountain-new-mark">+{{ new_lifts | length }}<span class="visually-hidden"> recently opened lifts</span></span>{% endif %}</p>
-      <p><strong>{{ ops.runs | length }} <small>of {{ ops.total_runs }} · {{ ops.runs_percent }}%</small></strong> runs open{% if new_runs %}
+      <p style="--open-share:{{ ops.runs_percent }}%"><strong>{{ ops.runs | length }} <small>of {{ ops.total_runs }} · {{ ops.runs_percent }}%</small></strong> runs open{% if new_runs %}
         <span class="mountain-new-mark">+{{ new_runs | length }}<span class="visually-hidden"> recently opened runs</span></span>{% endif %}</p>
-      <p class="mountain-acreage">
+      <p class="mountain-acreage"{% if ops.percent is not none %} style="--open-share:{{ ops.percent }}%"{% endif %}>
         {% if ops.percent is not none %}
         <strong>{{ ops.percent }}%</strong><span>of skiable terrain open <small>{{ ops.acres }} of {{ ops.total_acres }} acres</small></span>
         {% else %}
