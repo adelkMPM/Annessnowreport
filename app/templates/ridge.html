@@ -2,6 +2,7 @@
 {% set glow = fair and not scene.night and current and current.as_of.hour in (6, 7, 16, 17) %}
 {% set landscape = ('night' if scene.night else 'dusk' if glow else 'day') if fair else 'cloud' %}
 <div class="panorama" aria-hidden="true">
+  <div class="upper-sky" style="background-image:url('{{ url_for('static', path='alpine/' ~ landscape ~ '.webp') }}')"></div>
   <img class="snow-extension" src="{{ url_for('static', path='alpine/' ~ landscape ~ '.webp') }}" alt="">
   <img class="chalet-view" src="{{ url_for('static', path='alpine/' ~ landscape ~ '.webp') }}" alt="" fetchpriority="high">
   <svg viewBox="0 0 1536 1024" class="scene-details" preserveAspectRatio="none">

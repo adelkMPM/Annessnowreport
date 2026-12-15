@@ -480,14 +480,7 @@
     print.style.top = (y - bounds.top) + "px";
     print.style.setProperty("--print-angle", (leftward ? -65 : 65) + "deg");
     hero.appendChild(print);
-    var powder = document.createElement("span");
-    powder.className = "kicked-snow";
-    powder.style.left = print.style.left;
-    powder.style.top = print.style.top;
-    powder.style.setProperty("--drift", (leftward ? 9 : -9) + "px");
-    hero.appendChild(powder);
-    setTimeout(function () { powder.remove(); }, 520);
-    setTimeout(function () { print.remove(); }, 2600);
+    setTimeout(function () { print.remove(); }, 8200);
   }
 
   function animateGait(walker, kind, leftward, running) {

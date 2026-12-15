@@ -143,6 +143,9 @@
     const [left, top, right, base] = r
     const cycle = distance / r[8] + j * .37
     const bob = Math.sin(cycle * tau * (i === 7 ? 1 : 2)) * (base - top) * (i === 7 ? .045 : .012)
+    if (document.body.classList.contains('is-december')) {
+      a.cap.style.top = (504 + crowns[i][1] - base + bob) / 546 * 100 + '%'
+    }
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, 640, 546)
     c.translate(320 - (left + right) / 2, 504 - base)
@@ -178,6 +181,26 @@
     return species.indexOf(kind === 'cub' ? 'bear' : kind)
   }
 
+  // Profile crown x, brim y and width in sprite pixels, then portrait
+  // brim y and width as percentages. Leave the antlers visible.
+  const crowns = [
+    [316, 60, 106, 14, 51], [770, 101, 68, 23, 38],
+    [1161, 100, 99, 19, 47], [313, 516, 64, 38, 30],
+    [747, 504, 58, 34, 34], [1153, 516, 56, 39, 31],
+    [286, 920, 55, 30, 35], [776, 924, 62, 16, 43],
+    [1175, 920, 90, 12, 50]
+  ]
+
+  function hat(parent, x, y, width) {
+    const cap = document.createElement('span')
+    cap.className = 'winter-cap'
+    cap.style.left = x + '%'
+    cap.style.top = y + '%'
+    cap.style.width = width + '%'
+    parent.append(cap)
+    return cap
+  }
+
   function portrait(host, kind, single = false) {
     const i = indexOf(kind)
     if (i < 0) return
@@ -203,6 +226,7 @@
       eyes.style.top = height + '%'
       eyes.style.width = spacing + '%'
       face.append(eyes)
+      hat(face, 50, crowns[i][3], crowns[i][4])
       art.append(face)
     }
     const mount = () => {
@@ -246,6 +270,9 @@
         canvas.width = 640
         canvas.height = 546
         layer.append(canvas)
+        const [cx, cy, brim] = crowns[i]
+        const cap = hat(layer, (320 + cx - (r[0] + r[2]) / 2) / 640 * 100,
+          (504 + cy - r[3]) / 546 * 100, brim / 640 * 100)
         const look = document.createElement('span')
         look.className = 'turn-head'
         const [x, y, size] = [
@@ -270,6 +297,7 @@
           i,
           j,
           shift,
+          cap,
           drop,
           c: canvas.getContext('2d'),
           touch: []
@@ -282,9 +310,9 @@
       const scale = rect.width / span
       for (const actor of actors) {
         actor.track = (foot, far) => {
-          const local = (actor.shift + foot - r[0]) * scale
+          const local = ((leftward ? span - actor.shift - (r[2] - r[0]) : actor.shift) + foot - r[0]) * scale
           stamp(leftward ? rect.right - local : rect.left + local, rect.bottom - (height - r[3] + r[1] -
-            actor.drop + far * 8) * scale, bounds, kind, leftward)
+            actor.drop) * scale - (far ? 2 : -1), bounds, kind, leftward)
         }
         actor.wag = host.classList.contains('petted') ? Math.sin(now / 47) * .35 : 0
         drawAnimal(actor, distance / scale)

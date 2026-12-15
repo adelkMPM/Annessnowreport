@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 32">
+  <linearGradient id="wool"><stop stop-color="#781224"/><stop offset=".62" stop-color="#e73838"/><stop offset="1" stop-color="#9d172a"/></linearGradient>
+  <path fill="url(#wool)" d="M6 27Q9 15 17 10L7 16 3 14Q9 1 20 1Q36 0 42 26Z"/>
+  <path fill="#710d25" opacity=".6" d="M12 21Q15 10 26 8Q19 12 17 21Z"/>
+  <g fill="#fff9ec" stroke="#cfccc9" stroke-width="1">
+    <path d="M5 22Q24 16 43 22Q48 27 43 31Q23 26 5 31Q0 26 5 22Z"/>
+    <circle cx="6" cy="15" r="5"/>
+  </g>
+</svg>
