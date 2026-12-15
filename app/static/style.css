@@ -1418,12 +1418,50 @@ main h2,main .section-title { font-size: clamp(1.45rem,2.4vw,2rem); letter-spaci
 .report-overview { margin-top: max(-35px,-2.8vw); }
 .hero-stats { box-shadow: 0 9px 25px #132f421a,0 2px 5px #3048600d; border-radius: 16px; }
 @media(min-width:901px) {
-  .hero::before { background: linear-gradient(90deg,#0b3042 calc(100% - var(--art-width)),transparent calc(100% - var(--art-width) * .66)),
-    linear-gradient(#0b3042, transparent 17%); }
-  /* Match both sides of the reflected snow before the sky overlay fades. */
-  .hero { background: linear-gradient(#0b3042 45%, #35556c 65%, #92a5b5); }
-  .night .hero { background: linear-gradient(#0b3042 45%, #26394a 65%, #4f6076); }
+  /* The chalet spans 24–84.6% of the panorama. Keep its midpoint over the page center. */
+  .hero { --chalet-center: .543; }
+  .panorama {
+    left: calc(50% - var(--art-width) * var(--chalet-center));
+    right: auto;
+  }
+  /* Use the outer forest on each side to fill the screen without stretching the house. */
+  .panorama .snow-extension, .panorama .upper-sky {
+    height: 100%; bottom: 0; transform: none; mask-image: none;
+  }
+  .panorama .snow-extension {
+    right: auto; left: calc(var(--art-width) * var(--chalet-center) - 50vw);
+    width: calc((50vw - var(--art-width) * .333) / .21);
+    clip-path: inset(0 79% 0 0);
+  }
+  .hero .panorama .upper-sky {
+    right: calc(var(--art-width) * .457 - 50vw);
+    width: calc((50vw - var(--art-width) * .317) / .14);
+    background-size: 100% 100%; clip-path: inset(0 0 0 86%); filter: none;
+  }
+  .night:not(.scene-clear,.scene-partly) .hero .panorama .upper-sky {
+    filter: brightness(.54) saturate(.86);
+  }
+  .panorama .chalet-view {
+    mask-image: linear-gradient(90deg,transparent 20.65%,black 21%,black 86%,transparent 86.25%);
+  }
+  .hero::before {
+    mask-image: none;
+    background: radial-gradient(ellipse 37% 78% at 5% 24%,rgb(0 0 0 / .52),transparent);
+  }
+  .hero-inner { text-shadow: 0 1px 3px #000c, 0 0 9px #0008; padding-bottom: 40px; }
+  .hero-inner .now-sub { max-width: max(220px, 20vw); text-wrap: balance; }
+  .hero-inner .now-sub.sun { max-width: max(220px, 22vw); }
+  @media (max-width: 1120px) {
+    .hero-inner { padding-left: 3%; }
+    .hero-inner .now-sub { font-size: .87rem; max-width: 22vw; }
+    .hero-inner .now-sub.sun { font-size: .8rem; }
+  }
+  .scene-heavy-snow .panorama::after, .scene-fog .panorama::after, .scene-partly .panorama::after {
+    left: calc(var(--art-width) * var(--chalet-center) - 50vw); width: 100vw;
+  }
+  .hero .sky .moon { right: calc(50% - var(--art-width) * .346); }
 }
+
 
 .night .trotter.painted { filter: brightness(.87) saturate(.91) drop-shadow(1px 2px 1px #10263a45); }
 .night .trotter.painted.by-chalet { filter: brightness(.96) saturate(.96) drop-shadow(0 1px 1px #15223555); }

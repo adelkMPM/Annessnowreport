@@ -341,9 +341,11 @@
   var chaletZone;
   function alignSnowTrail() {
     var width = hero.clientWidth;
-    var sceneWidth = hero.querySelector(".panorama").clientWidth;
+    var panorama = hero.querySelector(".panorama");
+    var sceneWidth = panorama.clientWidth;
+    var sceneLeft = panorama.offsetLeft;
     var ground = hero.clientHeight - sceneWidth * .082;
-    chaletZone = [width - sceneWidth * .76, width - sceneWidth * .16];
+    chaletZone = [sceneLeft + sceneWidth * .24, sceneLeft + sceneWidth * .84];
     hero.style.setProperty("--ridge-trail", 'path("M-130 ' + ground + ' H' + (width + 130) + '")');
     hero.classList.add("has-snow-trail");
   }
