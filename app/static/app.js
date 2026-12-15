@@ -331,45 +331,18 @@
   // They show up at random: trotting along the mountains at the top, or peeking
   // over the edge of a section. Click them to say hi. Click the logo to call one.
   var hero = document.querySelector(".hero");
-  // Convert the SVG snowbank to a shared CSS motion path in hero coordinates.
-  var footpath = hero && hero.querySelector(".ridge-footpath");
-  var chalet = hero && hero.querySelector(".ridge-chalet-art");
   var chaletZone;
-  if (footpath && CSS.supports("offset-path", 'path("M0 0L1 1")')) {
-    var alignSnowTrail = function () {
-      var matrix = footpath.getScreenCTM();
-      if (!matrix || !hero.clientWidth) return;
-      var bounds = hero.getBoundingClientRect();
-      if (chalet) {
-        var house = chalet.getBoundingClientRect();
-        chaletZone = [house.left - bounds.left, house.right - bounds.left];
-      }
-      var length = footpath.getTotalLength();
-      var samples = Array.from({ length: 97 }, function (_, i) {
-        var point = footpath.getPointAtLength(length * i / 96).matrixTransform(matrix);
-        return { x: point.x - bounds.left, y: point.y - bounds.top };
-      });
-      var width = hero.clientWidth;
-      var visible = samples.filter(function (point) { return point.x > 0 && point.x < width; });
-      var groundAt = function (x) {
-        var next = samples.findIndex(function (point) { return point.x >= x; });
-        if (next < 0) return samples[samples.length - 1].y;
-        if (next === 0) return samples[0].y;
-        var left = samples[next - 1], right = samples[next];
-        return left.y + (right.y - left.y) * (x - left.x) / (right.x - left.x);
-      };
-      visible.unshift({ x: -94, y: groundAt(0) }, { x: 0, y: groundAt(0) });
-      visible.push({ x: width, y: groundAt(width) }, { x: width + 94, y: groundAt(width) });
-      var path = visible.map(function (point, i) {
-        return (i === 0 ? "M" : "L") + point.x.toFixed(1) + " " + point.y.toFixed(1);
-      }).join(" ");
-      hero.style.setProperty("--ridge-trail", 'path("' + path + '")');
-      hero.classList.add("has-snow-trail");
-    };
-    alignSnowTrail();
-    if (window.ResizeObserver) new ResizeObserver(alignSnowTrail).observe(hero);
-    else window.addEventListener("resize", alignSnowTrail);
+  function alignSnowTrail() {
+    var width = hero.clientWidth;
+    var sceneWidth = hero.querySelector(".panorama").clientWidth;
+    var ground = hero.clientHeight - sceneWidth * .082;
+    chaletZone = [width - sceneWidth * .76, width - sceneWidth * .16];
+    hero.style.setProperty("--ridge-trail", 'path("M-130 ' + ground + ' H' + (width + 130) + '")');
+    hero.classList.add("has-snow-trail");
   }
+  alignSnowTrail();
+  if (window.ResizeObserver) new ResizeObserver(alignSnowTrail).observe(hero);
+  else window.addEventListener("resize", alignSnowTrail);
 
   var rand = function (a, b) { return a + Math.random() * (b - a); };
   var pick = function (arr) { return arr[Math.floor(Math.random() * arr.length)]; };
@@ -445,7 +418,6 @@
   };
   showPets();
 
-  var hasSnow = body.hasAttribute("data-new-snow") || Number(body.dataset.baseDepth) > 0;
   // In SVG units: shoulder/hip, neutral paw position, bone lengths, leg widths, and phase.
   var gaits = {
     dog: { stride: 78, stance: .57, lift: 10, ground: 106, speed: 1.24, legs: {
@@ -500,7 +472,7 @@
   }
 
   function stampPaw(x, y, bounds, kind, leftward) {
-    if (!hasSnow || reduceMotion || x < bounds.left || x > bounds.right) return;
+    if (reduceMotion || x < bounds.left || x > bounds.right) return;
     var print = document.createElement("span");
     print.className = "critter-print " + kind + "-print";
     print.setAttribute("aria-hidden", "true");
@@ -508,6 +480,13 @@
     print.style.top = (y - bounds.top) + "px";
     print.style.setProperty("--print-angle", (leftward ? -65 : 65) + "deg");
     hero.appendChild(print);
+    var powder = document.createElement("span");
+    powder.className = "kicked-snow";
+    powder.style.left = print.style.left;
+    powder.style.top = print.style.top;
+    powder.style.setProperty("--drift", (leftward ? 9 : -9) + "px");
+    hero.appendChild(powder);
+    setTimeout(function () { powder.remove(); }, 520);
     setTimeout(function () { print.remove(); }, 2600);
   }
 
@@ -515,6 +494,7 @@
     if (reduceMotion) return;
     var gait = gaits[kind === "cub" ? "bear" : kind];
     var side = walker.querySelector(".critter-svg");
+    var paint = window.alpineWildlife?.walker(walker, kind, leftward, stampPaw);
     var stride = gait.stride * (running ? 1.34 : kind === "cub" ? 1.13 : 1);
     var stance = running ? .44 : gait.stance;
     var groups = Array.from(side.querySelectorAll("[data-gait-x]"));
@@ -552,7 +532,8 @@
     var pose = function (now) {
       if (!walker.isConnected) return;
       requestAnimationFrame(pose);
-      if (document.hidden || walker.classList.contains("is-looking") || now - lastFrame < 30) return;
+      if (document.hidden || now - lastFrame < 16) return;
+      if (walker.classList.contains("is-looking") && !walker.classList.contains("petted")) return;
       lastFrame = now;  // also throttles the checks below while the animal is off screen
       var rect = walker.getBoundingClientRect();
       var bounds = hero.getBoundingClientRect();
@@ -561,6 +542,8 @@
       if (width === undefined || Math.abs(width - rect.width) > .2) { origin = rect.left; width = rect.width; }
       if (rect.right <= bounds.left || rect.left >= bounds.right || bounds.bottom <= 0 || bounds.top >= window.innerHeight) return;
       slowAtChalet(rect.left - bounds.left + rect.width / 2);
+      if (paint && paint(rect, bounds, Math.abs(rect.left - origin), now)) return;
+      if (walker.classList.contains("is-looking")) return;
       var traveled = Math.abs((rect.left - origin) / ratio);
       legs.forEach(function (leg) {
         var [hipX, hipY, neutral, upper, lower, thickness, shin, paw, offset] = leg.numbers;
@@ -1191,10 +1174,14 @@
       "Matt took his boots off like he lives here. We think the boots answered that one."
     ]
   };
-  if (scene.indexOf("snow") >= 0) {
-    lines.dog.push("It's snowing!!");
-    lines.fox.push("*dives into the snow*");
+  function updateSnowComments() {
+    var snowing = scene.includes("snow");
+    for (const [kind, line] of [["dog", "It's snowing!!"], ["fox", "*dives into the snow*"]]) {
+      lines[kind] = lines[kind].filter(comment => comment !== line);
+      if (snowing) lines[kind].push(line);
+    }
   }
+  updateSnowComments();
 
   var sharedLines = ["I want my cuddles!", "I wonder if Bobby and Cuddles are home?"];
   Object.keys(lines).forEach(function (kind) {
@@ -1283,13 +1270,17 @@
       var halfWidth = b.offsetWidth / 2;
       var offset = Math.max(8 + halfWidth - center, Math.min(0, window.innerWidth - 8 - halfWidth - center));
       b.style.setProperty("--bubble-offset", offset + "px");
-      if (container) requestAnimationFrame(positionBubble);
+      if (!container && (bounds.bottom < 0 || bounds.top > window.innerHeight)) {
+        dismissBubble();
+        return;
+      }
+      requestAnimationFrame(positionBubble);
     }
     positionBubble();
   }
 
   var petAndTalk = function (host, kind, container) {
-    if (container) prepareFrontHeads(host, kind);
+    if (container && !host.classList.contains("painted")) prepareFrontHeads(host, kind);
     var availableLines = lines[kind].filter(function (line) { return !recentComments.includes(line); });
     var line = pick(availableLines);
     recentComments.push(line);
@@ -1305,17 +1296,21 @@
 
   // one animal walking across the skyline
   var walker = function (kind, drawingKind, dir, dur, delay, extraClass) {
-    var el = document.createElement("div");
+    var el = document.createElement("button");
+    el.type = "button";
+    el.setAttribute("aria-label", kind === "retrievers" ? "Pet Winny and Remy" : "Pet the " + kind.replace("-", " "));
     el.className = "trotter " + kind + (dir === "left" ? " leftward" : "") + (extraClass ? " " + extraClass : "");
     el.appendChild(drawing("tpl-" + drawingKind + "-side"));
-    el.style.animationDelay = delay + "s";
+
     el.addEventListener("click", function () {
       petAndTalk(el, kind, hero);
     });
     el.addEventListener("animationend", function (e) { if (e.target === el) el.remove(); });
     hero.appendChild(el);
-    var speed = gaits[drawingKind].speed * el.offsetWidth * (extraClass === "zoomie" ? 2.25 : 1);
-    var duration = dur || ((hero.clientWidth + 188) / speed);
+    var speed = (window.alpineWildlife?.speed(kind) || gaits[drawingKind].speed) * el.offsetWidth * (extraClass === "zoomie" ? 2.25 : 1);
+    var duration = dur || ((hero.clientWidth + 260) / speed);
+    // Start at the visible edge even on narrow screens.
+    el.style.animationDelay = (delay - Math.max(0, 130 - el.offsetWidth / 2) / ((hero.clientWidth + 260) / duration)) + "s";
     el.style.setProperty("--dur", duration.toFixed(2) + "s");
     animateGait(el, kind, dir === "left", extraClass === "zoomie" || kind === "mountain-lion");
     return duration;
@@ -1337,6 +1332,7 @@
   };
 
   var peek = function () {
+    if (document.querySelector(".peek-wrap")) return false;
     var navBottom = document.querySelector(".topnav").getBoundingClientRect().bottom;
     var travelAlerts = document.getElementById("alerts");
     var minimumTop = Math.max(navBottom + 185, travelAlerts ? travelAlerts.getBoundingClientRect().bottom + 200 : 0);
@@ -1345,7 +1341,7 @@
       return r.top > minimumTop && r.top < window.innerHeight - 140;
     });
     if (!cards.length) return false;
-    var card = pick(cards), kind = pick(["dog", "dog", "fox", "fox", "moose", "deer", "buck", "fawn", "mountain-lion", "retrievers"]);
+    var card = pick(cards), kind = pick(["dog", "dog", "fox", "fox", "bear", "moose", "deer", "buck", "fawn", "mountain-lion", "retrievers"]);
     var left = rand(14, 86) + "%";
     var wrap = document.createElement("div");
     wrap.className = "peek-wrap " + kind;
@@ -1359,6 +1355,7 @@
     var label = kind === "dog" ? "Pet the dog" : "Say hello to the " + kind.replace("-", " ");
     p.setAttribute("aria-label", kind === "retrievers" ? "Say hello to Winny and Remy" : label);
     p.appendChild(drawing("tpl-" + kind + "-face"));
+    window.alpineWildlife?.portrait(p, kind);
     mask.appendChild(p);
     wrap.appendChild(mask);
     card.appendChild(wrap);
@@ -1437,6 +1434,16 @@
     var nextTrot = function () {
       setTimeout(function () { if (!document.hidden && hero && hero.getBoundingClientRect().bottom > 0 && !hero.querySelector(".trotter")) trot(); nextTrot(); }, rand(19000, 35000));
     };
+    var lastPeek = performance.now();
+    var scrollTimer;
+    window.addEventListener("scroll", function () {
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(function () {
+        if (performance.now() - lastPeek > 12000 && !document.querySelector(".peek-wrap") && peek()) {
+          lastPeek = performance.now();
+        }
+      }, 400);
+    }, { passive: true });
     var nextPeek = function () {
       setTimeout(function () { if (!document.hidden) peek(); nextPeek(); }, rand(24000, 48000));
     };
@@ -1545,7 +1552,7 @@
     var newSky = fresh.querySelector(".sky");
     var weatherChanged = sky.dataset.scene !== newSky.dataset.scene
       || sky.hasAttribute("data-alert-flurries") !== newSky.hasAttribute("data-alert-flurries");
-    var nightChanged = body.classList.contains("night") !== fresh.body.classList.contains("night");
+
     Array.from(body.classList).filter(function (name) { return name.startsWith("scene-"); })
       .forEach(function (name) { body.classList.remove(name); });
     body.classList.add("scene-" + newSky.dataset.scene);
@@ -1554,12 +1561,14 @@
       body.dataset[key] = fresh.body.dataset[key];
     });
     body.toggleAttribute("data-new-snow", fresh.body.hasAttribute("data-new-snow"));
-    hasSnow = body.hasAttribute("data-new-snow") || Number(body.dataset.baseDepth) > 0;
     sky.dataset.scene = newSky.dataset.scene;
     sky.toggleAttribute("data-alert-flurries", newSky.hasAttribute("data-alert-flurries"));
-    if (weatherChanged) updatePrecipitation();
-    if (nightChanged) updateContents(".ridge-chalet-art");
-    else updateContents(".chalet-roof-snow");
+    if (weatherChanged) {
+      updatePrecipitation();
+      updateSnowComments();
+    }
+    updateContents(".panorama");
+    updateContents(".report-overview");
 
     updateContents(".hero-inner");
     updateWeatherEffects();

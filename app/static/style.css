@@ -1223,3 +1223,169 @@ body:not(.night) .ridge-chalet-art { filter: brightness(1.12) saturate(.88); }
     background: var(--card-solid); backdrop-filter: none; -webkit-backdrop-filter: none;
   }
 }
+
+/* The Anne Report — painted alpine edition */
+:root {
+  --ink: #11384a; --blue: #166077; --muted: #526775;
+  --card: #fffdf8; --card-solid: #fffdf8; --soft: #f1f4f2;
+  --line: #dbd6c9; --paper: #f8f3e8; --gilt: #997038;
+  --shadow: 0 4px 18px #3c38240a; --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #faf1dc; --blue: #9cd7e5; --muted: #bdd0da; --paper: #0e2633;
+    --card: #143444; --card-solid: #143444; --soft: #204454; --line: #425865; --gilt: #edc890;
+  }
+}
+body { background: var(--paper); }
+.topnav { background: #0b3042; border-bottom: 1px solid #deca9f77; color: #fff4dc; }
+.brand-name,.brand-name:hover,.topnav .navlinks a,.mobile-sections summary { color: #fff4dc; }
+.brand-name,.brand-line,.brand-report { display: flex; align-items: baseline; gap: .23em; }
+.brand-name { align-items: center; font: 500 clamp(1.35rem,2.45vw,2.4rem)/1.15 Baskervville,Georgia,serif; }
+.brand-the,.brand-anne,.brand-report { font-size: inherit; letter-spacing: -.04em; }
+.brand-report { color: inherit; font-weight: inherit; text-transform: none; }
+.brand-report::before,.brand-report::after { display: none; }
+.brand-mark { border-radius: 13px; }
+.topnav .navlinks a { padding: 7px clamp(4px,.65vw,12px); }
+.topnav .navlinks a:hover,.mobile-sections summary { background: #ffffff14; }
+.hero { --art-width: min(80vw,1190px); background: #0b3042; padding: 0;
+  min-height: calc(var(--art-width) * .66667); isolation: isolate; color: #fff7e8; }
+.panorama { position: absolute; bottom: 0; right: 0; width: var(--art-width); aspect-ratio: 1.5; pointer-events: none; }
+.chalet-view,.scene-details { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scene-details { --ridge-snow-light: white; --ridge-rock-dark: #264962; }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg,#0b3042 calc(100% - var(--art-width)),transparent calc(100% - var(--art-width) * .68)),
+              linear-gradient(180deg,#0b304288,transparent 19%); }
+.hero-inner { margin: 0; width: max(37%,calc(100% - var(--art-width) * .78)); padding: clamp(22px,4vw,76px) 0 135px 5%; pointer-events: none; }
+.hero-inner a { pointer-events: auto; color: white; }
+.eyebrow { text-transform: uppercase; letter-spacing: .2em; font: 500 1.05rem Baskervville,Georgia,serif; }
+.eyebrow span { display: block; text-transform: none; letter-spacing: .025em; font: .86rem system-ui; margin-top: 5px; }
+.now { position: relative; display: block; }
+.now-icon { position: absolute; width: 60px; height: 60px; top: 1.6rem; left: min(16vw,230px); }
+.now-temp { font: 500 clamp(5.5rem,9vw,9rem)/1.06 Baskervville,Georgia,serif; }
+.now-text { font: italic 500 clamp(1.5rem,2.5vw,2.65rem)/1.15 Baskervville,Georgia,serif; margin: 4px 0 12px; }
+.now-sub { opacity: 1; font-size: .96rem; }
+.now-sub.sun { margin-top: 12px; font-size: .85rem; }
+.now-sub .sun-light { flex-basis: 100%; padding: 0; }
+.sun-light-separator { display: none; }
+#precip { position: fixed; pointer-events: none; z-index: 2; }
+.hero .holiday-sky { z-index: 1; }
+.night .scene-details { filter: brightness(.68) saturate(1.2); }
+.night:not(.scene-clear,.scene-partly) .chalet-view { filter: brightness(.54) saturate(.86); }
+.scene-fog .panorama { opacity: .7; }
+.scene-heavy-snow .panorama::after,.scene-fog .panorama::after,.scene-partly .panorama::after {
+  content: ""; position: absolute; inset: 0; background: linear-gradient(#ecf2ff77,transparent 79%);
+}
+.scene-partly .panorama::after { background: radial-gradient(ellipse 32% 8% at 35% 6%,#eff7ff9c,transparent),radial-gradient(ellipse 28% 6% at 75% 11%,#eff7ff8c,transparent); }
+.report-overview { width: min(1068px,96%); margin: 0 auto 20px; position: relative; }
+.hero-stats { margin: 0; background: var(--card); gap: 0; border: 1px solid var(--gilt); border-radius: 10px;
+  outline: 1px solid color-mix(in srgb,var(--gilt) 40%,transparent); outline-offset: -5px; padding: 19px 0; }
+.hero-stats > div,.hero-stats > div.accent { flex: 1 1 0; min-width: 0; background: none; color: var(--ink);
+  padding: 0 8px; border: none; border-radius: 0; text-align: center; backdrop-filter: none; }
+.hero-stats > div + div { border-left: 1px solid var(--line); }
+.hero-stats .big { font: 500 clamp(1.7rem,4vw,3rem)/1.12 Baskervville,Georgia,serif; }
+.hero-stats span:last-child { font: italic 500 1.05rem Baskervville,Georgia,serif; opacity: 1; }
+.hero-report-line { text-align: center; color: var(--muted); }
+.pills { justify-content: center; margin-top: 12px; }
+.pill.green,.pill.grey,.pill.avy { background: var(--card); border: 1px solid var(--line); }
+.card { border-color: var(--line); }
+main h2,main .section-title { font-size: clamp(1.45rem,2.4vw,2rem); letter-spacing: -.025em; }
+#mountain-cameras { padding-inline: 0; background: none; border: none; box-shadow: none; }
+.mountain-camera-frame { border-radius: 9px; }
+.mountain-camera-grid strong { font: 500 1.18rem Baskervville,Georgia,serif; }
+@media(max-width: 900px){
+  .brand-name { font-size: clamp(1.15rem,5.65vw,1.8rem); }
+  .hero { --art-width: 100vw; padding-bottom: 61vw; }
+  .hero-inner { text-align: center; width: 100%; padding: 16px 10px 6px; }
+  .hero::before { background: linear-gradient(#0b3042 calc(100% - 66.7vw),transparent calc(100% - 59vw)); }
+  .now-sub.sun { justify-content: center; margin-top: 6px; font-size: .8rem; }
+  .now-sub { font-size: .84rem; }
+  .eyebrow { font-size: .86rem; margin-bottom: 2px; }
+  .eyebrow span { font-size: .78rem; }
+  .now-temp { font-size: 4.35rem; }
+  .now-icon { left: calc(50% + 60px); top: 13px; width: 38px; height: 38px; }
+  .now-text { font-size: 1.5rem; margin: 0 0 5px; }
+  .hero-stats { padding-block: 14px; }
+  .hero-stats > div,.hero-stats > div.accent { padding: 0 4px; }
+  .hero-stats span:last-child { font-size: clamp(.75rem,3.35vw,.98rem); text-wrap: balance; }
+  .hero-report-line { font-size: .83rem; }
+  .brand-mark { width: 38px; height: 38px; }
+}
+@media(max-width: 365px){
+  .topnav { padding-inline: 6px; gap: 4px; }
+  .topnav .brand { gap: 4px; }
+  .brand-name { font-size: 5.3vw; }
+  .brand-mark { width: 33px; height: 33px; }
+  .hero-stats .big { font-size: 1.45rem; }
+}
+.trotter { --animal-scale: clamp(1.55px,.21vw,3.25px); appearance: none; background: transparent; border: 0; padding: 0; }
+.trotter.retrievers { width: calc(78 * var(--animal-scale)); }
+.hero.has-snow-trail .trotter.painted { offset-anchor: 50% 100%; }
+.painted > .critter-svg,.portrait-ready > .critter-svg { position: absolute; inset: 0; height: 100%; width: 100%; z-index: 2; pointer-events: none; }
+.painted > .critter-svg :not(.critter-outfit,.critter-outfit *),.portrait-ready > .critter-svg :not(.critter-outfit,.critter-outfit *) { visibility: hidden; }
+.painted .critter-outfit,.portrait-ready .critter-outfit { visibility: visible; }
+.wild-profile { position: absolute; pointer-events: none; }
+.wild-profile canvas { width: 100%; display: block; }
+.leftward .wild-profile { transform: scaleX(-1); }
+.turn-head { position: absolute; opacity: 0; transform: scaleX(.4) rotate(-10deg); transition: opacity .16s,transform .32s ease-out; }
+.is-looking .turn-head { transform: none; opacity: 1; }
+.is-looking .wild-profile canvas { clip-path: polygon(0 0,65% 0,65% 52%,100% 63%,100% 100%,0 100%); }
+.turn-head .wild-face { mask-image: linear-gradient(black 75%,transparent 99%); }
+.portrait-group { display: flex; justify-content: center; width: 100%; height: 100%; }
+.peek.portrait-ready { position: relative; height: 100%; }
+.wild-face { display: block; position: relative; aspect-ratio: 1; height: 100%; background: url(alpine/portraits.webp) 0 0 / 300% 300%; clip-path: inset(0 0 5%); }
+.turn-head .wild-face { width: 100%; height: auto; }
+.peek .wild-face { transform-origin: 50% 90%; animation: tilt 4s ease-in-out infinite; }
+.wild-face + .wild-face { margin-left: -9%; filter: brightness(1.12); animation-delay: -1.4s; }
+.peek-wrap .peek-mask { clip-path: inset(-24px -12px 4%); }
+.lids { position: absolute; left: 50%; height: 6%; transform: translateX(-50%); }
+.lids::before,.lids::after { position: absolute; content: ""; width: 40%; height: 100%; background: #68432b; border-radius: 50%; transform: scaleY(0); animation: blink-alpine 3.7s infinite; }
+.lids::before { left: -20%; }
+.lids::after { right: -20%; }
+@keyframes blink-alpine { 0%,88%,94%,100% {transform:scaleY(0)} 91% {transform:scaleY(1)} }
+.kicked-snow { position: absolute; z-index: 2; width: 3px; height: 3px; border-radius: 50%; pointer-events: none; background: white;
+  box-shadow: 3px -2px 1px white,-3px -3px 1px #fff,5px 1px 3px white,-4px 1px 3px white;
+  animation: powder-puff .48s ease-out forwards; }
+@keyframes powder-puff { 0% {opacity:0} 20% {opacity:.95} 100% {opacity:0; transform: translate(var(--drift),-8px) scale(1.8)} }
+@media(prefers-reduced-motion:reduce){ .wild-face,.lids::before,.lids::after { animation: none; } }
+/* The moving sky is confined to the scene. Precipitation crosses the report. */
+.hero .sky { position: absolute; z-index: 1; background: none; }
+.hero .sky::after,.hero .sky .sun { display: none; }
+.hero .sky .clouds { opacity: .18; }
+.hero .sky .clouds::before { display: none; }
+.hero .sky .stars { opacity: .36; }
+.hero .sky .moon { top: 2%; right: calc(var(--art-width) * .112); width: calc(var(--art-width) * .05); }
+.night:is(.scene-clear,.scene-partly) .panorama::before {
+  content: ""; position: absolute; inset: 0; z-index: 1;
+  background: radial-gradient(ellipse 8% 9% at 86.4% 5%,#07253f 48%,transparent 100%);
+}
+.snow-extension { position: absolute; height: 100%; width: 100%; right: 100%; transform: scaleX(-1); mask-image: linear-gradient(transparent 55%,black 72%); }
+.hero::before { mask-image: linear-gradient(black 54%,transparent 80%); }
+.hero .snow-extension,.hero .chalet-view { pointer-events: none; }
+.night:not(.scene-clear,.scene-partly) .snow-extension { filter: brightness(.54) saturate(.86); }
+.hero-stats .snow-emblem { margin: 0 auto 5px; width: 2rem; height: 2rem; color: var(--gilt); --flake: var(--gilt); --cloud: var(--gilt); --cloud-fill: transparent; stroke-width: 1.3; }
+@media(min-width:901px) {
+  .hero-stats > div,.hero-stats > div.accent { position: relative; padding-left: 58px; }
+  .hero-stats .snow-emblem { position: absolute; width: 42px; height: 42px; left: 9%; top: calc(50% - 21px); }
+}
+@media(max-width:900px){
+  .snow-extension { display: none; }
+  .hero::before { mask-image: none; }
+  .hero .sky .moon { top: 8%; right: 8%; width: 36px; }
+  .hero-stats .snow-emblem { width: 1.6rem; height: 1.6rem; }
+}
+.report-overview .pills { z-index: auto; }
+.card:has(.peek-wrap) { z-index: 4; }
+.hero .painted .wild-profile:last-child:not(:only-of-type) { filter: brightness(1.12) saturate(.85); }
+.peek-wrap .peek { appearance: none; -webkit-tap-highlight-color: transparent; }
+.peek-wrap .peek:focus:not(:focus-visible) { outline: none; }
+.peek-wrap.is-looking .wild-face { animation-play-state: paused; }
+.hero .chalet-roof-snow { opacity: .74; }
+.hero .painted .critter-svg { pointer-events: none; }
+.hero .painted.dog > .dog-side { translate: 0 -12%; }
+@media(min-width:901px) {
+  .hero .sky .moon { z-index: 1; }
+}
+@media(min-width:1650px) {
+  .hero { max-width: 1550px; margin-inline: auto; }
+}

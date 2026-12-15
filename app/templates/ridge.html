@@ -1,45 +1,11 @@
-{# Decorative alpine landscape. The palette follows the sky and color scheme. #}
-<svg class="ridge" viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+{% set fair = scene.name in ('clear', 'partly') %}
+{% set glow = fair and not scene.night and current and current.as_of.hour in (6, 7, 16, 17) %}
+{% set landscape = ('night' if scene.night else 'dusk' if glow else 'day') if fair else 'cloud' %}
+<div class="panorama" aria-hidden="true">
+  <img class="snow-extension" src="{{ url_for('static', path='alpine/' ~ landscape ~ '.webp') }}" alt="">
+  <img class="chalet-view" src="{{ url_for('static', path='alpine/' ~ landscape ~ '.webp') }}" alt="" fetchpriority="high">
+  <svg viewBox="0 0 1536 1024" class="scene-details" preserveAspectRatio="none">
   <defs>
-    <linearGradient id="ridge-distant" x2="0" y2="1"><stop class="ridge-ice"/><stop offset="1" class="ridge-blue"/></linearGradient>
-    <linearGradient id="ridge-rock" x1=".2" y1="0" x2=".75" y2="1"><stop class="ridge-rock-light"/><stop offset="1" class="ridge-rock-dark"/></linearGradient>
-    <linearGradient id="ridge-snow" x1=".15" y1="0" x2=".6" y2="1"><stop class="ridge-snow-light"/><stop offset="1" class="ridge-blue"/></linearGradient>
-    <linearGradient id="ridge-foreground" x2="0" y2="1"><stop class="ridge-snow-light"/><stop offset="1" class="ridge-ground"/></linearGradient>
-    <linearGradient id="ridge-pines" x2="0" y2="1"><stop class="ridge-tree-top"/><stop offset="1" class="ridge-tree-base"/></linearGradient>
-    <radialGradient id="ridge-chalet-glow">
-      <stop stop-color="#ffd9a1" stop-opacity=".56"/><stop offset="1" stop-color="#f3a566" stop-opacity="0"/>
-    </radialGradient>
-    <path id="ridge-pine" d="M0 0 2 6 4 9 2 8 5 13 7 15 4 14 7 19 10 23 5 22 2 21 2 26H-1V21L-5 22-10 23-6 18-4 14-7 16-4 11-2 8-4 10Z"/>
-    <g id="ridge-grove">
-      <use href="#ridge-pine" transform="translate(0 10) scale(.62)"/>
-      <use href="#ridge-pine" transform="translate(13 3) scale(.85)"/>
-      <use href="#ridge-pine" transform="translate(26 12) scale(.58)"/>
-      <use href="#ridge-pine" transform="translate(38 0)"/>
-      <use href="#ridge-pine" transform="translate(53 10) scale(.7)"/>
-      <use href="#ridge-pine" transform="translate(66 5) scale(.82)"/>
-      <use href="#ridge-pine" transform="translate(81 15) scale(.48)"/>
-    </g>
-    <g id="ridge-fir">
-      <path class="ridge-tree-bark" d="M-1-61 2-61 2 0h-4Z"/>
-      <path class="ridge-tree-needles"
-            d="M0-72 2-62 5-57 3-58 8-48 5-50 10-41 14-37 8-39 13-31 17-27 11-29 16-21 21-16 14-17 18-10 23-6 14-6 8-8 9-4 1-6-5-4-8-7-14-5-21-7-15-13-18-12-12-20-16-18-11-27-15-25-9-34-12-32-6-42-9-40-4-50-6-48-2-60Z"/>
-      <path class="ridge-tree-shadow" d="m0-70 2 17 4 9-3-2 7 13-4-2 8 13-6-3 10 15-6-2 8 6-11-2v4L0-7Z"/>
-      <path class="ridge-tree-snow" d="m-4-48 4-9 3 8-3-2-3 4Zm-6 17 7-12 1 3-3 5 4-1 6-6 2 4-5 4-6 2Zm-5 15 8-11 5-1-5 7 5-1 9-8 3 3-6 6 4-1 8-3 2 4-8 2-10 1-6 4Z"/>
-      <path class="ridge-tree-glints" d="m-13-10 8-4 5 1 5-5m2 9 9 1m-9-30 4 4m-14-17 3-3"/>
-    </g>
-    <g id="ridge-spruce">
-      <path class="ridge-tree-bark" d="M-1-60h3L3 0h-5Z"/>
-      <path class="ridge-tree-needles" d="M2-66 3-56 8-50 5-52 6-45 13-37 8-40 10-33 17-28 11-29 14-22 22-15 16-16 20-9 12-10 7-7 3-9-2-6-8-8-15-6-13-11-21-10-15-16-12-24-17-20-13-28-9-34-13-32-6-41-6-47-9-45-3-53-1-57Z"/>
-      <path class="ridge-tree-shadow" d="m2-64 1 14 6 13-4-2 9 14-5-2 8 13-6-1 3 5-10 2L0-9Z"/>
-      <path class="ridge-tree-snow" d="m-5-42 4-8 2 4-4 4Zm-7 13 5-9 5-2-3 7 6-1 8-4 2 3-7 4-7 1Zm-3 15 7-9 7-5-2 7 8-2 9-2 3 4-10 1-11 4Z"/>
-      <path class="ridge-tree-glints" d="m-9-12 8-3 7 1 6-3m-10-27 5 2"/>
-    </g>
-    <g id="ridge-aspen">
-      <path class="ridge-aspen-trunk" d="M-3 0 0-37 2-66 4-66 4-34 1 0Z"/>
-      <path class="ridge-aspen-branches" d="M1-25-10-37l-7-4m7 4-1-13m13 18 11-19 3-10M3-41l-9-12-2-11m12 14 7-7 2-12m-1 22 10-6m-22 36 10-11 8-3"/>
-      <path class="ridge-aspen-marks" d="M0-20h2m-2-12h2m0-14h2m-2-11h2"/>
-    </g>
-    <clipPath id="ridge-strata-clip"><use href="#ridge-mass-outline"/></clipPath>
     <g id="ridge-lift-tower">
       <path class="ridge-lift-footing" d="M-4 14 2 13 5 16-3 18-6 16Z"/>
       <path class="ridge-lift-metal-fill" d="m-.8 0 1.6 0 1 15h-3.6Z"/>
@@ -62,37 +28,7 @@
       <path class="ridge-lift-highlight" d="m-1.5 11.5.9 2.7m.3-2.7.9 2.7m.7-2.7.9 2.5m.3-2.6.9 2.6"/>
     </g>
   </defs>
-
-  <path fill="url(#ridge-distant)" opacity=".63" d="M0 145 33 128 82 94 108 102 143 77 158 83 191 64 219 82 249 102 278 98 311 124 360 113 396 136 439 125 472 153 526 139 558 163 608 164 662 136 705 151 749 125 782 136 818 123 865 143 910 124 952 151 1006 135 1044 150 1093 119 1140 133 1190 101 1224 107 1252 79 1286 86 1320 107 1352 104 1393 130 1440 109V260H0Z"/>
-  <path class="ridge-distant-light" d="M49 118 82 94 108 102 143 77 158 83 191 64 219 82 249 102 222 94 214 98 197 84 190 91 178 86 165 93 146 88 132 94 120 106 105 108 88 103ZM1171 115 1190 101 1224 107 1252 79 1286 86 1320 107 1296 98 1282 99 1260 88 1248 99 1233 106 1229 117 1213 112 1194 111Z"/>
-
-  <g class="ridge-wide-range">
-    <path class="ridge-wide-rock" d="M0 182 38 149 65 143 89 118 111 113 138 96 159 107 188 121 213 116 233 97 253 93 283 65 301 83 321 86 347 109 367 115 389 143 430 157 448 179 485 208V260H0Z
-      M948 222 974 186 1004 169 1026 148 1043 121 1065 107 1081 77 1099 55 1112 68 1121 81 1140 87 1162 110 1181 115 1204 94 1223 92 1244 72 1263 91 1283 101 1306 122 1328 128 1349 145 1397 159 1440 181V260H948Z"/>
-    <path class="ridge-wide-shade" d="m283 65 18 18 20 3 26 23 20 6 22 28 41 14 18 22-35-15-39-8-19-21-19-8-10-15-27-15-9-17-9-4Zm816-10 13 13 9 13 19 6 22 23 19 5 17 37-29-13-15-21-21-8-10-13-12-6-7-17Zm145 17 19 19 20 10 23 21 22 6-13 12-22-9-19-18-13-4-15-18-4-10Z"/>
-    <path class="ridge-wide-cap" d="m88 118 23-5 27-17 21 11 29 14-26-6-10 2-11-10-14 10-14 3-14 5Zm145-21 20-4 30-28 18 18 20 3 26 23-20-7-15-4-7-8-9 2-12-13-9 14-15 6-11 13-18 4-16 15-20 4 14-10 12-9Zm793 51 17-27 22-14 16-30 18-22 13 13 9 13 19 6 22 23-15-9-13-1-14-11-12-3-9-18-10 18-6 13-12 4-11 17-11 4-13 16-10 4Zm178-54 19-2 21-20 19 19 20 10 23 21-19-10-15-4-9-10-10 1-9-11-12 12-10 2-17 8-10 10-12 4Z"/>
-    <path class="ridge-wide-folds" d="m111 126 12-6 10-8m94 22 17-6 16-16m-13 37 17-12 14-23m22-6 17 10 13 14 13 4m-83 23 9-7 10-12m84 18 13 9 14 5m647-20 18-19 15-6m10-14 11-14 5-14m4 46 14-10 5-8m12 31 10 8 13 5m20 4 10-10 15-7m24-8 8-6 10-14m18 5 14 13 11 4m25 21 18 10 13 2"/>
-  </g>
-
-  {# Both summits sit inside the center 365 units of the mobile crop. #}
-  <g class="ridge-back-mountains">
-    <path class="ridge-outer-spurs" d="M111 202 162 174 198 167 217 150 264 134 297 99 329 115 347 117 377 147 404 149 441 185 480 205H1190l25-24 30-15 19-24 58-48 22 20 25 9 27 25 44 24v88H111Z"/>
-    <path class="ridge-outer-snow" d="m217 150 47-16 33-35 32 16 18 2 30 30-25-12-8 3-16-13-10 6-13-12-8 14-11 2-7 9-24 8-14 1Zm1028 16 19-24 58-48 22 20 25 9 27 25-26-15-13 1-10-14-10 2-11-12-13 20-13 3-12 12-13 4Z"/>
-    <path id="ridge-mass-outline" class="ridge-mass" d="M301 219 342 193 375 182 396 166 420 157 439 138 462 128 488 106 504 101 526 76 545 67 560 49 575 43 589 27 599 33 609 45 621 48 638 68 657 77 673 91 689 94 708 111 726 107 742 92 757 84 772 65 789 58 807 39 823 30 835 12 847 19 862 36 880 43 894 60 907 66 925 91 949 105 969 127 1001 141 1019 162 1051 174 1094 204 1149 219V260H301Z"/>
-
-    <path class="ridge-rock-side" d="M589 27 599 33 609 45 621 48 638 68 657 77 673 91 689 94 708 111 727 139 742 168 738 192 693 179 679 158 641 140 621 112 617 93 600 75 600 63 589 53Z
-      M835 12 847 19 862 36 880 43 894 60 907 66 925 91 949 105 969 127 1001 141 1019 162 1051 174 1094 204 1039 199 1014 190 981 166 956 158 942 136 919 126 907 103 884 91 873 74 858 66 855 47 841 38Z"/>
-    <path class="ridge-deep-gully" d="m587 59-8 20-6 6-13 24-7 21-22 24-12 6 23-8 18-14 18-27 12-9 8-18Zm55 41 10 20 26 17 17 24 23 16-26-10-24-22-17-9-11-15Zm188-35-18 25-16 7-8 16-31 32-15 7 18-3 20-15 23-27 16-8 15-24Zm64 14 19 26 15 7 11 18 27 21 8 21-20-21-20-11-14-18-17-9-13-17Z"/>
-    <path class="ridge-snow-cap" d="M430 145 462 128 488 106 504 101 526 76 545 67 560 49 575 43 589 27 599 33 609 45 621 48 638 68 657 77 673 91 689 94 708 111 684 106 668 102 651 89 636 89 624 75 612 68 603 56 590 50 582 64 569 72 560 86 550 87 524 112 515 113 494 132 481 132 459 143Z
-      M704 128 726 107 742 92 757 84 772 65 789 58 807 39 823 30 835 12 847 19 862 36 880 43 894 60 907 66 925 91 949 105 969 127 952 122 934 110 923 106 911 91 897 86 882 66 869 67 859 52 846 46 839 32 829 50 816 58 805 74 791 79 782 91 768 96 748 115 730 116 716 129Z"/>
-    <path class="ridge-snow-shadow" d="m589 27 3 15-8 18-12 9-10 15-12 3-13 14-19 10 14-17 15-14 10-15 16-13Zm246-15 5 14-5 12-8 13-12 9-10 14-14 5-17 15-13 8 11-13 11-13 13-9 8-14 17-15Zm21 31 15 10 11 13 12 8 8 13-10-4-11-12-12-2-9-13Z"/>
-    <path class="ridge-spindrift" d="m574 76-10 20-20 21-15 7 9-12 12-7 9-15Zm-7 23-8 14-23 19-12 14-21 9 22-19 10-12 13-7Zm47-24 15 15 4 14 13 13-11-4-9-8-6-18Zm198-4-13 20-19 11-13 14-17 6 19-17 15-10Zm6 16-12 19-18 13-10 16-19 16 14-17 10-17 20-16Zm32-36 12 12 8 18 21 17-15-5-12-11-5-17Zm64 48 21 16 13 18 17 8-9 1-15-7-15-17Z"/>
-    <path class="ridge-strata" clip-path="url(#ridge-strata-clip)" d="M463 149l14 -11 12 -4 12 -9 21 -11 M484 153l14 -11 13 -4 14 -11 M445 167l17 -6 13 -11 M518 168l16 -10 9 -10 10 -6 M578 98l9 -12 2 -10 M625 110l13 8 10 14 17 10 M634 124l9 13 16 8 11 13 M518 171l13 -7 13 -13 M732 111l18 -14 13 -4 M755 122l14 -13 11 -4 11 -14 M787 123l12 -11 7 -13 13 -8 M817 68l9 -12 13 -8 M880 47l8 14 14 9 M910 100l11 9 19 8 15 20 M1032 161l20 10 14 15"/>
-    <path class="ridge-crestline" d="m523 80 22-13 15-18 15-6 14-16m37 29 12 12 19 9 16 14m99-26 17-7 18-19 16-9 12-18m27 24 18 7 14 17 13 6"/>
-  </g>
-
-  <path class="ridge-foothill" d="M0 218 56 204 111 197 153 178 202 186 243 168 288 179 339 186 395 207 451 215 506 206 555 211 607 198 667 201 727 219 776 218 833 198 886 194 953 204 1003 197 1049 185 1097 175 1141 182 1183 168 1223 185 1276 192 1319 205 1370 190 1440 184V260H0Z"/>
-
+  <g transform="translate(72 114) scale(.87)">
   <g class="ridge-ski-lift">
     {% set lift_route = "M385 198 Q400 182 416 172 432 159 449 150 466 136 482 125 497 113 512 101 529 83 546 73 560 62 574 52 583 44 592 36 Q596 30 599 34 603 37 599 41 Q590 48 577 56 563 67 549 77 533 89 515 105 500 117 485 129 469 141 452 154 433 165 419 176 401 187 388 202 Q384 207 381 203 379 200 385 198Z" %}
     <path class="ridge-lift-corridor" d="M376 210Q399 184 432 162 475 127 511 100 546 65 587 39l8-3Q555 71 520 108 478 141 439 170 407 191 387 211Z"/>
@@ -133,96 +69,15 @@
       {% endfor %}
     </g>
   </g>
+  </g>
 
-  <g fill="url(#ridge-pines)" class="ridge-forest">
-    <use href="#ridge-grove" transform="translate(14 203) scale(.92)"/>
-    <use href="#ridge-grove" transform="translate(89 187) scale(1.05)"/>
-    <use href="#ridge-grove" transform="translate(176 189) scale(.78)"/>
-    <use href="#ridge-grove" transform="translate(239 173) scale(1)"/>
-    <use href="#ridge-grove" transform="translate(317 190) scale(.7)"/>
-    <use href="#ridge-grove" transform="translate(380 209) scale(.47)"/>
-    <use href="#ridge-grove" transform="translate(580 209) scale(.42)"/>
-    <use href="#ridge-grove" transform="translate(627 207) scale(.52)"/>
-    <use href="#ridge-grove" transform="translate(818 201) scale(.57)"/>
-    <use href="#ridge-grove" transform="translate(871 196) scale(.72)"/>
-    <use href="#ridge-grove" transform="translate(996 196) scale(.77)"/>
-    <use href="#ridge-grove" transform="translate(1060 182) scale(1.03)"/>
-    <use href="#ridge-grove" transform="translate(1150 179) scale(.88)"/>
-    <use href="#ridge-grove" transform="translate(1222 181) scale(1.08)"/>
-    <use href="#ridge-grove" transform="translate(1304 199) scale(.82)"/>
-    <use href="#ridge-grove" transform="translate(1387 176) scale(1.16)"/>
-  </g>
-  <g fill="url(#ridge-pines)" class="ridge-timberline">
-    {% for x, y, scale in [(360,203,0.48),(395,206,0.44),(428,198,0.52),(469,193,0.55),(515,187,0.47),
-                           (591,191,0.44),(638,183,0.42),(694,188,0.45),(746,182,0.49),(804,179,0.41),
-                           (858,176,0.46),(914,183,0.55),(955,182,0.44),(1004,190,0.54),(1038,185,0.52)] %}
-    <use href="#ridge-grove" transform="translate({{ x }} {{ y }}) scale({{ scale }})"/>
-    {% endfor %}
-  </g>
-  <g class="ridge-chalet-woods">
-    {% for x, y, scale, tree in [
-      (407,219,0.81,'fir'), (434,221,0.65,'spruce'), (456,221,0.92,'fir'), (481,220,0.72,'fir'),
-      (499,217,0.77,'spruce'), (524,224,1.01,'fir'), (548,228,1.43,'fir'), (567,222,0.94,'fir'),
-      (585,226,0.55,'spruce'), (611,219,0.61,'spruce'), (636,222,0.74,'fir'), (660,221,0.53,'spruce'),
-      (688,222,0.65,'fir'), (721,224,0.55,'spruce'), (752,220,0.60,'fir'), (782,222,0.55,'spruce'),
-      (815,223,0.72,'fir'), (837,219,0.61,'spruce'), (855,218,0.87,'fir'), (890,229,1.5,'spruce'),
-      (902,221,0.72,'fir'), (926,224,1.05,'fir'), (950,218,0.83,'spruce'), (975,221,0.73,'fir'),
-      (997,218,1.13,'spruce'), (1023,215,0.83,'fir'), (1047,216,0.91,'fir'), (1075,217,0.74,'spruce'),
-      (1096,214,0.97,'fir'), (1122,214,0.77,'spruce')
-    ] %}
-    <use href="#ridge-{{ tree }}" transform="translate({{ x }} {{ y }}) scale({{ scale }})"/>
-    {% endfor %}
-    <use href="#ridge-aspen" transform="translate(500 222) scale(.73)"/>
-    <use href="#ridge-aspen" transform="translate(557 227) scale(.74 .86)"/>
-    <use href="#ridge-aspen" transform="translate(573 225) scale(-.62 .67)"/>
-    <use href="#ridge-aspen" transform="translate(894 227) scale(-.78 .94)"/>
-    <use href="#ridge-aspen" transform="translate(914 221) scale(.65 .75)"/>
-    <use href="#ridge-aspen" transform="translate(990 222) scale(-.72 .84)"/>
-  </g>
-  {% set snowbank_edge = "M0 226 C98 214 180 225 251 214 S397 231 470 226 607 218 684 231 803 242 889 232 1012 218 1073 220 1254 217 1321 219 1398 205 1440 213" %}
-  <path fill="url(#ridge-foreground)" d="{{ snowbank_edge }}V260H0Z"/>
-  <path class="ridge-trail-snow" d="M0 247C147 250 277 238 420 244S624 250 778 245 1004 239 1138 244 1320 251 1440 243V260H0Z"/>
-  <path class="ridge-drifts" d="M0 233 C94 222 174 234 246 222 S365 234 409 234 M452 243 C563 226 640 237 710 244 S844 246 893 240 M962 236 C1114 227 1219 235 1303 227 S1397 215 1440 223 M1052 249 Q1170 238 1252 248"/>
-  <path class="ridge-wide-snow-flow" d="M0 238 Q84 229 179 233T327 231 Q385 225 439 230 M58 251Q162 246 232 252T382 247 M1040 240Q1105 231 1176 238T1306 237Q1378 228 1440 234M1134 253Q1215 247 1302 251T1440 244"/>
-  <g class="ridge-chalet" transform="translate(498.75 228) scale(2.95 2.1)">
-    <ellipse class="chalet-ground-shadow" cx="74" cy="9.5" rx="74" ry="5"/>
-    <ellipse class="chalet-light-on-snow" cx="90" cy="9.5" rx="59" ry="7" fill="url(#ridge-chalet-glow)"/>
-    <svg class="ridge-chalet-art" x="0" y="-88" width="150" height="101"
-         viewBox="0 250 1050 555" preserveAspectRatio="none" overflow="visible">
-      <defs>
-        <!-- Follow the roof, deck, and snowy foot of the supplied illustration. -->
-        <clipPath id="chalet-outline">
-          <path d="M0 544 715 263Q721 260 727 265L1025 512l7 10 1 14-11 3-1 35 15 3 3 57-7 29 9 1 2 41-44 8-43 14-32 17-43 10-35 9-87 14-54 6-41 4-47 9-43-1-49-5-45-8-36-2-46-8-42-10-40-12-35-5-42-11-39-13L0 732Z"/>
-        </clipPath>
-        {% if not scene.night %}
-          <filter id="chalet-daylight" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
-            <!-- Target amber light while keeping roof lines and window frames from the original. -->
-            <feColorMatrix in="SourceGraphic" result="lamp-glow" values="
-              0 0 0 0 0
-              0 0 0 0 0
-              0 0 0 0 0
-              5.7 0 -5.7 0 -.91"/>
-            <feColorMatrix in="SourceGraphic" result="cool-reflection" values="
-              .15 .25 .05 0 .015
-              .17 .29 .06 0 .068
-              .18 .31 .08 0 .11
-              0 0 0 1 0"/>
-            <feComposite in="cool-reflection" in2="lamp-glow" operator="in" result="unlit-glass"/>
-            <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="unlit-glass"/></feMerge>
-          </filter>
-        {% endif %}
-      </defs>
-      <image href="{{ url_for('static', path='chalet-illustration.webp') }}"
-             width="1152" height="864" clip-path="url(#chalet-outline)"{% if not scene.night %} filter="url(#chalet-daylight)"{% endif %}/>
-      {# Scale the preview's accumulation curve to the chalet illustration.
-         Fall back to the History estimate if the resort omits its season total. #}
       {% set reported_season = vail_report.season_inches if vail_report else none %}
       {% set season_total = reported_season if reported_season is not none else (season.new_snow if season else 0) %}
       {% set season_inches = [[season_total, 0]|max, 300]|min %}
       {% set fresh_inches = [[reported_vail_snow|float, 0]|max, 24]|min %}
       {% set settled = 1 + 18 * (season_inches / 300) ** 0.78 if season_inches else 0 %}
       {% set powder = 1 + 9 * (fresh_inches / 24) ** 0.75 if fresh_inches else 0 %}
-      {% set depth = 2.62 * (settled + powder) %}
+      {% set depth = 1.6 * (settled + powder) %}
       {% macro roof_top(y, factor) -%}{{ (y - depth * factor)|round(2) }}{%- endmacro %}
       <g class="chalet-roof-snow">
         {% if depth %}
@@ -231,22 +86,11 @@
           <stop offset=".62" stop-color="#e2edf5"/>
           <stop offset="1" stop-color="#bacfdc"/>
         </linearGradient>
-        <path fill="url(#chalet-roof-snow-tone)"
-              d="M0 {{ roof_top(544, 0.54) }}
-                 C110 {{ roof_top(501, 0.85) }} 180 {{ roof_top(473, 1.08) }} 250 {{ roof_top(446, 0.94) }}
-                 S433 {{ roof_top(374, 1.04) }} 510 {{ roof_top(343, 0.87) }}
-                 S651 {{ roof_top(288, 1.06) }} 715 {{ roof_top(263, 1.1) }}
-                 Q721 {{ roof_top(260, 1.1) }} 727 {{ roof_top(265, 1.04) }}
-                 C779 {{ roof_top(308, 0.95) }} 828 {{ roof_top(349, 1.05) }} 878 {{ roof_top(390, 0.87) }}
-                 S977 {{ roof_top(472, 0.82) }} 1030 {{ roof_top(520, 0.52) }}
-                 L1030 525 727 270 Q721 265 715 268 L0 549Z"/>
+          <path fill="url(#chalet-roof-snow-tone)"
+            d="M378 463 Q379 {{ roof_top(457, 0.35) }} 396 {{ roof_top(452, 0.48) }}
+            L961 {{ roof_top(244, 0.56) }} Q989 {{ roof_top(233, 0.63) }} 1008 {{ roof_top(248, 0.57) }}
+            L1277 {{ roof_top(463, 0.32) }} L1280 474 L998 254 Q989 246 976 252 L378 473 Z"/>
         {% endif %}
       </g>
-    </svg>
-  </g>
-  <g class="ridge-near-trees">
-    <use href="#ridge-spruce" transform="translate(542 248) scale(.45)"/>
-    <use href="#ridge-fir" transform="translate(889 247) scale(.52)"/>
-  </g>
-  <path class="ridge-footpath" d="M0 252C126 251 283 239 421 246S623 253 778 249 1012 242 1142 247 1312 254 1440 245" fill="none" stroke="none"/>
-</svg>
+  </svg>
+</div>

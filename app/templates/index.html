@@ -60,6 +60,7 @@
       }
     })();
   </script>
+  <script src="{{ url_for('static', path='wildlife.js') }}?v={{ app_version or 'dev' }}" defer></script>
   <script src="{{ url_for('static', path='app.js') }}?v={{ app_version or 'dev' }}" defer></script>
   <script src="{{ url_for('static', path='holiday-sky.js') }}?v={{ app_version or 'dev' }}" defer></script>
 </head>
@@ -88,21 +89,7 @@
 
 {% macro icon(name, cls="") %}<svg class="icon {{ cls }}" aria-hidden="true"><use href="#i-{{ name }}"/></svg>{% endmacro %}
 
-{# Animated sky behind everything: clouds, sun/moon, stars, falling snow or rain #}
-<div class="sky" aria-hidden="true" data-scene="{{ scene.name }}"{% if scene.name == 'cloudy' and i70 and i70.alerts %} data-alert-flurries{% endif %}>
-  <div class="sun"></div>
-  <div class="moon"><svg viewBox="0 0 72 72" focusable="false">
-    <circle class="moon-disc" cx="36" cy="36" r="30"/><path class="moon-light"/>
-  </svg></div>
-  <div class="stars"></div>
-  <div class="shooting-star"></div>
-  <div class="clouds">
-    {% for i in range(7) %}<div class="cloud c{{ i }}"></div>{% endfor %}
-  </div>
-  <div class="fogbank f1"></div><div class="fogbank f2"></div>
-  <div class="flash"></div>
-  <canvas id="precip"></canvas>
-</div>
+<canvas id="precip" aria-hidden="true"></canvas>
 
 {% macro forecast_cards(days, model=true) %}
   <div class="days{% if not model %} vail-days{% endif %}">
@@ -161,9 +148,25 @@
 </nav>
 
 <header class="hero" id="top">
+  {% include "ridge.html" %}
+{# Animated sky behind everything: clouds, sun/moon, stars, falling snow or rain #}
+<div class="sky" aria-hidden="true" data-scene="{{ scene.name }}"{% if scene.name == 'cloudy' and i70 and i70.alerts %} data-alert-flurries{% endif %}>
+  <div class="sun"></div>
+  <div class="moon"><svg viewBox="0 0 72 72" focusable="false">
+    <circle class="moon-disc" cx="36" cy="36" r="30"/><path class="moon-light"/>
+  </svg></div>
+  <div class="stars"></div>
+  <div class="shooting-star"></div>
+  <div class="clouds">
+    {% for i in range(7) %}<div class="cloud c{{ i }}"></div>{% endfor %}
+  </div>
+  <div class="fogbank f1"></div><div class="fogbank f2"></div>
+  <div class="flash"></div>
+</div>
+
   <div class="hero-inner">
     {% if powder %}<p class="powder-flag">{{ icon("flake") }} Powder day!</p>{% endif %}
-    <p class="eyebrow">Vail, Colorado{% if current %} · {{ current.as_of.strftime('%a %b') }} {{ current.as_of.day }}, {{ current.as_of.strftime('%I:%M %p').lstrip('0') }} MT{% endif %}</p>
+    <p class="eyebrow">Vail, Colorado{% if current %}<span>{{ current.as_of.strftime('%a %b') }} {{ current.as_of.day }}, {{ current.as_of.strftime('%I:%M %p').lstrip('0') }} MT</span>{% endif %}</p>
     {% if current %}
       <div class="now">
         {{ icon(current.icon, "now-icon") }}
@@ -189,18 +192,35 @@
       <h1 class="now-temp">Vail</h1>
       <p>Current conditions are unavailable right now.</p>
     {% endif %}
+  </div>
+  <div class="holiday-sky" hidden>
+    <img class="holiday-santa" data-src="{{ url_for('static', path='holiday-santa.svg') }}" width="420" height="130"
+         alt="Santa and his reindeer flying over the chalet" hidden>
+    <canvas class="holiday-fireworks" role="img" aria-label="New Year’s fireworks over the chalet" hidden></canvas>
+    <audio class="holiday-fireworks-audio" data-src="{{ url_for('static', path='holiday-fireworks.wav') }}" preload="none"></audio>
+  </div>
+  <button type="button" class="holiday-fireworks-play" hidden>Play fireworks with sound</button>
+</header>
+  <div class="report-overview">
     <div class="hero-stats">
       <div class="hero-reported-snow">
+        {{ icon('flake','snow-emblem') }}
         <span class="big">{{ headline_snow(vail_24h_snow) }}</span>
-        <span>new snow · {% if vail_report %}reported 24h{% elif vail_24h_snow is not none %}estimated 24h{% else %}24h unavailable{% endif %}</span>
+        <span>{% if vail_report %}reported 24h{% elif vail_24h_snow is not none %}estimated 24h{% else %}24h unavailable{% endif %}</span>
       </div>
-      {% if main.w %}
+      <div>
+        <svg class="snow-emblem icon" aria-hidden="true" viewBox="0 0 48 40"><path d="M1 34 18 12l6 7 6-11 17 26M12 20l6-1 4 5 3-4 5 1 4-5 4 3M5 35q19-7 38 0"/></svg>
         {% if vail_report and vail_report.seven_day_inches is not none %}
-        <div><span class="big">{{ headline_snow(vail_report.seven_day_inches|int if vail_report.seven_day_inches == vail_report.seven_day_inches|int else vail_report.seven_day_inches) }}</span><span>last 7 days · reported</span></div>
+        <span class="big">{{ headline_snow(vail_report.seven_day_inches|int if vail_report.seven_day_inches == vail_report.seven_day_inches|int else vail_report.seven_day_inches) }}</span><span>last 7 days</span>
         {% else %}
-        <div><span class="big">{{ headline_snow(none) }}</span><span>last 7 days</span></div>
+        <span class="big">{{ headline_snow(none) }}</span><span>last 7 days</span>
         {% endif %}
-        <div class="accent"><span class="big">{{ headline_snow(main.w.snow_next_7d) }}</span><span>expected · next 7 days</span></div>
+      </div>
+      <div>
+        <svg class="snow-emblem icon" aria-hidden="true" viewBox="0 0 48 40"><path d="M20 31V3h8v28m-8-23h5m-5 5h3m-3 5h5m-5 5h3M1 36q13-9 24-5 11-2 22 5M8 38q14-6 26-2"/></svg>
+        <span class="big">{{ headline_snow(vail_report.base_inches|round|int if vail_report and vail_report.base_inches is not none else none) }}</span><span>base depth</span></div>
+      {% if main.w %}
+        <div class="accent">{{ icon("snow","snow-emblem") }}<span class="big">{{ headline_snow(main.w.snow_next_7d) }}</span><span>next 7 days · est.</span></div>
       {% endif %}
     </div>
     {% if vail_report and (vail_report.base_inches is not none or vail_report.conditions) %}
@@ -258,15 +278,7 @@
     </div>
   </div>
 
-  {% include "ridge.html" %}
-  <div class="holiday-sky" hidden>
-    <img class="holiday-santa" data-src="{{ url_for('static', path='holiday-santa.svg') }}" width="420" height="130"
-         alt="Santa and his reindeer flying over the chalet" hidden>
-    <canvas class="holiday-fireworks" role="img" aria-label="New Year’s fireworks over the chalet" hidden></canvas>
-    <audio class="holiday-fireworks-audio" data-src="{{ url_for('static', path='holiday-fireworks.wav') }}" preload="none"></audio>
-  </div>
-  <button type="button" class="holiday-fireworks-play" hidden>Play fireworks with sound</button>
-</header>
+
 
 <main>
   {% if errors %}
