@@ -1614,8 +1614,49 @@
     }
   }
 
-  if (navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches
-    || /iPhone|iPad|iPod/.test(navigator.userAgent)) {
+  // If the host misses an Epic update, read the same public feed in the
+  // browser. A private render uses the same dates, units and freshness rules.
+  async function supplementResorts(report) {
+    const missing = JSON.parse(report.body.dataset.missingResorts || "{}");
+    const feeds = Object.entries(missing);
+    if (!feeds.length) return report;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    try {
+      const observations = {};
+      await Promise.allSettled(feeds.map(async ([key, url]) => {
+        const response = await fetch(url, {
+          credentials: "omit", referrerPolicy: "no-referrer", signal: controller.signal
+        });
+        if (!response.ok) return;
+        const { snowReport, mainLocation } = await response.json();
+        observations[key] = { snowReport };
+        if (key === "vail" && mainLocation) {
+          observations[key].mainLocation = {
+            currentWeather: mainLocation.currentWeather, dailyForecast: mainLocation.dailyForecast
+          };
+        }
+      }));
+      if (!Object.keys(observations).length) return report;
+      const response = await fetch("/resort-refresh" + location.search, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(observations), signal: controller.signal
+      });
+      if (!response.ok) return report;
+      const fresh = new DOMParser().parseFromString((await response.json()).html, "text/html");
+      return fresh.querySelector(".sky") && fresh.querySelector("#history-chart") ? fresh : report;
+    } catch (_) {
+      return report;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  supplementResorts(document).then(report => {
+    if (report !== document) refreshReportContent(report);
+  });
+
+  {
     var reopenAfter = 10 * 60 * 1000;
     var hourly = 60 * 60 * 1000;
     var lastRefresh = Date.now();
@@ -1642,7 +1683,7 @@
         if (document.hidden || location.search !== url.search) {
           retry = 1000;
         } else {
-          refreshReportContent(fresh);
+          refreshReportContent(await supplementResorts(fresh));
           lastRefresh = Date.now();
         }
       } catch (_) {

@@ -69,6 +69,7 @@
 {% set vail_24h_snow = reported_vail_snow if vail_report else (main.w.snow_24h if main.w and main.w.snow_24h_complete else none) %}
 {% set powder = main.w and reported_vail_snow is not none and reported_vail_snow|float >= 6 and 5 <= main.w.as_of.hour < 12 %}
 <body class="scene-{{ scene.name }}{% if scene.night %} night{% endif %}{% if powder %} is-powder{% endif %}"
+      data-missing-resorts='{{ missing_resorts|tojson }}'
       data-app-version="{{ app_version }}"
       data-weather="{{ current.scene.name if current else '' }}"
       data-temp="{{ current.temp if current and current.temp is not none else '' }}"

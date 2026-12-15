@@ -161,6 +161,32 @@ async def history_chart(request: Request, measure: str = "depth", compare: str =
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request, measure: str = "depth", compare: str = "", sky: str = ""):
     """`sky` lets you preview a background, e.g. /?sky=snow or /?sky=clear-night"""
+    return await render_report(request, measure, compare, sky, {})
+
+
+@app.post("/resort-refresh", include_in_schema=False)
+async def resort_refresh(request: Request, measure: str = "depth", compare: str = "", sky: str = ""):
+    """Render only for this browser when the server could not reach Epic.
+    Browser observations never enter the shared caches.
+    """
+    if request.headers.get("content-type") != "application/json":
+        raise HTTPException(415)
+    raw = bytearray()
+    async for chunk in request.stream():
+        if len(raw) + len(chunk) > 160_000:
+            raise HTTPException(413)
+        raw.extend(chunk)
+    try:
+        observations = json.loads(raw)
+    except (ValueError, RecursionError):
+        raise HTTPException(400)
+    if not isinstance(observations, dict):
+        raise HTTPException(400)
+    response = await render_report(request, measure, compare, sky, observations)
+    return JSONResponse({"html": response.body.decode()}, headers={"Cache-Control": "private, no-store"})
+
+
+async def render_report(request: Request, measure: str, compare: str, sky: str, observations: dict):
     if measure not in snow_history.MEASURES:
         measure = "depth"
     compare_year = comparison_year(compare)
@@ -172,12 +198,32 @@ async def home(request: Request, measure: str = "depth", compare: str = "", sky:
     now = datetime.now(resort_reports.MOUNTAIN)
     report_date = now.date()
     vail_feed, _ = results.get("vail:conditions", (None, None))
+    # Prefer fresh server observations. Merge missing fields independently.
+    if isinstance(observations.get("vail"), dict):
+        try:
+            incoming = resort_reports.parse_vail_feed(observations["vail"])
+        except (ValueError, OverflowError, AttributeError, TypeError):
+            incoming = None
+        if incoming:
+            cached = vail_feed or resort_reports.VailFeed(None, None)
+            vail_feed = resort_reports.VailFeed(
+                cached.snow if cached.snow and cached.snow.is_recent(report_date) else incoming.snow,
+                cached.current if cached.current and cached.current.is_recent(now) else incoming.current,
+                cached.forecast or incoming.forecast,
+            )
     official_reports = {}
     for p in PLACES:
         if p.key == "vail" and vail_feed:
             report = vail_feed.snow
         else:
             report, _ = results.get(f"report:{p.key}", (None, None))
+        if p.key == "beaver-creek" and isinstance(observations.get(p.key), dict) and not (
+            report and report.is_recent(report_date)
+        ):
+            try:
+                report = resort_reports.parse_epic(observations[p.key])
+            except (ValueError, KeyError, AttributeError, TypeError, OverflowError):
+                report = None
         if report and report.is_recent(report_date):
             official_reports[p.key] = report
     event_feeds = {key: results.get(key, (None, None))[0] for key in events.SOURCES}
@@ -240,6 +286,13 @@ async def home(request: Request, measure: str = "depth", compare: str = "", sky:
 
     return templates.TemplateResponse(request, "index.html", {
         "app_version": APP_VERSION,
+        "missing_resorts": {
+            key: resort_reports.EPIC_WEATHER.format(identifier)
+            for key, identifier in resort_reports.EPIC_IDS.items()
+            if key not in official_reports or (
+                key == "vail" and (not current or current["source"] != "Vail Mountain" or not vail_feed.forecast)
+            )
+        },
         "main": places[0],
         "current": current,
         "vail_days": weather.vail_days(
