@@ -808,70 +808,73 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
 @keyframes pet-heart { 10% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--drift), -43px) rotate(-8deg); } }
 
 .winter-yard {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start;
-  gap: 14px; margin-top: 22px;
-  --yard-sky: #d9ebf5; --yard-sky-low: #f0f7fb; --yard-sun: #fff2c9;
-  --yard-ridge: #a7c4d8; --yard-ridge-snow: #dcebf6; --yard-hill: #c3dbe8;
-  --yard-pine: #587d88; --yard-pine-far: #87aaba; --yard-snow: #edf7fc;
-  --yard-drift: #a8c9db; --yard-shadow: #6a8ca2; --yard-snowcap: #f4fafd;
-  --yard-reading: #234d68; --yard-stake: #276a8a; --yard-accent: #ad4a43;
-}
-.night .winter-yard {
-  --yard-sky: #273f5a; --yard-sky-low: #54728b; --yard-sun: #e9eef1;
-  --yard-ridge: #49647f; --yard-ridge-snow: #7b9ab2; --yard-hill: #60819b;
-  --yard-pine: #355966; --yard-pine-far: #53768a; --yard-snow: #c1d8e8;
-  --yard-drift: #8fb2c9; --yard-shadow: #52768e; --yard-snowcap: #dfedf5;
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start;
+  gap: 16px; margin-top: 24px;
 }
 .winter-yard-card {
-  margin: 0; overflow: hidden; border: 1px solid var(--line);
-  border-radius: 17px; background: var(--card-solid);
+  margin: 0; overflow: hidden; border-radius: 18px; color: #fff9ec;
+  background: #10283c; border: 1px solid #b49259; box-shadow: 0 6px 18px #0a203422;
+  container-type: inline-size;
 }
-.winter-yard-card figcaption {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
-  gap: 3px 12px; padding: 14px 16px;
+.yard-scene {
+  position: relative; isolation: isolate; background: url(alpine/twilight.webp) left center / 200% 100% no-repeat;
+}
+.snowman-card .yard-scene { background-position: right center; }
+.yard-scene::before {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(110deg, #061730db, #091c3873 38%, transparent 63%);
+}
+.yard-scene::after {
+  content: ""; position: absolute; inset: 6px 6px 0; pointer-events: none;
+  border: 1px solid #ffe1a94d; border-bottom: 0; border-radius: 13px 13px 0 0;
+}
+.winter-yard-art { display: block; width: 100%; position: relative; }
+.winter-yard-card figcaption, .yard-next {
+  position: absolute; top: 9%; left: 6%; margin: 0; z-index: 1; text-shadow: 0 1px 5px #031326b3;
 }
 .winter-yard-card h3 {
-  grid-column: 1; margin: 0; color: var(--ink); font-size: 1.125rem; line-height: 1.25;
+  font: 500 clamp(18px,6.1cqw,31px)/1.1 Baskervville,Georgia,serif;
+  color: #fff8eb; margin: 0; letter-spacing: -.035em;
 }
-.yard-reading-label { grid-column: 1; margin: 0; color: var(--muted); font-size: .83rem; line-height: 1.3; }
 .yard-reading {
-  grid-column: 2; grid-row: 1 / span 2; margin: 0; color: var(--yard-reading);
-  font-size: clamp(1.6rem, 4vw, 2.15rem); font-weight: 740; font-variant-numeric: tabular-nums;
-  letter-spacing: -.045em; line-height: 1; white-space: nowrap;
+  margin: 3cqw 0 1cqw; color: white; font: 500 16cqw/1 Baskervville,Georgia,serif;
+  letter-spacing: -.06em; font-variant-numeric: lining-nums;
 }
-.yard-reading span { font-size: .65em; margin-left: 1px; vertical-align: .22em; }
-.yard-reading.is-unavailable { font-size: .87rem; font-weight: 600; letter-spacing: 0; }
-.winter-yard-art { display: block; width: 100%; height: auto; background: linear-gradient(var(--yard-sky), var(--yard-sky-low)); }
-.yard-sky-disk { fill: var(--yard-sun); opacity: .91; }
-.scene-cloudy .yard-sky-disk { display: none; }
-.yard-mountains { fill: var(--yard-ridge); }
-.yard-mountain-snow { fill: var(--yard-ridge-snow); }
-.yard-hills { fill: var(--yard-hill); }
-.yard-far-trees { fill: var(--yard-pine-far); }
-.yard-pine { fill: var(--yard-pine); }
-.yard-trunk { fill: #6f5b50; }
-.yard-ground { fill: var(--yard-snow); }
-.yard-pine-snow, .yard-roof-snow, .yard-powder, .stake-snow-cap { fill: var(--yard-snowcap); }
-.yard-drift { fill: none; stroke: var(--yard-drift); stroke-width: 1.25; stroke-linecap: round; }
-.yard-cabin-wall { fill: #c0a489; }
-.yard-cabin-roof { fill: #62514c; }
-.yard-cabin-trim { fill: none; stroke: #79614f; stroke-width: 1; }
+.yard-reading span { font-size: .68em; margin-left: .08em; vertical-align: .38em; color: #ffdfa6; }
+.yard-reading.is-unavailable { font: 600 5cqw/2 system-ui; letter-spacing: 0; }
+.yard-reading-label, .yard-next { font: 500 clamp(11px,3.65cqw,16px)/1.3 system-ui; }
+.yard-reading-label { margin: 0; color: #fff; width: 44cqw; text-wrap: balance; }
+.snowman-card .yard-reading-label { max-width: 38cqw; }
+.yard-next { top: auto; bottom: 12%; width: 39%; }
+.yard-next strong, .yard-next span { display: block; }
+.yard-next strong { color: #ffe1a6; font-weight: 700; }
+.yard-progress { background: #04193599; height: 5px; margin-top: 2cqw; overflow: hidden; border-radius: 9px; }
+.yard-progress i { display: block; height: 100%; background: linear-gradient(90deg,#dda655,#ffeabb); border-radius: inherit; }
+.yard-action {
+  display: flex; align-items: center; gap: 10px; padding: 9px 5%; min-height: 48px;
+  font: 550 clamp(13px,3.9cqw,16px)/1.3 system-ui; color: #fff8ed; background: #10283c;
+  border-top: 1px solid #dfbc7c99; cursor: pointer; list-style: none; text-decoration: none;
+}
+.yard-action::-webkit-details-marker { display: none; }
+.yard-action:hover, .yard-action:focus-visible { background: #1a4058; color: white; text-decoration: none; }
+.yard-action svg, .yard-action span { color: #efca88; }
+.yard-action span { margin-left: auto; font: 26px/1 Georgia,serif; }
+.yard-milestones[open] summary span { transform: rotate(90deg); }
+.yard-milestones ol { padding: 0 5% 12px; margin: 0; }
+.yard-milestones li {
+  display: grid; grid-template-columns: 1.2em 3.3em 1fr; gap: 5px; padding: 8px 0;
+  border-top: 1px solid #ffffff24; font-size: .9rem; color: #d4e1ed;
+}
+.yard-milestones .earned { color: #ffda97; }
+.yard-shadow { fill: url(#yard-contact); }
+@media(prefers-reduced-motion:no-preference) {
+  .yard-flame { animation: candle-glow 2.8s ease-in-out infinite alternate; }
+  @keyframes candle-glow { 0%,60% { opacity: .22; } 40%,100% { opacity: .73; } }
+  .snowman-eyes { transform-box: fill-box; transform-origin: center; animation: yard-blink 6s infinite; }
+  @keyframes yard-blink { 0%,92%,96%,100% { transform: scaleY(1); } 94% { transform: scaleY(.1); } }
+}
 .cabin-window { fill: #799fb1; }
 .night .cabin-window { fill: #ffd58a; filter: drop-shadow(0 0 3px #efaf64); }
-.yard-shadow, .yard-tracks { fill: var(--yard-shadow); opacity: .55; }
-.stake-frame { fill: url(#yard-stake-wood); stroke: #6a5240; stroke-width: 1.3; }
-.stake-pane { fill: #f4f7f7; }
-.stake-track, .stake-fill { fill: none; stroke-width: 8; stroke-linecap: round; }
-.stake-track { stroke: #c4d7df; }
-.stake-fill { stroke: var(--yard-stake); }
-.stake-mark { fill: none; stroke: var(--yard-accent); stroke-width: 1.6; }
-.stake-flag { fill: var(--yard-accent); }
-.stake-tick, .stake-minor-tick { fill: none; stroke: #3e5b6a; stroke-width: 1; }
-.stake-minor-tick { opacity: .68; }
-.stake-unit, .stake-inch-label { font-family: inherit; font-weight: 700; }
-.stake-unit { fill: #234658; font-size: 11px; }
-.stake-inch-label { fill: #2a4b61; font-size: 10px; letter-spacing: .1em; }
-.night .stake-inch-label { fill: #edf6fb; }
 .snowman-snow { fill: url(#yard-snowball); stroke: #9ab9cc; stroke-width: .8; }
 .snowman-highlight { fill: none; stroke: #fff; stroke-width: 2.3; stroke-linecap: round; opacity: .74; }
 .snowman-coal { fill: #273b48; }
@@ -892,26 +895,18 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
 .snowman-carrot-light { fill: #feb977; }
 .snowman-smile, .snowman-arms { fill: none; stroke: #735345; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .snowman-arms { stroke-width: 3; }
-.snowman-hat { fill: #2d4259; }
+.snowman-hat { fill: url(#yard-felt); }
 .snowman-hat-shine { fill: #4d637b; opacity: .65; }
-.snowman-trim { fill: #af505d; }
+.snowman-trim { fill: url(#yard-knit); }
 .snowman-scarf-detail { fill: none; stroke: #efa5a2; stroke-width: 1.6; stroke-linecap: round; }
 .snowman-goggles { fill: url(#yard-goggle-glass); stroke: #30475a; stroke-width: 1.8; }
 .snowman-goggle-shine { fill: none; stroke: #fff4cf; stroke-width: 1.15; opacity: .82; }
-.yard-milestone {
-  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px;
-  margin: 0; padding: 10px 16px; color: var(--muted); font-size: .78rem; border-top: 1px solid var(--line);
-}
-.yard-milestone strong { color: var(--ink); font-weight: 650; }
 .yard-valentine { display: none; fill: #bf466b; font-size: 15px; }
 .is-valentine .yard-valentine { display: inline; }
 .winter-pet-count { grid-column: 1 / -1; margin: 0; }
 .winter-pet-count:empty { position: absolute; }
 @media (max-width: 660px) {
   .winter-yard { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-}
-@media (prefers-color-scheme: dark) {
-  .winter-yard { --yard-reading: #c0def2; }
 }
 @media (prefers-reduced-motion: reduce) {
   .night.scene-clear .shooting-star, .powder-burst, .winter-slider, .critter-print { display: none; }
@@ -1471,10 +1466,6 @@ main h2,main .section-title { font-size: clamp(1.45rem,2.4vw,2rem); letter-spaci
 @media(prefers-reduced-motion:reduce){ .peek-wrap.is-looking .wild-face { animation: none; } }
 
 @media(max-width:900px) {
-  .topnav { margin-bottom: calc(-65px - env(safe-area-inset-top,0px));
-    background: transparent; border-color: transparent; transition: background-color .2s; }
-  .topnav.over-report, .topnav:has(details[open]) { background: #0b3042fa; }
-  .hero { padding-top: calc(65px + env(safe-area-inset-top,0px)); }
   .hero::before { background: linear-gradient(#05192d80, #081e348c calc(100% - 70vw),transparent calc(100% - 52vw)); }
   .hero-inner,.topnav .brand-name { text-shadow: 0 1px 5px #031324aa; }
   .upper-sky { height: max(110%,600px); background-size: 100% 750%; filter: blur(12px); }
@@ -1484,7 +1475,7 @@ main h2,main .section-title { font-size: clamp(1.45rem,2.4vw,2rem); letter-spaci
     background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MDAgMzYwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj48ZmlsdGVyIGlkPSJtaXN0Ij48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjAwOSAuMDIzIiBudW1PY3RhdmVzPSI1IiBzZWVkPSIzMSIvPjxmZUNvbG9yTWF0cml4IHZhbHVlcz0iMCAwIDAgMCAuNzkgMCAwIDAgMCAuODYgMCAwIDAgMCAuOTYgMi40IDAgMCAwIC0uOTkiLz48L2ZpbHRlcj48cGF0aCBmaWx0ZXI9InVybCgjbWlzdCkiIGQ9Ik0wIDBoNTAwdjM2MEgweiIvPjwvc3ZnPg==") center / 100% 100%;
     mask-image: linear-gradient(black 50%,transparent);
   }
-  .hero .sky .moon { top: calc(72px + env(safe-area-inset-top,0px)); }
+  .hero .sky .moon { top: 10px; }
 }
 
 /* Travel and mountain information */

@@ -1,6 +1,6 @@
 {% set fresh = vail_24h_snow|float if vail_24h_snow is not none else none %}
 {% set scale = [12, ((fresh or 0) / 12)|round(0, 'ceil')|int * 12]|max %}
-{% set fill_y = 151 - 117 * (fresh or 0) / scale %}
+{% set fill_y = 200 - 132 * (fresh or 0) / scale %}
 {% set total = season.new_snow if season else none %}
 {% set milestones = [
   (25, 'Pinecone buttons'), (50, 'Top hat'), (75, 'Earmuffs'), (100, 'Scarf'),
@@ -14,115 +14,107 @@
   {% endfor %}
 {% endif %}
 
-{% macro pine(x, y, scale) %}
-  <g transform="translate({{ x }} {{ y }}) scale({{ scale }})">
-    <path class="yard-trunk" d="M-2 0H2V-46H-2Z"/>
-    <path class="yard-pine" d="M0-67 11-47H7l10 16-5-1 11 17-6-2 12 17Q12 4 0-1-14 4-28 0l11-17-6 2 11-17-5 1 10-16h-4Z"/>
-    <path class="yard-pine-snow" d="M0-67 7-53l-6-2-7 4Zm-9 26Q-1-44 9-41l3 6q-6-1-10 2-5-5-15 0Zm-10 20q10-3 18 1 8 2 19-2l4 7q-9 0-12 4-11-7-21-2l-12-1Z"/>
-  </g>
-{% endmacro %}
-
-{% macro landscape(sun_x=297) %}
-  <circle class="yard-sky-disk" cx="{{ sun_x }}" cy="37" r="17"/>
-  <path class="yard-mountains" d="M0 88 41 62l19 9 35-26 18 13 39-40 36 37 13-9 49 37 30-23 53 20 27-7v109H0Z"/>
-  <path class="yard-mountain-snow" d="m95 45 18 13 39-40 36 37-16-7-12-9-10 1-13 10-13 3-11 10Zm106 1 49 37-21-8-19-16-8 1-14-5Z"/>
-  <path class="yard-hills" d="M0 102Q54 80 106 100T228 105Q296 80 360 109v73H0Z"/>
-  <path class="yard-far-trees" d="m9 104 6-13 7 13Zm14-3 6-15 8 15Zm17-3 4-9 5 9Zm18 0 6-14 6 14Zm227 7 7-15 7 15Zm14-1 8-17 8 17Zm18 0 6-13 7 13Zm13 4 7-17 9 17Z"/>
+{% macro reading(title, value, label) %}
+  <figcaption>
+    <h3>{{ title }}</h3>
+    <p class="yard-reading{% if value is none %} is-unavailable{% endif %}">{% if value is not none %}{{ value }}<span>″</span>{% else %}Unavailable{% endif %}</p>
+    <p class="yard-reading-label">{{ label }}</p>
+  </figcaption>
 {% endmacro %}
 
 <div class="winter-yard">
-  <figure class="winter-yard-card">
-    <figcaption>
-      <h3>Vail snow stake</h3>
-      <p class="yard-reading{% if fresh is none %} is-unavailable{% endif %}">{% if fresh is not none %}{{ '0.0' if fresh == 0 else vail_24h_snow }}<span>″</span>{% else %}Unavailable{% endif %}</p>
-      <p class="yard-reading-label">{% if vail_report %}Resort-reported{% elif fresh is not none %}Estimated{% else %}New{% endif %} snow in the last 24 hours</p>
-    </figcaption>
-    <svg class="winter-yard-art" viewBox="0 0 360 182" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="yard-stake-wood" x2="1" y2="0">
-          <stop stop-color="#937354"/><stop offset=".52" stop-color="#ba9770"/><stop offset="1" stop-color="#806149"/>
-        </linearGradient>
-      </defs>
-      {{ landscape(67) }}
-      {{ pine(51, 133, 0.8) }}
-      {{ pine(144, 131, 0.59) }}
-      <g class="yard-lodge">
-        <path class="yard-cabin-wall" d="M61 111 104 83l45 28v43H61Z"/>
-        <path class="yard-cabin-roof" d="m52 113 52-36 52 36-5 6-47-32-47 32Z"/>
-        <path class="yard-roof-snow" d="m51 111 52-36 54 36-3 5-50-32-50 32Z"/>
-        <path class="yard-cabin-trim" d="M61 145h88m-51 8v-28h13v28"/>
-        <path class="cabin-window" d="M72 120h17v15H72Zm48 0h17v15h-17Z"/>
-        <path class="yard-cabin-trim" d="M80.5 120v15m-8.5-7.5h17m39.5-7.5v15m-8.5-7.5h17"/>
-      </g>
-      <path class="yard-ground" d="M0 143q34-13 69-1t90-1q50-17 100-2t101-3v46H0Z"/>
-      <path class="yard-drift" d="M0 164q36-10 75-1 23 6 49 3m-6-11q34 7 68-4m76 12q36 8 88-7"/>
-      <ellipse class="yard-shadow" cx="246" cy="164" rx="41" ry="6"/>
-      <path class="stake-frame" d="M212 161V27q0-7 7-8h55q8 0 8 8v134l-8 3h-53Z"/>
-      <path class="stake-pane" d="M221 29h51v126h-51Z"/>
-      <path class="stake-snow-cap" d="M209 24q2-7 10-8 6 1 13-1 6-1 12 1 15-3 28 0 7 2 12 8l-8 1-7-2-12 1-8-1-11 2-11-2-12 2Z"/>
-      <path class="stake-track" d="M232 34V151"/>
-      {% if fresh is not none and fresh > 0 %}
-        <path class="stake-fill" d="M232 151V{{ fill_y }}"/>
-      {% endif %}
-      {% for tick in range(13) %}
-        {% set y = 151 - tick * 9.75 %}
-        {% if tick % 4 == 0 %}
-          <path class="stake-tick" d="M243 {{ y }}h9"/>
-          <text class="stake-unit" x="267" y="{{ y + 3.5 }}" text-anchor="end">{{ tick * scale // 12 }}</text>
-        {% else %}
-          <path class="stake-minor-tick" d="M244 {{ y }}h4"/>
+  <figure class="winter-yard-card stake-card">
+    <div class="yard-scene">
+      {{ reading('Vail snow stake', '0.0' if fresh == 0 else vail_24h_snow,
+         ('Resort-reported' if vail_report else 'Estimated' if fresh is not none else 'New') ~ ' snow in the last 24 hours') }}
+      <svg class="winter-yard-art" viewBox="0 0 360 240" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="stake-cedar">
+            <stop stop-color="#61351e"/><stop offset=".06" stop-color="#c89054"/>
+            <stop offset=".18" stop-color="#e2b479"/><stop offset=".85" stop-color="#9d613b"/>
+            <stop offset=".94" stop-color="#68331f"/><stop offset="1" stop-color="#351d17"/>
+          </linearGradient>
+          <linearGradient id="stake-brass" x2=".25" y2="1">
+            <stop stop-color="#ffe5a1"/><stop offset=".42" stop-color="#ae6c36"/>
+            <stop offset=".52" stop-color="#f6cc81"/><stop offset="1" stop-color="#95512c"/>
+          </linearGradient>
+          <linearGradient id="stake-powder" x2="0" y2="1">
+            <stop stop-color="#fffdf8"/><stop offset=".24" stop-color="#dae3fa"/><stop offset="1" stop-color="#8698bc"/>
+          </linearGradient>
+          <radialGradient id="yard-contact"><stop stop-color="#142344" stop-opacity=".85"/><stop offset="1" stop-color="#273351" stop-opacity="0"/></radialGradient>
+          <radialGradient id="yard-candle"><stop stop-color="#ffc155" stop-opacity=".8"/><stop offset="1" stop-color="#f8962f" stop-opacity="0"/></radialGradient>
+        </defs>
+        <circle class="yard-flame" cx="54" cy="190" r="28" fill="url(#yard-candle)"/>
+        <ellipse cx="267" cy="213" rx="82" ry="13" fill="url(#yard-contact)"/>
+        <rect x="228" y="23" width="65" height="190" rx="6" fill="url(#stake-cedar)" stroke="#472414"/>
+        <path d="M232 32v168m3-150q2 33 0 67t0 86m51-169q-3 52 0 87t0 79m3-157v147" fill="none" stroke="#542618" opacity=".36"/>
+        <rect x="237" y="30" width="45" height="178" rx="4" fill="#102b42" stroke="url(#stake-brass)" stroke-width="2"/>
+        <path d="M239 56h41" stroke="#efc680" stroke-width=".75"/>
+        <text x="260" y="50" text-anchor="middle" font-size="11" letter-spacing="2" fill="#ffe0a1" font-family="Georgia,serif">VAIL</text>
+        <path fill="url(#stake-powder)" d="M223 30Q220 24 229 21Q231 15 243 17Q250 10 263 15Q276 11 283 18Q297 16 298 28Q295 32 289 30Q280 27 275 31Q270 35 263 31Q256 29 251 32Q245 37 241 32Q234 29 223 33Z"/>
+        <path fill="none" stroke="#fff9ed" stroke-width="2" stroke-linecap="round" d="M229 22Q231 16 243 18Q250 11 263 16Q276 12 282 19"/>
+        {% for tick in range(13) %}
+          {% set y = 200 - tick * 11 %}
+          <path d="M240 {{ y }}h{{ 13 if tick % 2 == 0 else 7 }}" stroke="{{ '#ffe2a4' if tick % 2 == 0 else '#adc3d2' }}" stroke-width="1.4"/>
+          {% if tick % 2 == 0 %}
+            <text x="267" y="{{ y+4 }}" fill="#fffbef" font-size="12" font-weight="600" text-anchor="middle">{{ tick * scale // 12 }}</text>
+          {% endif %}
+        {% endfor %}
+        {% if fresh is not none %}
+          {% if fresh > 0 %}
+            <path fill="url(#stake-powder)" d="M227 210V{{ fill_y }}q5 -3 10 0V210Z"/>
+          {% endif %}
+          <g transform="translate(0 {{ fill_y }})">
+            <path d="M206 -7H227L239 0 227 7H206L210 0Z" fill="#bd3041" stroke="#ffd7a1" stroke-width=".9"/>
+            <path d="M239 0H254" stroke="#ff9d87" stroke-width="1.6"/>
+            <circle cx="221" r="2" fill="#ffe6ae"/>
+          </g>
         {% endif %}
-      {% endfor %}
-      {% if fresh is not none %}
-        <path class="stake-mark" d="M220 {{ fill_y }}h22"/>
-        <path class="stake-flag" d="M203 {{ fill_y - 4 }}h13l5 4-5 4h-13Z"/>
-      {% endif %}
-      <text class="stake-inch-label" x="291" y="34">IN</text>
-      <path class="yard-powder" d="M196 165q13-7 27-4 7 3 16 1 16-6 35-2 10 0 20 5Z"/>
-      <g class="yard-tracks">
-        <ellipse cx="137" cy="159" rx="2" ry="1.1"/><ellipse cx="142" cy="158" rx="2" ry="1.1"/>
-        <ellipse cx="153" cy="165" rx="2" ry="1.1"/><ellipse cx="158" cy="163.5" rx="2" ry="1.1"/>
-        <ellipse cx="169" cy="156" rx="2" ry="1.1"/><ellipse cx="174" cy="155" rx="2" ry="1.1"/>
-      </g>
-      <text class="yard-valentine" x="66" y="75">♥</text>
-      <text class="yard-valentine" x="137" y="72">♥</text>
-    </svg>
+        <path fill="url(#stake-powder)" d="M190 216q16-10 33-7 15 4 26 1 18-5 29-1 7 2 14-1 18-4 33 7-67 7-135 1Z"/>
+        <text class="yard-valentine" x="298" y="45">♥</text>
+      </svg>
+    </div>
+    <a class="yard-action" id="yard-camera" href="#mountain-cameras">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M3 7h4l2-3h6l2 3h4q1 0 1 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 1-2Z"/><circle cx="12" cy="13" r="4"/>
+      </svg>
+      View snow stake camera <span aria-hidden="true">›</span>
+    </a>
   </figure>
 
-  <figure class="winter-yard-card">
-    <figcaption>
-      <h3>Season snowman</h3>
-      <p class="yard-reading{% if total is none %} is-unavailable{% endif %}">{% if total is not none %}{{ total }}<span>″</span>{% else %}Unavailable{% endif %}</p>
-      <p class="yard-reading-label">Estimated snowfall this season</p>
-    </figcaption>
-    <svg class="winter-yard-art" viewBox="0 0 360 182" aria-hidden="true" focusable="false">
-      <defs>
-        <radialGradient id="yard-snowball" cx=".32" cy=".25" r=".78">
-          <stop stop-color="#fffdf9"/><stop offset=".56" stop-color="#eff7fb"/><stop offset="1" stop-color="#acc9dc"/>
-        </radialGradient>
-        <linearGradient id="yard-goggle-glass" x2=".3" y2="1">
-          <stop stop-color="#ffde9b"/><stop offset="1" stop-color="#bc686d"/>
-        </linearGradient>
-      </defs>
-      {{ landscape() }}
-      {{ pine(52, 144, 1.04) }}
-      {{ pine(95, 133, 0.58) }}
-      {{ pine(296, 141, 0.9) }}
-      {{ pine(328, 148, 1.19) }}
-      <path class="yard-ground" d="M0 151q47-20 101-6 46 13 84 3 75-19 175 0v34H0Z"/>
-      <path class="yard-drift" d="M0 164q45-10 77-2t60 2m109-13q44-9 114 11m-120 6q38-7 62 2"/>
+  <figure class="winter-yard-card snowman-card">
+    <div class="yard-scene">
+      {{ reading('Season snowman', total, 'Estimated snowfall this season') }}
+      <svg class="winter-yard-art" viewBox="0 0 360 240" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="yard-snowball" cx=".29" cy=".22" r=".83">
+            <stop stop-color="#fffef9"/><stop offset=".4" stop-color="#f3f7ff"/><stop offset=".78" stop-color="#bdcde9"/><stop offset=".94" stop-color="#899fc6"/><stop offset="1" stop-color="#cbd8ef"/>
+          </radialGradient>
+          <linearGradient id="yard-goggle-glass" x2=".3" y2="1">
+            <stop stop-color="#5384c9"/><stop offset=".55" stop-color="#ffd4a4"/><stop offset="1" stop-color="#d65135"/>
+          </linearGradient>
+          <linearGradient id="yard-knit">
+            <stop stop-color="#811526"/><stop offset=".33" stop-color="#eb4f49"/><stop offset="1" stop-color="#962238"/>
+          </linearGradient>
+          <linearGradient id="yard-felt">
+            <stop stop-color="#0a1523"/><stop offset=".37" stop-color="#344b64"/><stop offset="1" stop-color="#0d1525"/>
+          </linearGradient>
+          <pattern id="yard-frost" width="6" height="7" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r=".47" fill="white"/><circle cx="3" cy="5" r=".4" fill="#647daa"/><circle cx="5" cy="3" r=".32" fill="white"/>
+          </pattern>
+        </defs>
       {% if total is not none %}
-        {% set size = 0.65 + 0.47 * ([total, 260]|min / 260) %}
-        <g class="snowman-figure" transform="translate(178 158) scale({{ size }})">
+        {% set size = 1.1 + 0.38 * ([total, 260]|min / 260) %}
+        <g class="snowman-figure" transform="translate(242 207) scale({{ size }})">
           <ellipse class="yard-shadow" cx="7" cy="1" rx="48" ry="6"/>
           {% if total >= 225 %}
-            <g class="snowman-skis">
+            <g class="snowman-skis" transform="scale(.87 1)">
               <path d="M46 4 65-67q2-7 7-5l1 3L55 6ZM53 7l27-66q2-6 7-5l1 3L62 9Z"/>
               <path class="snowman-ski-stripes" d="m61-48 8 2m5 3 8 3M48-7l8 2m1 0 8 3"/>
             </g>
           {% endif %}
           {% if total >= 250 %}
-            <g class="snowman-pennant">
+            <g class="snowman-pennant" transform="translate(6 0)">
               <path class="snowman-pennant-pole" d="M-56-2v-109"/>
               <path class="snowman-pennant-flag" d="M-55-110h34l-9 8 9 8h-34Z"/>
               <path class="snowman-pennant-mark" d="m-51-98 6-8 7 8m-10 0 3-3 2 2"/>
@@ -132,18 +124,23 @@
             <path class="snowman-arms" d="M-15-52-44-69m6 3-4-11m5 12-10 1M19-53l30-17m-10 5 7-12m-3 10 10 1"/>
           {% endif %}
           <path class="snowman-snow" d="M-38-16c2-15 16-27 35-27 22-1 38 12 41 29C42 4 23 7 1 7S-42 2-38-16Z"/>
+          <path fill="url(#yard-frost)" opacity=".16" d="M-38-16c2-15 16-27 35-27 22-1 38 12 41 29C42 4 23 7 1 7S-42 2-38-16Z"/>
           <path class="snowman-snow" d="M-27-48c1-16 13-26 28-25 16 0 27 13 27 28C28-30 15-23 0-24c-17 0-28-9-27-24Z"/>
+          <path fill="url(#yard-frost)" opacity=".16" d="M-27-48c1-16 13-26 28-25 16 0 27 13 27 28C28-30 15-23 0-24c-17 0-28-9-27-24Z"/>
           <path class="snowman-snow" d="M-22-86c0-13 11-23 24-22 14 0 24 10 24 22S15-66 1-65c-12 0-23-8-23-21Z"/>
+          <path fill="url(#yard-frost)" opacity=".16" d="M-22-86c0-13 11-23 24-22 14 0 24 10 24 22S15-66 1-65c-12 0-23-8-23-21Z"/>
           <path class="snowman-highlight" d="M-21-25q-7 5-9 11m12-45q-4 4-5 9m8-47q-3 3-4 8"/>
           <ellipse class="snowman-blush" cx="-10" cy="-81" rx="4" ry="2.3"/>
           <ellipse class="snowman-blush" cx="15" cy="-80" rx="3.3" ry="2"/>
+          <g class="snowman-eyes">
           <ellipse class="snowman-coal" cx="-7" cy="-90" rx="2.5" ry="3"/>
           <ellipse class="snowman-coal" cx="9" cy="-90" rx="2.5" ry="3"/>
-          <circle class="snowman-eye-spark" cx="-6.2" cy="-91" r=".7"/>
+          <circle class="snowman-eye-spark" cx="-6.2" cy="-91" r=".9"/>
           <circle class="snowman-eye-spark" cx="9.8" cy="-91" r=".7"/>
+          </g>
           <path class="snowman-carrot" d="M1-86q7 0 22 5L2-78Q-2-80 1-86Z"/>
           <path class="snowman-carrot-light" d="m3-85 14 3-14-1Z"/>
-          <path class="snowman-smile" d="M-5-77q4 5 10 2"/>
+          <path class="snowman-smile" d="M-9-77q8 9 17 2"/>
           {% if total >= 25 %}
             <g class="snowman-buttons">
               <ellipse cx="1" cy="-55" rx="2.9" ry="3.4"/>
@@ -186,17 +183,37 @@
           {% endif %}
         </g>
       {% endif %}
-      <path class="yard-powder" d="M131 167q14-8 28-3 17 5 37 0 19-5 36 0l12 5H121Z"/>
-    </svg>
-    {% if total is not none %}
-      <p class="yard-milestone">
-        {% if upcoming.goal %}
-          <span>Next milestone</span><strong>{{ upcoming.goal[1] }} at {{ upcoming.goal[0] }}″</strong>
-        {% else %}
-          <span>Fully dressed</span><strong>All {{ milestones|length }} accessories unlocked</strong>
-        {% endif %}
-      </p>
-    {% endif %}
+        <text class="yard-valentine" x="307" y="65">♥</text>
+      </svg>
+      {% if total is not none %}
+        <div class="yard-next">
+          {% if upcoming.goal %}
+            <strong>{{ '%g'|format((upcoming.goal[0]-total)|round(1)) }}″ to go</strong>
+            <span>{{ upcoming.goal[1] }} at {{ upcoming.goal[0] }}″</span>
+          {% else %}
+            <strong>Fully dressed!</strong><span>All 10 milestones</span>
+          {% endif %}
+          <div class="yard-progress" aria-hidden="true"><i style="width: {{ 100 if not upcoming.goal else (total % 25)*4 }}%"></i></div>
+        </div>
+      {% endif %}
+    </div>
+    <details class="yard-milestones">
+      <summary class="yard-action">
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.5" fill="none" aria-hidden="true">
+          <path d="M12 1v22M2.5 6.5l19 11M2.5 17.5l19-11M8 3l4 4 4-4M8 21l4-4 4 4M3 11l5-1-1-5M17 19l-1-5 5-1M3 13l5 1-1 5M17 5l-1 5 5 1"/>
+        </svg>
+        Snowman milestones <span aria-hidden="true">›</span>
+      </summary>
+      <ol>
+        {% for inches, accessory in milestones %}
+          {% set earned = total is not none and total >= inches %}
+          <li{% if earned %} class="earned"{% endif %}>
+            <span aria-label="{{ 'Unlocked' if earned else 'Upcoming' }}">{{ '✓' if earned else '○' }}</span>
+            <b>{{ inches }}″</b> {{ accessory }}
+          </li>
+        {% endfor %}
+      </ol>
+    </details>
   </figure>
   <p class="winter-pet-count small" role="status"></p>
 </div>

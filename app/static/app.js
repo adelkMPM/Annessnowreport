@@ -3,12 +3,6 @@
   "use strict";
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  var masthead = document.querySelector(".topnav");
-  function shadeMasthead() {
-    if (masthead) masthead.classList.toggle("over-report", window.scrollY > 8);
-  }
-  shadeMasthead();
-  window.addEventListener("scroll", shadeMasthead, { passive: true });
 
   // ---------- falling snow or rain behind the page ----------
   var sky = document.querySelector(".sky");
@@ -1629,7 +1623,10 @@
     if (!pendingChart && freshChartData && (!currentChartData || freshChartData.textContent !== currentChartData.textContent)) {
       if (updateContents("#history-chart")) initHistoryChart();
     }
+    var milestonesOpen = document.querySelector(".yard-milestones")?.open;
     updateContents("#history .winter-yard");
+    var milestones = document.querySelector(".yard-milestones");
+    if (milestones && milestonesOpen) milestones.open = true;
     petCounter = document.querySelector(".winter-pet-count");
     showPets();
     updateSection("vail-events");
@@ -1739,12 +1736,14 @@
     var cameraTitle = cameraViewer.querySelector("h2");
     var cameraLinkId;
     var cameraLinkTop;
-    cameraSection.addEventListener("click", function (event) {
-      var link = event.target.closest("[data-camera-photo]");
+    document.addEventListener("click", function (event) {
+      var shortcut = event.target.closest("#yard-camera");
+      var link = shortcut ? document.getElementById("camera-photo-snow-stake")
+        : event.target.closest("#mountain-cameras [data-camera-photo]");
       if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      cameraLinkId = link.id;
-      cameraLinkTop = link.getBoundingClientRect().top;
+      cameraLinkId = (shortcut || link).id;
+      cameraLinkTop = (shortcut || link).getBoundingClientRect().top;
       cameraTitle.textContent = link.dataset.cameraPhoto;
       cameraPhoto.alt = "Enlarged snapshot from " + link.dataset.cameraPhoto;
       cameraPhoto.src = link.href;
