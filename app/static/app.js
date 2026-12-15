@@ -1190,6 +1190,21 @@
     lines[kind] = lines[kind].concat(common, familyLines[kind]);
   });
 
+  // Share family stories that do not depend on a particular species.
+  const sharedStories = [...new Set(Object.values(familyLines).flat())].filter(line =>
+    !/bear|deer|paws|antler|herd|retriev|dog|moose|fox|cub|lion|buck|fawn|fetch|bark|hoof|hooves|tail|we |our |us |fur|cat/i.test(line)
+  ).slice(0, 36);
+  const visitorLines = {
+    ferret: ["I checked under the sofa. You’re welcome.", "I’m a ferret. I take hide-and-seek seriously.",
+      "Has anybody seen my other sock?", "That mitten looked like a sleeping bag."],
+    porcupine: ["My quills stay put. I can’t shoot them!", "I brought my own toothpicks.",
+      "A hug? Let’s start with a high five.", "I left little tracks by the porch."]
+  };
+  for (const [kind, sayings] of Object.entries(visitorLines)) {
+    familyLines[kind] = sharedStories;
+    lines[kind] = sayings.concat(sharedLines, sharedStories);
+  }
+
   // Align the existing front-facing art with each profile's neck in SVG coordinates.
   var frontHeadPlacement = {
     dog: [130, 65, .63], fox: [122, 56, .60], bear: [133, 70, .66],
@@ -1336,17 +1351,21 @@
     if (kind === "deer") walker("fawn", "fawn", dir, duration, 1.3);
   };
 
+  // Preserve the original walkers if the optional artwork module is unavailable.
+  var chalet = window.chaletAnimals?.({hero, walker, petAndTalk, drawing, stampPaw, rand, pick});
+  if (chalet) trot = chalet.herd;
+
   var peek = function () {
     if (document.querySelector(".peek-wrap")) return false;
     var navBottom = document.querySelector(".topnav").getBoundingClientRect().bottom;
     var travelAlerts = document.getElementById("alerts");
-    var minimumTop = Math.max(navBottom + 185, travelAlerts ? travelAlerts.getBoundingClientRect().bottom + 200 : 0);
+    var minimumTop = Math.max(navBottom + 155, travelAlerts ? travelAlerts.getBoundingClientRect().bottom + 200 : 0);
     var cards = Array.prototype.filter.call(document.querySelectorAll("main .card"), function (c) {
       var r = c.getBoundingClientRect();
-      return r.top > minimumTop && r.top < window.innerHeight - 140;
+      return r.top > minimumTop && r.top < window.innerHeight - 48;
     });
     if (!cards.length) return false;
-    var card = pick(cards), kind = pick(["dog", "dog", "fox", "fox", "bear", "moose", "deer", "buck", "fawn", "mountain-lion", "retrievers"]);
+    var card = pick(cards), kind = pick([...(chalet ? ["porcupine", "ferret", "cub"] : []), "dog", "dog", "fox", "fox", "bear", "moose", "deer", "buck", "fawn", "mountain-lion", "retrievers"]);
     var left = rand(14, 86) + "%";
     var wrap = document.createElement("div");
     wrap.className = "peek-wrap " + kind;
@@ -1359,8 +1378,11 @@
     p.className = "peek " + kind;
     var label = kind === "dog" ? "Pet the dog" : "Say hello to the " + kind.replace("-", " ");
     p.setAttribute("aria-label", kind === "retrievers" ? "Say hello to Winny and Remy" : label);
-    p.appendChild(drawing("tpl-" + kind + "-face"));
-    window.alpineWildlife?.portrait(p, kind);
+    if (chalet) chalet.visitor(p, kind);
+    else {
+      p.appendChild(drawing("tpl-" + kind + "-face"));
+      window.alpineWildlife?.portrait(p, kind);
+    }
     mask.appendChild(p);
     wrap.appendChild(mask);
     card.appendChild(wrap);
@@ -1437,9 +1459,9 @@
   }
   if (!reduceMotion) {
     var nextTrot = function () {
-      setTimeout(function () { if (!document.hidden && hero && hero.getBoundingClientRect().bottom > 0 && !hero.querySelector(".trotter")) trot(); nextTrot(); }, rand(19000, 35000));
+      setTimeout(function () { if (!document.hidden && hero && hero.getBoundingClientRect().bottom > 0 && !hero.querySelector(".trotter")) trot(); nextTrot(); }, rand(2100, 4200));
     };
-    var lastPeek = performance.now();
+    var lastPeek = -15000;
     var scrollTimer;
     window.addEventListener("scroll", function () {
       clearTimeout(scrollTimer);
@@ -1452,8 +1474,8 @@
     var nextPeek = function () {
       setTimeout(function () { if (!document.hidden) peek(); nextPeek(); }, rand(24000, 48000));
     };
-    setTimeout(function () { trot(); nextTrot(); }, rand(2500, 6000));
-    setTimeout(function () { if (!peek()) setTimeout(peek, 8000); nextPeek(); }, rand(9000, 16000));
+    setTimeout(function () { trot(); nextTrot(); }, 300);
+    setTimeout(function () { if (!peek()) setTimeout(peek, 8000); nextPeek(); }, 4200);
   }
   var animalButton = document.querySelector(".brand-animal");
   if (animalButton) animalButton.addEventListener("click", function () {

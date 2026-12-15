@@ -1519,3 +1519,17 @@ main h2,main .section-title { font-size: clamp(1.45rem,2.4vw,2rem); letter-spaci
   .report-overview .pill {font-size:.82rem;gap:5px}
   .resort-compare-card h3 {font-size:1.13rem}
 }
+
+/* Chalet wildlife and card visitors */
+.hero .trotter.roamer{position:absolute;animation:none!important;offset-path:none!important;transform:none!important;bottom:auto;visibility:hidden;border:none;background:none;padding:0;overflow:visible;touch-action:manipulation;cursor:pointer;isolation:isolate}
+.roamer canvas,.peek.visiting canvas{width:100%;height:100%;display:block;position:relative}
+.roamer:before{content:'';position:absolute;bottom:0;height:14%;left:10%;width:80%;background:radial-gradient(ellipse,#09193177,transparent 70%)}
+.night .trotter.roamer{filter:brightness(.97) saturate(.89) drop-shadow(0 1px 1px #101d3488)}
+.peek.visiting{position:relative;height:100%;overflow:visible}
+.peek.visiting canvas{mask-image:linear-gradient(to right,transparent,#000 18%,#000 82%,transparent)}
+.peek-wrap:has(.visiting){--peek-width:111px;--peek-height:90px}
+.wild-gear{position:absolute;display:none;pointer-events:none;transform:translate(-50%,-85%);aspect-ratio:48/32}
+.is-december .wild-gear{display:block;background:url("alpine/cap.svg") center/contain no-repeat}
+:is(.is-march,.is-valentine) :is(.wild-gear,.winter-cap){display:block;container-type:inline-size;color:#207b48;filter:drop-shadow(0 0 1px #fff)}
+.is-march :is(.wild-gear,.winter-cap):before,.is-valentine :is(.wild-gear,.winter-cap):before{content:'♣';display:block;text-align:center;font:bold 72cqw/1 Georgia}
+.is-valentine :is(.wild-gear,.winter-cap):before{content:'♥';color:#cb3357}
