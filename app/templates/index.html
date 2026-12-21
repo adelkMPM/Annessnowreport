@@ -171,9 +171,8 @@
     <p class="eyebrow">Vail, Colorado{% if current %}<span>{{ current.as_of.strftime('%a %b') }} {{ current.as_of.day }}, {{ current.as_of.strftime('%I:%M %p').lstrip('0') }} MT</span>{% endif %}</p>
     {% if current %}
       <div class="now">
-        {{ icon(current.icon, "now-icon") }}
         <div>
-          <div class="now-temp">{{ current.temp }}°</div>
+          <div class="now-temp">{{ current.temp }}°{{ icon(current.icon, "now-icon") }}</div>
           <div class="now-text">{{ current.text }}{% if current.feels is not none %} · feels like {{ current.feels }}°{% endif %}</div>
           <div class="now-sub">{% if current.wind is not none %}Wind {% if current.wind_direction %}{{ current.wind_direction }} {% endif %}{{ current.wind }} mph{% if current.gust is not none %}, gusts {{ current.gust }}{% endif %}{% endif %}{% if current.source %}{% if current.wind is not none %} · {% endif %}{{ current.source }}{% endif %}</div>
           {% if sky_preview %}
@@ -222,14 +221,14 @@
         <svg class="snow-emblem icon" aria-hidden="true" viewBox="0 0 48 40"><path d="M20 31V3h8v28m-8-23h5m-5 5h3m-3 5h5m-5 5h3M1 36q13-9 24-5 11-2 22 5M8 38q14-6 26-2"/></svg>
         <span class="big">{{ headline_snow(vail_report.base_inches|round|int if vail_report and vail_report.base_inches is not none else none) }}</span><span>base depth</span></div>
       {% if main.w %}
-        <div class="accent">{{ icon("snow","snow-emblem") }}<span class="big">{{ headline_snow(main.w.snow_next_7d) }}</span><span>next 7 days · est.</span></div>
+        <div class="accent">{{ icon("snow","snow-emblem") }}<span class="big">{{ headline_snow(main.w.snow_next_7d) }}</span><span>7-day est.</span></div>
       {% endif %}
     </div>
     {% if vail_report and (vail_report.base_inches is not none or vail_report.conditions) %}
     <p class="hero-report-line">
       {%- if vail_report.base_inches is not none %}Base {{ vail_report.base_inches|round|int }}″ mid-mountain{% endif %}
       {%- if vail_report.base_inches is not none and vail_report.conditions %} · {% endif %}
-      {%- if vail_report.conditions %}{{ vail_report.conditions|capitalize }}{% endif %} · Vail’s report, {{ vail_report.date_label }}</p>
+      {%- if vail_report.conditions %}<span>{{ vail_report.conditions|capitalize }}</span>{% endif %} <span class="report-date">Vail’s report, {{ vail_report.date_label }}</span></p>
     {% endif %}
 
     <div class="pills">

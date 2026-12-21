@@ -14,7 +14,7 @@
   font-display: swap;
 }
 :root {
-  --nav-clearance: calc(66px + env(safe-area-inset-top, 0px));
+  --nav-clearance: calc(80px + env(safe-area-inset-top, 0px));
   --ink: #0f172a;
   --muted: #5b6b80;
   --line: rgba(15, 23, 42, .09);
@@ -934,6 +934,7 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
 .vail-event-day ul { margin: 0; padding: 0; list-style: none; }
 .vail-event-day li { display: grid; grid-template-columns: minmax(84px, 8.2rem) minmax(0, 1fr);
   align-items: baseline; gap: 8px; margin: 0; padding: 5px 0; }
+.vail-event-time { text-wrap: balance; font-variant-numeric: tabular-nums; }
 .vail-event-time, .vail-event-detail { font-size: .79rem; color: var(--muted); }
 .vail-event-detail { display: block; overflow-wrap: anywhere; }
 .vail-event-day li a { font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
@@ -945,7 +946,11 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
   .vail-event-dates { gap: 3px; }
   .vail-event-date { min-height: 59px; font-size: .67rem; }
   .vail-event-count-label { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); }
-  .vail-event-day li { grid-template-columns: minmax(77px, 6.6rem) minmax(0, 1fr); }
+  .vail-event-day li { grid-template-columns: 7.6rem minmax(0, 1fr); padding-block: 7px; }
+  @media (max-width: 379px) {
+    .vail-event-day li { grid-template-columns: minmax(0, 1fr); gap: 1px; }
+  }
+  .vail-event-time { font-weight: 600; }
 }
 
 /* Follow the drawn snowbank with the paws anchored near the bottom of the SVG. */
@@ -969,9 +974,8 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
   100% { opacity: 0; offset-distance: 72%; transform: rotate(5deg); }
 }
 
-/* Compact navigation on narrow screens. */
-@media (max-width: 900px) {
-  :root { --nav-clearance: calc(80px + env(safe-area-inset-top, 0px)); }
+/* Switch before the final section links run off the header. */
+@media (max-width: 72rem) {
   .topnav {
     gap: 8px; padding: calc(10px + env(safe-area-inset-top, 0px))
       max(12px, env(safe-area-inset-right, 0px)) 10px max(12px, env(safe-area-inset-left, 0px));
@@ -989,7 +993,7 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
   .mobile-sections summary::after { content: ""; width: 6px; height: 6px; border-right: 1.5px solid;
     border-bottom: 1.5px solid; transform: translateY(-1px) rotate(45deg); }
   .mobile-sections[open] summary::after { transform: translateY(2px) rotate(225deg); }
-  .phone-navlinks { position: absolute; top: calc(100% + 4px); left: max(10px, env(safe-area-inset-left, 0px));
+  .phone-navlinks { max-height: calc(100dvh - var(--nav-clearance)); overflow-y: auto; position: absolute; top: calc(100% + 4px); left: max(10px, env(safe-area-inset-left, 0px));
     right: max(10px, env(safe-area-inset-right, 0px)); padding: 6px; display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; border: 1px solid var(--line);
     border-radius: 14px; background: var(--card-solid); box-shadow: var(--shadow); }
@@ -1018,10 +1022,15 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
   .bar > div { width: var(--snow-fill); height: 100%; }
   .dchance { grid-column: 5; grid-row: 1; }
   .dgust { grid-column: 5; grid-row: 2; white-space: nowrap; }
-  .vail-days .day { grid-template-columns: minmax(38px, .7fr) minmax(0, 1.5fr) auto minmax(33px, .65fr) minmax(25px, .45fr); }
+  .vail-days .day { grid-template-columns: minmax(40px, .75fr) minmax(0, 1.55fr) minmax(59px, 1fr) minmax(36px, .7fr) minmax(30px, .55fr); }
   .vail-days .day-sky { display: flex; align-items: center; gap: 4px; min-width: 0; }
   .vail-days .dicon { flex: 0 0 20px; width: 20px; height: 20px; }
   .vail-days .dtext { position: static; width: auto; height: auto; min-height: 0; clip-path: none; overflow-wrap: anywhere; }
+  @media (max-width: 385px) {
+    .vail-days .day-sky { flex-direction: column; text-align: center; gap: 2px; }
+    .vail-days .day { column-gap: 4px; }
+    .vail-days .dtext { max-width: 100%; text-align: center; }
+  }
   .vail-days .dwind { grid-column: 5; grid-row: 1 / 3; white-space: nowrap; }
   .seg a, .seg button { min-height: 44px; }
   .seg a { display: grid; place-items: center; }
@@ -1175,23 +1184,29 @@ body:not(.night) .ridge-chalet-art { filter: brightness(1.12) saturate(.88); }
   }
 }
 
-.ridge-ski-lift { opacity: .74; --lift-metal: #456172; --lift-edge: #cedee7; --lift-wall: #758d9c; --lift-chair-seat: #796259; }
-.night .ridge-ski-lift { opacity: .70; --lift-metal: #8497a7; --lift-edge: #b2c3d1; --lift-wall: #526a80; --lift-chair-seat: #816f68; }
-.ridge-lift-corridor { fill: var(--ridge-snow-light); opacity: .12; }
-.ridge-lift-wire-behind, .ridge-lift-wire, .ridge-lift-hardware, .ridge-lift-chair-frame, .ridge-lift-highlight {
+.ridge-ski-lift {
+  opacity: .74; --lift-metal: #29465e; --lift-edge: #edf6ff;
+  --lift-wall: #829bb0; --lift-chair-seat: #333f51;
+}
+.scene-clear .ridge-ski-lift,.scene-partly .ridge-ski-lift { opacity: .88; }
+.scene-fog .ridge-ski-lift,.scene-heavy-snow .ridge-ski-lift { opacity: .43; }
+.night .ridge-ski-lift {
+  opacity: .61; --lift-metal: #829db9; --lift-edge: #d4e6ff;
+  --lift-wall: #344964; --lift-chair-seat: #9fb1c3;
+}
+.ridge-lift-wire, .ridge-lift-hardware, .ridge-lift-chair-frame, .ridge-lift-highlight {
   fill: none; stroke-linecap: round; stroke-linejoin: round;
 }
-.ridge-lift-wire-behind { stroke: var(--lift-edge); stroke-width: 1.1; opacity: .34; }
-.ridge-lift-wire { stroke: var(--lift-metal); stroke-width: .5; opacity: .77; }
+.ridge-lift-wire { stroke: var(--lift-metal); stroke-width: .85; opacity: .84; }
 .ridge-lift-metal-fill, .ridge-lift-roller, .ridge-lift-terminal-roof { fill: var(--lift-metal); }
 .ridge-lift-roller { stroke: var(--lift-edge); stroke-width: .36; }
 .ridge-lift-hardware { stroke: var(--lift-metal); stroke-width: .7; }
 .ridge-lift-footing { fill: var(--ridge-rock-dark); opacity: .55; }
 .ridge-lift-terminal { fill: var(--lift-wall); stroke: var(--lift-edge); stroke-width: .6; }
 .ridge-lift-window { fill: #ead19c; opacity: .82; }
-.ridge-lift-chair-frame { stroke: var(--lift-metal); stroke-width: .83; }
+.ridge-lift-chair-frame { stroke: var(--lift-metal); stroke-width: 1.05; }
 .ridge-lift-seat { fill: none; stroke: var(--lift-chair-seat); stroke-width: 1.4; stroke-linecap: round; }
-.ridge-lift-highlight { stroke: var(--lift-edge); stroke-width: .42; opacity: .91; }
+.ridge-lift-highlight { stroke: var(--lift-edge); stroke-width: .78; opacity: .91; }
 .ridge-lift-rider { fill: #355968; }
 .ridge-lift-rider-legs { fill: none; stroke: #3b4853; stroke-width: .62; stroke-linecap: round; }
 .ridge-lift-helmet { fill: #d1c4ac; }
@@ -1262,7 +1277,8 @@ body { background: var(--paper); }
 .eyebrow { text-transform: uppercase; letter-spacing: .2em; font: 500 1.05rem Baskervville,Georgia,serif; }
 .eyebrow span { display: block; text-transform: none; letter-spacing: .025em; font: .86rem system-ui; margin-top: 5px; }
 .now { position: relative; display: block; }
-.now-icon { position: absolute; width: 60px; height: 60px; top: 1.6rem; left: min(16vw,230px); }
+.now .now-temp { display: inline-block; position: relative; }
+.now-icon { position: absolute; width: .55em; height: .55em; top: .2em; left: calc(100% + 14px); }
 .now-temp { font: 500 clamp(5.5rem,9vw,9rem)/1.06 Baskervville,Georgia,serif; }
 .now-text { font: italic 500 clamp(1.5rem,2.5vw,2.65rem)/1.15 Baskervville,Georgia,serif; margin: 4px 0 12px; }
 .now-sub { opacity: 1; font-size: .96rem; }
@@ -1282,17 +1298,22 @@ body { background: var(--paper); }
 .report-overview { width: min(1068px,96%); margin: 0 auto 20px; position: relative; }
 .hero-stats { margin: 0; background: var(--card); gap: 0; border: 1px solid var(--gilt); border-radius: 10px;
   outline: 1px solid color-mix(in srgb,var(--gilt) 40%,transparent); outline-offset: -5px; padding: 19px 0; }
-.hero-stats > div,.hero-stats > div.accent { flex: 1 1 0; min-width: 0; background: none; color: var(--ink);
+.hero-stats > div,.hero-stats > div.accent { justify-content: flex-start; flex: 1 1 0; min-width: 0; background: none; color: var(--ink);
   padding: 0 8px; border: none; border-radius: 0; text-align: center; backdrop-filter: none; }
 .hero-stats > div + div { border-left: 1px solid var(--line); }
 .hero-stats .big { font: 500 clamp(1.7rem,4vw,3rem)/1.12 Baskervville,Georgia,serif; }
 .hero-stats span:last-child { font: italic 500 1.05rem Baskervville,Georgia,serif; opacity: 1; }
-.hero-report-line { text-align: center; color: var(--muted); }
+.hero-report-line span { display: inline-block; }
+.report-date::before { content: "· "; }
+@media (max-width: 440px) {
+  .hero-report-line .report-date { display: block; }
+  .report-date::before { content: none; }
+}
+.hero-report-line { text-wrap: balance; text-align: center; color: var(--muted); }
 .pills { justify-content: center; margin-top: 12px; }
 .pill.green,.pill.grey,.pill.avy { background: var(--card); border: 1px solid var(--line); }
 .card { border-color: var(--line); }
 main h2,main .section-title { font-size: clamp(1.45rem,2.4vw,2rem); letter-spacing: -.025em; }
-#mountain-cameras { padding-inline: 0; background: none; border: none; box-shadow: none; }
 .mountain-camera-frame { border-radius: 9px; }
 .mountain-camera-grid strong { font: 500 1.18rem Baskervville,Georgia,serif; }
 @media(max-width: 900px){
@@ -1305,7 +1326,7 @@ main h2,main .section-title { font-size: clamp(1.45rem,2.4vw,2rem); letter-spaci
   .eyebrow { font-size: .86rem; margin-bottom: 2px; }
   .eyebrow span { font-size: .78rem; }
   .now-temp { font-size: 4.35rem; }
-  .now-icon { left: calc(50% + 60px); top: 13px; width: 38px; height: 38px; }
+  .now-icon { left: calc(100% + 10px); }
   .now-text { font-size: 1.5rem; margin: 0 0 5px; }
   .hero-stats { padding-block: 14px; }
   .hero-stats > div,.hero-stats > div.accent { padding: 0 4px; }
@@ -1426,12 +1447,12 @@ main h2,main .section-title { font-size: clamp(1.45rem,2.4vw,2rem); letter-spaci
   .panorama .snow-extension {
     right: auto; left: calc(var(--art-width) * var(--chalet-center) - 50vw);
     width: calc((50vw - var(--art-width) * .333) / .21);
-    clip-path: inset(0 79% 0 0);
+    clip-path: inset(0 calc(79% - 1px) 0 0);
   }
   .hero .panorama .upper-sky {
     right: calc(var(--art-width) * .457 - 50vw);
     width: calc((50vw - var(--art-width) * .317) / .14);
-    background-size: 100% 100%; clip-path: inset(0 0 0 86%); filter: none;
+    background-size: 100% 100%; clip-path: inset(0 0 0 calc(86% - 1px)); filter: none;
   }
   .night:not(.scene-clear,.scene-partly) .hero .panorama .upper-sky {
     filter: brightness(.54) saturate(.86);
@@ -1479,6 +1500,7 @@ main h2,main .section-title { font-size: clamp(1.45rem,2.4vw,2rem); letter-spaci
 }
 
 /* Travel and mountain information */
+.report-overview .pills > :last-child:nth-child(odd) {grid-column:1/-1}
 .report-overview .pills {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .report-overview .pill {justify-content:flex-start;flex-wrap:wrap;border-radius:13px;
   padding:12px 15px; min-height:54px;box-shadow:0 3px 8px #0a2e4009;line-height:1.35}
@@ -1505,6 +1527,10 @@ main h2,main .section-title { font-size: clamp(1.45rem,2.4vw,2rem); letter-spaci
 .mountain-stats strong small {letter-spacing:0;font:600 .86rem/1.3 system-ui; white-space:nowrap}
 .mountain-stats .mountain-acreage {background:linear-gradient(135deg,#0f3046,#195466);color:white}
 .mountain-acreage small {color:#d6ecf0}
+.mountain-stats:has(.mountain-acreage:not([style])) {grid-template-columns:repeat(2,minmax(0,1fr))}
+.mountain-stats .mountain-acreage:not([style]) {
+  grid-column:1/-1; padding:0; background:none; color:var(--muted); font-size:.84rem;
+}
 .mountain-stats .mountain-acreage::after {filter:brightness(1.8)}
 .day,.day.powder {background:linear-gradient(155deg,var(--card),var(--soft)); border:1px solid var(--line);box-shadow:none}
 .day:first-child {border-color:var(--gilt); background:linear-gradient(145deg,var(--card),color-mix(in srgb,var(--card) 80%,#e7be77))}
@@ -1539,6 +1565,7 @@ main h2,main .section-title { font-size: clamp(1.45rem,2.4vw,2rem); letter-spaci
   .resort-compare-metrics div {display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex-wrap:wrap}
   .resort-compare-metrics dd {margin:0;font-size:.84rem}
 }
+.report-overview .pill[href="#conditions"] { flex-wrap: nowrap; }
 .report-overview .pill:not(.avy)::before {width:4px;flex-basis:4px;height:21px;box-shadow:none;border-radius:5px}
 .report-overview .pill .icon:not(.tiny) {margin-inline:2px 3px}
 .report-overview .pill.green .icon:not(.tiny) {color:var(--blue)}

@@ -34,7 +34,7 @@ WEATHER_CODES = {
 # Which animated background goes with each icon
 SCENES = {"clear": "clear", "partly": "partly", "cloudy": "cloudy", "fog": "fog",
           "rain": "rain", "sleet": "rain", "snow": "snow", "heavy-snow": "heavy-snow",
-          "storm": "storm"}
+          "storm": "storm", "wind": "cloudy"}
 
 
 def describe(code) -> tuple[str, str]:
@@ -65,6 +65,8 @@ def vail_icon(description: str) -> str:
         return "fog"
     if "partly cloudy" in text or "partly sunny" in text or "mostly clear" in text or "mostly sunny" in text:
         return "partly"
+    if text.strip() == "windy":
+        return "wind"
     if text in ("clear", "sunny", "fair"):
         return "clear"
     return "cloudy"

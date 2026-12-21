@@ -106,3 +106,10 @@ def test_model_comparison_waits_while_open_meteo_is_paused(monkeypatch):
     asyncio.run(run())
     assert len(calls) == 1  # the second try waits instead of asking again
     assert weather._open_meteo_paused_until > 0
+
+
+def test_windy_icon_keeps_the_cloudy_chalet_scene():
+    icon = weather.vail_icon("Windy")
+    assert icon == "wind"
+    assert weather.SCENES[icon] == "cloudy"
+    assert weather.vail_icon("Windy with snow showers") == "snow"

@@ -29,7 +29,7 @@
             <ul>
               {% for item in day.entries %}
                 <li>
-                  <span class="vail-event-time">{{ item.time }}</span>
+                  <span class="vail-event-time">{{ item.time|replace(' AM', '\u00a0AM')|replace(' PM', '\u00a0PM') }}</span>
                   <div>
                     <a href="{{ item.event.url }}">{{ item.event.title }}</a>
                     {% if item.event.detail %}<span class="vail-event-detail">{{ item.event.detail }}</span>{% endif %}

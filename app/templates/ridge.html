@@ -16,7 +16,7 @@
       <circle class="ridge-lift-roller" cx="4" cy="2.2" r="1.25"/>
     </g>
     <g id="ridge-lift-chair" transform="scale(.80)">
-      <path class="ridge-lift-chair-frame" d="M0 0v4m0 0-3 1.1m-.9 1.3v4l.8.6h6.1l.8-.6V6.4m-6.8 2.8h6.7m-6 1.8v2.4h5.1"/>
+      <path class="ridge-lift-chair-frame" d="M-1 0h2M0 0v4l-3.9 2.4v4l.8.6h6.1l.8-.6V6.4L0 4M-3 9.2h6.7m-6 1.8v2.4h5.1"/>
       <path class="ridge-lift-seat" d="M-3.9 7.8q3.85-.7 7.7 0m-7.5 2.2h7.3"/>
       <path class="ridge-lift-highlight" d="M-3.1 11.3h5.7"/>
     </g>
@@ -29,47 +29,62 @@
       <path class="ridge-lift-highlight" d="m-1.5 11.5.9 2.7m.3-2.7.9 2.7m.7-2.7.9 2.5m.3-2.6.9 2.6"/>
     </g>
   </defs>
-  <g transform="translate(72 114) scale(.87)">
+  {# Both lanes follow the snow chute below the saddle at (596, 201).
+     Each span sags between the tower rollers. Reuse the cables for motion. #}
   <g class="ridge-ski-lift">
-    {% set lift_route = "M385 198 Q400 182 416 172 432 159 449 150 466 136 482 125 497 113 512 101 529 83 546 73 560 62 574 52 583 44 592 36 Q596 30 599 34 603 37 599 41 Q590 48 577 56 563 67 549 77 533 89 515 105 500 117 485 129 469 141 452 154 433 165 419 176 401 187 388 202 Q384 207 381 203 379 200 385 198Z" %}
-    <path class="ridge-lift-corridor" d="M376 210Q399 184 432 162 475 127 511 100 546 65 587 39l8-3Q555 71 520 108 478 141 439 170 407 191 387 211Z"/>
-    <path class="ridge-lift-wire-behind" d="{{ lift_route }}"/>
-    <path class="ridge-lift-wire" d="{{ lift_route }}"/>
-    <use href="#ridge-lift-tower" transform="translate(417 174) scale(1)"/>
-    <use href="#ridge-lift-tower" transform="translate(450.5 152) scale(.93)"/>
-    <use href="#ridge-lift-tower" transform="translate(483.5 127) scale(.91)"/>
-    <use href="#ridge-lift-tower" transform="translate(513.5 103) scale(.89)"/>
-    <use href="#ridge-lift-tower" transform="translate(547.5 75) scale(.84)"/>
-    <use href="#ridge-lift-tower" transform="translate(575.5 54) scale(.77)"/>
-    <g transform="translate(597 41) scale(.75)">
-      <path class="ridge-lift-footing" d="M-7 6 6 6 10 9-5 11-9 9Z"/>
-      <path class="ridge-lift-terminal" d="M-5-1h10v8H-5Z"/>
-      <path class="ridge-lift-terminal-roof" d="M-7-1 0-5 7-1 5 0H-5Z"/>
-      <path class="ridge-lift-window" d="M-3 1h2v2.5h-2Zm3 0h3v2.5H0Z"/>
-      <path class="ridge-lift-hardware" d="M-5 8h10m-2-4v3"/>
-    </g>
-    <g transform="translate(384 203)">
-      <path class="ridge-lift-footing" d="M-8 6 7 5 11 8-6 11-10 9Z"/>
-      <path class="ridge-lift-terminal" d="M-6-1h12v8H-6Z"/>
-      <path class="ridge-lift-terminal-roof" d="M-8 0-1-4 8-1 6 0Z"/>
-      <path class="ridge-lift-window" d="M-4 1h3v2.5h-3Zm5 0h3v2.5H1Z"/>
-      <path class="ridge-lift-hardware" d="M-6 7h12m-4-3v3"/>
-    </g>
-    <g class="ridge-lift-running">
-      {% for delay in [0, -11.2, -22.4, -33.6, -44.8, -56, -67.2, -78.4, -89.6, -100.8] %}
-      <g class="ridge-lift-moving-chair">
-        <animateMotion path="{{ lift_route }}" begin="{{ delay }}s" dur="112s" repeatCount="indefinite" rotate="0"/>
-        <use href="#ridge-lift-chair"/>
-        {% if loop.index is odd %}<use href="#ridge-lift-passenger"/>{% endif %}
+    <defs>
+      <path id="lift-up" d="M459 302 Q478 290 496 271.5 Q515 260 532.5 241.5 Q549 231 565 216 Q581 205 594 194"/>
+      <path id="lift-down" d="M599 197 Q585 209 571 219 Q555 234 539.5 245 Q522 263 504 275 Q485 294 467 306"/>
+      <linearGradient id="lift-haze" x1="0" y1="1" x2="0" y2="0">
+        <stop stop-color="white" stop-opacity="0"/>
+        <stop offset=".18" stop-color="white" stop-opacity=".26"/>
+        <stop offset=".58" stop-color="white"/>
+        <stop offset="1" stop-color="white" stop-opacity=".8"/>
+      </linearGradient>
+      <mask id="lift-depth"><rect x="440" y="180" width="180" height="144" fill="url(#lift-haze)"/></mask>
+    </defs>
+    <g mask="url(#lift-depth)">
+      <use href="#lift-up" class="ridge-lift-wire"/>
+      <use href="#lift-down" class="ridge-lift-wire"/>
+      {% for x,y,size in [(500,273,1),(536,243,0.89),(568,217,0.77)] %}
+      <use href="#ridge-lift-tower" transform="translate({{ x }} {{ y }}) scale({{ size }})"/>
+      {% endfor %}
+      {% for uphill in [true, false] %}
+        {% set lane = 'lift-up' if uphill else 'lift-down' %}
+        {% for phase in [2, 12, 22, 32] %}
+          {% set delay = -(phase if uphill else phase + 1) %}
+          <g class="ridge-lift-running">
+            <animateMotion begin="{{ delay }}s" dur="40s" repeatCount="indefinite" rotate="0">
+              <mpath href="#{{ lane }}"/>
+            </animateMotion>
+            <g>
+              <animateTransform attributeName="transform" type="scale" from="{{ 1.12 if uphill else 0.7 }}"
+                  to="{{ 0.7 if uphill else 1.12 }}" begin="{{ delay }}s" dur="40s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.04;.96;1"
+                  begin="{{ delay }}s" dur="40s" repeatCount="indefinite"/>
+              <use href="#ridge-lift-chair"/>
+              {% if uphill %}<use href="#ridge-lift-passenger"/>{% endif %}
+            </g>
+          </g>
+        {% endfor %}
+      {% endfor %}
+      <g class="ridge-lift-still">
+        {% for x,y,size in [(480,286,1),(518,255,0.93),(554,226,0.82),(585,208,0.74),(524,259,0.9),(492,286,1)] %}
+        <use href="#ridge-lift-chair" transform="translate({{ x }} {{ y }}) scale({{ size }})"/>
+        {% endfor %}
+      </g>
+      <path d="M580 207 590 201 603 201 610 205 599 203 590 203Z" fill="var(--lift-edge)" opacity=".75"/>
+      {% for x,y,size in [(463,305,1.14),(596,196,0.84)] %}
+      <g transform="translate({{ x }} {{ y }}) scale({{ size }})">
+        <path class="ridge-lift-footing" d="M-10 7 6 5 13 8 2 10-11 9Z"/>
+        <path class="ridge-lift-terminal" d="M-8-1h12l4 2v6H-8Z"/>
+        <path class="ridge-lift-terminal-roof" d="M-10 0-6-5H5l5 5Z"/>
+        <path class="ridge-lift-highlight" d="M-10 0-6-5H5l5 5M-6-4H4"/>
+        <path class="ridge-lift-window" d="M-6 1h3v2h-3Zm4 0h3v2h-3Z"/>
+        <path class="ridge-lift-metal-fill" d="M3 2h4v5H3Z"/>
       </g>
       {% endfor %}
     </g>
-    <g class="ridge-lift-still">
-      {% for x, y in [(402,181),(445,152),(486,122),(530,84),(571,54),(591,47),(552,75),(514,105),(472,139),(427,169)] %}
-      <use href="#ridge-lift-chair" x="{{ x }}" y="{{ y }}"/>
-      {% endfor %}
-    </g>
-  </g>
   </g>
 
       {% set reported_season = vail_report.season_inches if vail_report else none %}
