@@ -159,7 +159,7 @@ def parse_status(html):
 
 def parse_acreage(html, now):
     report = re.search(r"Snow Report Last Updated:\s*([A-Za-z]{3})\s+(\d{1,2})\b", html)
-    acres = re.search(r">Acres Open</div>\s*<div\b[^>]*>\s*<span\b[^>]*>([\d,]+)</span>", html)
+    acres = re.search(r">\s*(\d[\d,]*)(?:\s|<!--.*?-->)*acres open\s*<", html, re.I)
     if not report or not acres:
         raise ValueError("No dated open acreage")
     if not any((now - timedelta(days=days)).strftime("%b %d") == f"{report[1]} {int(report[2]):02d}"
