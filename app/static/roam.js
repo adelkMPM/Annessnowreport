@@ -131,7 +131,7 @@
       { edge: true, d: 1, z: 0.55 },
       { edge: true, d: -1, z: 0.7 },
     ];
-    let lastSite, previousKind;
+    let lastSite, previousKind, waiting;
     function roam(kind, site, plan, lag = 0, leader = null) {
       const a = cast.get(kind),
         image = sheet(a),
@@ -178,11 +178,14 @@
       const smooth = (v) => clamp01(v) ** 2 * (3 - 2 * clamp01(v));
       function frame(t) {
         if (!btn.isConnected) return;
+        const box = hero.getBoundingClientRect();
+        if (document.hidden || box.bottom < 0 || box.top > innerHeight) {
+          setTimeout(requestAnimationFrame, 250, frame);
+          return;
+        }
         requestAnimationFrame(frame);
         const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
         last = t;
-        const box = hero.getBoundingClientRect();
-        if (document.hidden || box.bottom < 0 || box.top > innerHeight) return;
         time += dt;
         if (time < lag) return;
         const r = art.getBoundingClientRect(),
@@ -288,7 +291,7 @@
       return actor;
     }
     function herd(forced) {
-      if (!hero || hero.querySelectorAll(".trotter").length >= 4) return;
+      if (!hero || waiting || hero.querySelectorAll(".trotter").length >= 4) return;
       const first = !previousKind;
       const kind =
         forced ||
@@ -311,7 +314,11 @@
         );
       previousKind = kind;
       if (!cast.has(kind)) {
-        walker(kind, kind, pick(["left", "right"]), null, 0);
+        waiting = true;
+        window.alpineWildlife.load().then(() => {
+          waiting = false;
+          walker(kind, kind, pick(["left", "right"]), null, 0);
+        });
         return;
       }
       const pair = kind === "bear" || kind === "deer";

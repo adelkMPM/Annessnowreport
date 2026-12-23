@@ -807,6 +807,7 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
 .pet-hearts-layer .pet-heart { bottom: 0; left: 0; }
 @keyframes pet-heart { 10% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--drift), -43px) rotate(-8deg); } }
 
+.winter-yard.is-near { --yard-art: url(alpine/twilight.webp); }
 .winter-yard {
   display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start;
   gap: 16px; margin-top: 24px;
@@ -817,7 +818,7 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
   container-type: inline-size;
 }
 .yard-scene {
-  position: relative; isolation: isolate; background: url(alpine/twilight.webp) left center / 200% 100% no-repeat;
+  position: relative; isolation: isolate; background: var(--yard-art, none) left center / 200% 100% no-repeat;
 }
 .snowman-card .yard-scene { background-position: right center; }
 .yard-scene::before {
@@ -955,23 +956,23 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
 
 /* Follow the drawn snowbank with the paws anchored near the bottom of the SVG. */
 .ridge-footpath { pointer-events: none; }
-.hero.has-snow-trail .trotter, .hero.has-snow-trail .winter-slider { top: 0; left: 0; bottom: auto;
-  offset-path: var(--ridge-trail); offset-rotate: 0deg; offset-anchor: 50% 95%; }
+.hero.has-snow-trail .trotter, .hero.has-snow-trail .winter-slider { left: 0; bottom: calc(var(--art-width) * .082); }
 .hero.has-snow-trail .trotter { animation-name: ridge-right; }
 .hero.has-snow-trail .trotter.leftward { animation-name: ridge-left; }
 .hero.has-snow-trail .winter-slider { animation-name: ridge-slide; }
 .hero.has-snow-trail .winter-slider.pond-skim { animation-name: ridge-skim; }
-@keyframes ridge-right { from { offset-distance: 0%; } to { offset-distance: 100%; } }
-@keyframes ridge-left { from { offset-distance: 100%; } to { offset-distance: 0%; } }
+/* Transforms, not offset-path: Safari 27.3 draws an animated offset-path at the top left (WebKit bug 336823). */
+@keyframes ridge-right { from { transform: translateX(calc(-130px - 50%)); } to { transform: translateX(calc(100vw + 130px - 50%)); } }
+@keyframes ridge-left { from { transform: translateX(calc(100vw + 130px - 50%)); } to { transform: translateX(calc(-130px - 50%)); } }
 @keyframes ridge-slide {
-  0% { opacity: 0; offset-distance: 30%; transform: rotate(3deg); }
+  0% { opacity: 0; transform: translateX(calc(30vw - 52px - 50%)) rotate(3deg); }
   16%, 79% { opacity: 1; }
-  100% { opacity: 0; offset-distance: 70%; transform: rotate(9deg); }
+  100% { opacity: 0; transform: translateX(calc(70vw + 52px - 50%)) rotate(9deg); }
 }
 @keyframes ridge-skim {
-  0% { opacity: 0; offset-distance: 22%; transform: rotate(-4deg); }
+  0% { opacity: 0; transform: translateX(calc(22vw - 73px - 50%)) rotate(-4deg); }
   20%, 82% { opacity: 1; }
-  100% { opacity: 0; offset-distance: 72%; transform: rotate(5deg); }
+  100% { opacity: 0; transform: translateX(calc(72vw + 57px - 50%)) rotate(5deg); }
 }
 
 /* Switch before the final section links run off the header. */
@@ -1091,8 +1092,6 @@ body:not(.night) .ridge-chalet-art { filter: brightness(1.12) saturate(.88); }
   .ridge-chalet { transform: translate(526px, 228px) scale(2.59, 1.98); }
 }
 
-.hero.has-snow-trail .trotter:is(.bear, .cub, .moose, .deer, .buck, .fawn, .mountain-lion, .retrievers),
-.hero.has-snow-trail .winter-slider { offset-anchor: 50% 97%; }
 
 .trotter .critter-svg { transition: filter .28s ease-out; }
 .night .trotter.by-chalet .critter-svg { filter: drop-shadow(0 -.55px .8px rgba(255, 183, 119, .64)); }
@@ -1343,7 +1342,6 @@ main h2,main .section-title { font-size: clamp(1.45rem,2.4vw,2rem); letter-spaci
 }
 .trotter { --animal-scale: clamp(1.55px,.21vw,3.25px); appearance: none; background: transparent; border: 0; padding: 0; }
 .trotter.retrievers { width: calc(78 * var(--animal-scale)); }
-.hero.has-snow-trail .trotter.painted { offset-anchor: 50% 100%; }
 .painted > .critter-svg,.portrait-ready > .critter-svg { position: absolute; inset: 0; height: 100%; width: 100%; z-index: 2; pointer-events: none; }
 .painted > .critter-svg :not(.critter-outfit,.critter-outfit *),.portrait-ready > .critter-svg :not(.critter-outfit,.critter-outfit *) { visibility: hidden; }
 .painted .critter-outfit,.portrait-ready .critter-outfit { visibility: visible; }

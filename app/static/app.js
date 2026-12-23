@@ -334,18 +334,38 @@
   var hero = document.querySelector(".hero");
   var chaletZone;
   function alignSnowTrail() {
-    var width = hero.clientWidth;
     var panorama = hero.querySelector(".panorama");
     var sceneWidth = panorama.clientWidth;
     var sceneLeft = panorama.offsetLeft;
-    var ground = hero.clientHeight - sceneWidth * .082;
     chaletZone = [sceneLeft + sceneWidth * .24, sceneLeft + sceneWidth * .84];
-    hero.style.setProperty("--ridge-trail", 'path("M-130 ' + ground + ' H' + (width + 130) + '")');
     hero.classList.add("has-snow-trail");
   }
   alignSnowTrail();
   if (window.ResizeObserver) new ResizeObserver(alignSnowTrail).observe(hero);
   else window.addEventListener("resize", alignSnowTrail);
+
+  // The chairs creep about 1px a second. Left alone, the browser redraws the scene
+  // for them on every frame, even off screen. Step them, and only while in view.
+  var liftTime = 0;
+  function moveLift() {
+    var lift = hero.querySelector(".scene-details");
+    if (!lift) return;
+    if (!lift.animationsPaused()) lift.pauseAnimations();
+    if (document.hidden || hero.getBoundingClientRect().bottom <= 0) return;
+    lift.setCurrentTime(liftTime += .125);
+  }
+  moveLift();
+  if (!reduceMotion) setInterval(moveLift, 125);
+
+  // Fetch the yard's picture only when it is about to be seen.
+  var yard = document.querySelector(".winter-yard");
+  if (yard && window.IntersectionObserver) {
+    new IntersectionObserver(function (entries, observer) {
+      if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+      yard.classList.add("is-near");
+      observer.disconnect();
+    }, { rootMargin: "1200px 0px" }).observe(yard);
+  } else if (yard) yard.classList.add("is-near");
 
   var rand = function (a, b) { return a + Math.random() * (b - a); };
   var pick = function (arr) { return arr[Math.floor(Math.random() * arr.length)]; };
@@ -527,6 +547,10 @@
 
     var pose = function (now) {
       if (!walker.isConnected) return;
+      if (document.hidden || hero.getBoundingClientRect().bottom <= 0) {
+        setTimeout(requestAnimationFrame, 250, pose);
+        return;
+      }
       requestAnimationFrame(pose);
       if (document.hidden || now - lastFrame < 16) return;
       if (!paint && walker.classList.contains("is-looking") && !walker.classList.contains("petted")) return;
@@ -1428,7 +1452,9 @@
           burst.appendChild(flake);
         }
         hero.appendChild(burst);
-        walker("dog", "dog", Math.random() < .5 ? "left" : "right", null, 0, "zoomie");
+        Promise.resolve(window.alpineWildlife?.load()).then(function () {
+          walker("dog", "dog", Math.random() < .5 ? "left" : "right", null, 0, "zoomie");
+        });
         storageSet("snow-report:powder-party", ymd);
         setTimeout(function () { burst.remove(); }, 2000);
       }, 600);

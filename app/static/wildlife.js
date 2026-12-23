@@ -5,7 +5,12 @@
   const species = ['dog', 'fox', 'bear', 'moose', 'deer', 'buck', 'fawn', 'mountain-lion', 'retrievers']
   const tau = 2 * Math.PI
   const profiles = new Image()
-  profiles.src = new URL('alpine/profiles.webp', document.currentScript.src)
+  const profileSheet = new URL('alpine/profiles.webp', document.currentScript.src)
+  // Only the dog and the retrievers walk from this 620 KB sheet. Fetch it on their first visit.
+  function load() {
+    if (!profiles.src) profiles.src = profileSheet
+    return profiles.decode().catch(() => {})
+  }
   const faces = new Image()
   faces.src = new URL('alpine/portraits.webp', document.currentScript.src)
   // Each profile has its own belly contour, hind and front leg outlines,
@@ -318,6 +323,7 @@
   }
 
   function walker(host, kind, leftward, stamp) {
+    load()
     const i = indexOf(kind)
     const r = rigs[i]
     let actors
@@ -404,6 +410,7 @@
     }
   }
   window.alpineWildlife = {
+    load,
     walker,
     portrait,
     speed
