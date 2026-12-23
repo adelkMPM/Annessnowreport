@@ -102,7 +102,7 @@ CLOSED = re.compile(r"\b(closed|closure|closures)\b", re.I)
 # an exit ramp closing does ("ramp", "on-ramp", "off-ramp").
 PARTIAL = re.compile(r"\b(lane|lanes|shoulder|ramp|on-ramp|off-ramp|rest area)\b", re.I)
 # Wording that always means the whole road is shut, even if lanes are mentioned too.
-FULL = re.compile(r"\b(road closed|full closure|all lanes (are )?closed|closed in both directions|"
+FULL = re.compile(r"\b(road closed|the road is closed|full closure|all ((east|west)bound )?lanes (are )?closed|closed in both directions|"
                   r"(east|west)bound (i[-\s]?70 )?(is )?closed|i[-\s]?70 (is )?closed)\b", re.I)
 # A closure that's already over: never "CLOSED". ("Expected to reopen" means it still is.)
 OVER = re.compile(r"\b((has|have) reopened|reopened (to|following|after)|now open)\b", re.I)
@@ -215,7 +215,11 @@ async def fetch_i70(client: httpx.AsyncClient, api_key: str) -> dict:
     alerts = []
     for feed, r in zip(feeds, responses):
         r.raise_for_status()
-        for item in features(r.json()):
+        items = features(r.json())
+        # CDOT always lists road segments, so none means an unreadable answer, not a clear road.
+        if feed == "roadConditions" and not items:
+            raise ValueError("CDOT returned no road conditions")
+        for item in items:
             alert = to_alert(feed, item)
             if alert:
                 alerts.append(alert)

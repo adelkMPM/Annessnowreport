@@ -124,7 +124,7 @@ def parse_epic(data: dict) -> ResortReport:
     report = data["snowReport"]
     reading = report["newSnowReadings"]["twentyFourHours"]["snowReading"]
     amount = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*in\s*", reading, re.I)
-    if amount is None:
+    if amount is None or len(amount[1]) > 8:
         raise ValueError("Epic report has no numeric 24-hour snowfall")
     timestamp = datetime.fromisoformat(report["reportDateTimeAsDate"])
     if timestamp.tzinfo is None:
@@ -144,7 +144,7 @@ def _reading(block) -> float | None:
     """{"snowReading": "15in"} -> 15.0; anything else -> None."""
     text = block.get("snowReading") if isinstance(block, dict) else None
     amount = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*in\s*", text, re.I) if isinstance(text, str) else None
-    return float(amount[1]) if amount else None
+    return float(amount[1]) if amount and len(amount[1]) <= 8 else None
 
 
 def parse_copper(text: str) -> ResortReport:

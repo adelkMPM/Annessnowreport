@@ -41,7 +41,8 @@ def _setup_caches():
                                                lambda p=p: resort_reports.fetch_report(client, p))
     caches["forecasts"] = Cached("the weather forecast", 20 * 60, lambda: weather.fetch_forecasts(client, PLACES))
     caches["history"] = Cached("the Vail Mountain snow station", 6 * 60 * 60,
-                               lambda: snow_history.fetch_history(client, events.vail_today(), caches["history"].value))
+                               lambda: snow_history.fetch_history(client, events.vail_today(), caches["history"].value),
+                               max_age=7 * 24 * 60 * 60)
     caches["airport"] = Cached("the FAA", 5 * 60, lambda: airport.fetch_airport(client))
     caches["models"] = Cached("the forecast models", 60 * 60, lambda: weather.fetch_models(client, PLACES[0]))
     caches["avalanche"] = Cached("the avalanche forecast", 30 * 60, lambda: avalanche.fetch_avalanche(client))
@@ -69,7 +70,29 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
-app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
+
+
+class CachedStatic(StaticFiles):
+    """Files requested with this release's version never change; browsers recheck the rest hourly."""
+    def file_response(self, full_path, stat_result, scope, status_code=200):
+        response = super().file_response(full_path, stat_result, scope, status_code)
+        if APP_VERSION and scope.get("query_string", b"") == f"v={APP_VERSION}".encode():
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        else:
+            response.headers["Cache-Control"] = "public, max-age=3600" if APP_VERSION else "no-cache"
+        return response
+
+
+app.mount("/static", CachedStatic(directory=HERE / "static"), name="static")
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Content-Security-Policy"] = "frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
+    return response
 
 
 MANIFEST = {
@@ -128,7 +151,26 @@ async def mountain_camera(key: str, version: int):
     return Response(frame.image, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=86400, immutable"})
 
 
+_history_work: dict = {}
+
+
+def once_per_history(history, key, work):
+    """The station updates every few hours, so work out each graph once per update.
+    Results are shared between visitors: don't change them."""
+    if _history_work.get("source") is not history or len(_history_work) > 20:
+        _history_work.clear()
+        _history_work["source"] = history
+    if key not in _history_work:
+        _history_work[key] = work()
+    return _history_work[key]
+
+
 def history_graph(history, measure: str, compare_year: int | None):
+    return once_per_history(history, (events.vail_today(), measure, compare_year),
+                            lambda: draw_history_graph(history, measure, compare_year))
+
+
+def draw_history_graph(history, measure: str, compare_year: int | None):
     graph = None
     if history:
         graph = snow_history.build_graph(history, measure, events.vail_today(), compare_year)
@@ -182,7 +224,10 @@ async def resort_refresh(request: Request, measure: str = "depth", compare: str 
         raise HTTPException(400)
     if not isinstance(observations, dict):
         raise HTTPException(400)
-    response = await render_report(request, measure, compare, sky, observations)
+    try:
+        response = await render_report(request, measure, compare, sky, observations)
+    except UnicodeEncodeError:  # text that can't be written on a page
+        raise HTTPException(400)
     return JSONResponse({"html": response.body.decode()}, headers={"Cache-Control": "private, no-store"})
 
 
@@ -238,7 +283,7 @@ async def render_report(request: Request, measure: str, compare: str, sky: str, 
         if data:
             try:
                 summary = weather.summarize(data)
-            except (KeyError, ValueError, TypeError):
+            except (LookupError, ValueError, TypeError, AttributeError):
                 logging.exception("could not read forecast for %s", p.name)
         places.append({"place": p, "w": summary})
 
@@ -260,14 +305,15 @@ async def render_report(request: Request, measure: str, compare: str, sky: str, 
     if results["models"][0]:
         try:
             models = weather.models_summary(results["models"][0])
-        except (KeyError, ValueError, TypeError):
+        except (LookupError, ValueError, TypeError, AttributeError):
             logging.exception("could not read the forecast models")
 
     season = None
     if history:
         try:
-            season = snow_history.season_stats(history, events.vail_today())
-        except (KeyError, ValueError, TypeError):
+            today = events.vail_today()
+            season = once_per_history(history, (today, "season"), lambda: snow_history.season_stats(history, today))
+        except (LookupError, ValueError, TypeError, AttributeError):
             logging.exception("could not work out season stats")
 
     i70_data = results["i70"][0] if "i70" in results else None

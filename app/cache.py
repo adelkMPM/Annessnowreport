@@ -11,11 +11,16 @@ import httpx
 log = logging.getLogger("snow")
 
 
+MAX_WAIT = 4  # seconds a visitor waits for a source; the fetch itself carries on
+
+
 class Cached:
-    def __init__(self, name: str, ttl_seconds: int, fetch: Callable[[], Awaitable[Any]]):
+    def __init__(self, name: str, ttl_seconds: int, fetch: Callable[[], Awaitable[Any]],
+                 max_age: float | None = None):
         self.name = name
         self.ttl = ttl_seconds
         self.fetch = fetch
+        self.max_age = max_age or 3 * ttl_seconds  # an answer older than this is never shown
         self.value: Any = None
         self.fetched_at: float | None = None
         self.error: str | None = None
@@ -30,15 +35,21 @@ class Cached:
     async def get(self) -> tuple[Any, str | None]:
         """Return (value, error message or None). Value is None if we never succeeded.
 
-        Once we have an answer, an expired one is still returned straight away
-        and refreshed in the background, so no visitor waits on a slow source."""
-        if self._can_reuse():
-            return self.value, self.error
-        if self.value is not None:
+        A slightly expired answer is returned straight away and refreshed in the
+        background. With no answer, or one past max_age, wait a few seconds at most."""
+        if not self._can_reuse():
             if self._refreshing is None or self._refreshing.done():
                 self._refreshing = asyncio.create_task(self._refresh())
-            return self.value, self.error
-        return await self._refresh()
+            if self.value is None or self._too_old():
+                await asyncio.wait({self._refreshing}, timeout=MAX_WAIT)
+        if self._too_old():
+            return None, f"Couldn't reach {self.name} just now."
+        if self.fetched_at is None and self.error is None:
+            return None, f"Still waiting for {self.name}. Reload in a minute."
+        return self.value, self.error
+
+    def _too_old(self) -> bool:
+        return self.fetched_at is not None and time.monotonic() - self.fetched_at > self.max_age
 
     async def _refresh(self) -> tuple[Any, str | None]:
         async with self._lock:

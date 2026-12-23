@@ -74,7 +74,10 @@ def vail_icon(description: str) -> str:
 
 def vail_header(forecast: dict | None, resort: VailConditions | None, now: datetime) -> dict | None:
     if not resort or not resort.is_recent(now):
-        return {**forecast, "source": "Open-Meteo estimate"} if forecast else None
+        if not forecast:
+            return None
+        name = "National Weather Service" if forecast.get("source") == "nws" else "Open-Meteo"
+        return {**forecast, "source": f"{name} estimate"}
     icon = vail_icon(resort.text)
     # Vail's weather feed doesn't include a day/night flag or sunrise and sunset.
     night = forecast["scene"]["night"] if forecast else not 7 <= now.hour < 17

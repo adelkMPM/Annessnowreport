@@ -68,7 +68,7 @@
 {% set vail_report = official_reports.get(main.place.key) %}
 {% set reported_vail_snow = vail_report.inches if vail_report else none %}
 {% set vail_24h_snow = reported_vail_snow if vail_report else (main.w.snow_24h if main.w and main.w.snow_24h_complete else none) %}
-{% set powder = main.w and reported_vail_snow is not none and reported_vail_snow|float >= 6 and 5 <= main.w.as_of.hour < 12 %}
+{% set powder = main.w and vail_report and vail_report.reported_on == main.w.as_of.date() and reported_vail_snow is not none and reported_vail_snow|float >= 6 and 5 <= main.w.as_of.hour < 12 %}
 <body class="scene-{{ scene.name }}{% if scene.night %} night{% endif %}{% if powder %} is-powder{% endif %}"
       data-missing-resorts='{{ missing_resorts|tojson }}'
       data-app-version="{{ app_version }}"

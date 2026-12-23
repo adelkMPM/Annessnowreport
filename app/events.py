@@ -168,7 +168,11 @@ async def fetch_discover(client: httpx.AsyncClient) -> list[Event]:
 
     async with asyncio.timeout(5):
         # Include tomorrow's last visible day so a cached feed still covers a midnight rollover.
-        return await fetch(today, today + timedelta(days=DAYS + 1))
+        # Busy weeks always overflow one request, so start with four short ranges.
+        cuts = [today + timedelta(days=(DAYS + 1) * part // 4) for part in range(5)]
+        async with asyncio.TaskGroup() as group:
+            parts = [group.create_task(fetch(start, end)) for start, end in zip(cuts, cuts[1:])]
+        return [event for part in parts for event in part.result()]
 
 
 def _ical_text(value: str) -> str:

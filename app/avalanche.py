@@ -4,6 +4,8 @@ Ratings come from the Colorado Avalanche Information Center (CAIC), published
 through avalanche.org's public map feed (free, no key). The feed doesn't name
 its zones, so we find the zone whose outline contains Vail Mountain.
 """
+from datetime import datetime, timedelta, timezone
+
 import httpx
 
 FEED = "https://api.avalanche.org/v2/public/products/map-layer/CAIC"
@@ -52,7 +54,21 @@ def contains(geometry: dict, pt) -> bool:
     return False
 
 
-def zone_danger(data: dict, pt=POINT) -> dict | None:
+EXPIRY_GRACE = timedelta(hours=2)  # time for the next forecast to be published
+
+
+def expired(end_date, now: datetime | None = None) -> bool:
+    """The feed's dates have no time zone; they're UTC (23:30 is late afternoon in Colorado)."""
+    try:
+        ends = datetime.fromisoformat(end_date)
+    except (TypeError, ValueError):
+        return False
+    if ends.tzinfo is None:
+        ends = ends.replace(tzinfo=timezone.utc)
+    return ends + EXPIRY_GRACE < (now or datetime.now(timezone.utc))
+
+
+def zone_danger(data: dict, pt=POINT, now: datetime | None = None) -> dict | None:
     for feature in data.get("features", []):
         if contains(feature.get("geometry"), pt):
             p = feature.get("properties") or {}
@@ -64,7 +80,7 @@ def zone_danger(data: dict, pt=POINT) -> dict | None:
                 level = int(p.get("danger_level"))
             except (TypeError, ValueError):
                 return None
-            if level not in LEVELS:  # e.g. -1 = no rating issued
+            if level not in LEVELS or expired(p.get("end_date"), now):  # e.g. -1 = no rating issued
                 return {"level": 0, "name": "No rating today", "color": "#94a3b8",
                         "advice": "", "link": link}
             name, color = LEVELS[level]

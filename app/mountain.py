@@ -159,7 +159,7 @@ def parse_status(html):
 
 def parse_acreage(html, now):
     report = re.search(r"Snow Report Last Updated:\s*([A-Za-z]{3})\s+(\d{1,2})\b", html)
-    acres = re.search(r">\s*(\d[\d,]*)(?:\s|<!--.*?-->)*acres open\s*<", html, re.I)
+    acres = re.search(r">\s*(\d[\d,]*)(?:\s|<!--[^>]*-->)*acres open\s*<", html, re.I)
     if not report or not acres:
         raise ValueError("No dated open acreage")
     if not any((now - timedelta(days=days)).strftime("%b %d") == f"{report[1]} {int(report[2]):02d}"
@@ -301,7 +301,7 @@ class MountainReport:
             openings = current_day.opened if current_day else {}
             lift_names = sorted(name for name, status in terrain.lifts.items() if status)
             run_names = sorted(name for name, status in terrain.runs.items() if status)
-            acres = self.acres if self.acres_checked and now - self.acres_checked <= timedelta(hours=24) else None
+            acres = self.acres if self.acres_checked and now - self.acres_checked <= TERRAIN_TOO_OLD else None
             operations = {
                 "lifts": lift_names, "runs": run_names, "total_lifts": len(terrain.lifts), "total_runs": len(terrain.runs),
                 "lifts_percent": round(100 * len(lift_names) / len(terrain.lifts)),

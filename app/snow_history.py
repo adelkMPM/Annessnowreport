@@ -114,6 +114,8 @@ async def fetch_history(client: httpx.AsyncClient, today: date,
     if have_all:
         merged = {code: dict(previous[code]) for code in out}
         for code, readings in out.items():
+            if readings:  # forget recent days the station has since withdrawn
+                merged[code] = {day: value for day, value in merged[code].items() if day < begin}
             merged[code].update(readings)
         out = merged
     return out

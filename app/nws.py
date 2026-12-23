@@ -103,12 +103,13 @@ def to_open_meteo(props: dict, now: datetime) -> dict:
                              "precipitation_probability_max", "wind_speed_10m_max", "wind_gusts_10m_max")}
     for day, ts in by_day.items():
         temps = [temp[t] for t in ts if t in temp]
+        clock = {t.astimezone(MOUNTAIN).hour for t in ts}  # part of a day can't tell us its high or low
         total = sum(snow_in(t) or 0 for t in ts)
         skies = sorted(sky[t] for t in ts if t in sky)
         daily["time"].append(day)
         daily["weather_code"].append(daily_code(total, skies[len(skies) // 2] if skies else None))
-        daily["temperature_2m_max"].append(_f(max(temps)) if temps else None)
-        daily["temperature_2m_min"].append(_f(min(temps)) if temps else None)
+        daily["temperature_2m_max"].append(_f(max(temps)) if temps and 14 in clock else None)
+        daily["temperature_2m_min"].append(_f(min(temps)) if temps and 6 in clock else None)
         daily["snowfall_sum"].append(round(total, 2))
         daily["precipitation_probability_max"].append(max((chance[t] for t in ts if t in chance), default=None))
         daily["wind_speed_10m_max"].append(_mph(max((wind[t] for t in ts if t in wind), default=None)))
