@@ -510,7 +510,6 @@
     if (reduceMotion) return;
     var gait = gaits[kind === "cub" ? "bear" : kind];
     var side = walker.querySelector(".critter-svg");
-    var paint = window.alpineWildlife?.walker(walker, kind, leftward, stampPaw);
     var stride = gait.stride * (running ? 1.34 : kind === "cub" ? 1.13 : 1);
     var stance = running ? .44 : gait.stance;
     var groups = Array.from(side.querySelectorAll("[data-gait-x]"));
@@ -553,7 +552,7 @@
       }
       requestAnimationFrame(pose);
       if (document.hidden || now - lastFrame < 16) return;
-      if (!paint && walker.classList.contains("is-looking") && !walker.classList.contains("petted")) return;
+      if (walker.classList.contains("is-looking") && !walker.classList.contains("petted")) return;
       lastFrame = now;  // also throttles the checks below while the animal is off screen
       var rect = walker.getBoundingClientRect();
       var bounds = hero.getBoundingClientRect();
@@ -562,7 +561,6 @@
       if (width === undefined || Math.abs(width - rect.width) > .2) { origin = rect.left; width = rect.width; }
       if (rect.right <= bounds.left || rect.left >= bounds.right || bounds.bottom <= 0 || bounds.top >= window.innerHeight) return;
       slowAtChalet(rect.left - bounds.left + rect.width / 2);
-      if (paint && paint(rect, bounds, Math.abs(rect.left - origin), now)) return;
       if (walker.classList.contains("is-looking")) return;
       var traveled = Math.abs((rect.left - origin) / ratio);
       legs.forEach(function (leg) {
@@ -619,9 +617,33 @@
   body.classList.toggle("is-valentine", localDate.month === "02" && Math.abs(Number(localDate.day) - 14) <= 2);
   body.classList.toggle("is-march", localDate.month === "03");
 
+  // Light a photograph-like full moon from the side the sun is on tonight.
+  var moonPicture = new Image();
+  function shadeMoon(canvas, phase) {
+    var size = canvas.width = canvas.height = canvas.className === "moon-icon" ? 48 : 240;
+    var c = canvas.getContext("2d");
+    c.imageSmoothingQuality = "high";
+    c.drawImage(moonPicture, 0, 0, size, size);
+    var image = c.getImageData(0, 0, size, size), pixels = image.data;
+    var sunX = Math.sin(phase * Math.PI / 180), sunZ = -Math.cos(phase * Math.PI / 180);
+    for (var i = 0; i < pixels.length; i += 4) {
+      var x = (i / 4 % size + .5) / size * 2 - 1, y = (Math.floor(i / 4 / size) + .5) / size * 2 - 1;
+      var light = x * sunX + Math.sqrt(Math.max(0, 1 - x * x - y * y)) * sunZ;
+      var lit = Math.max(0, Math.min(1, (light + .03) / .2));
+      lit = lit * lit * (3 - 2 * lit);
+      // The unlit part still glows faintly with light reflected from the Earth.
+      pixels[i] *= .20 + .80 * lit;
+      pixels[i + 1] *= .25 + .75 * lit;
+      pixels[i + 2] *= .36 + .64 * lit;
+      pixels[i + 3] *= .34 + .66 * lit;
+    }
+    c.putImageData(image, 0, 0);
+  }
+
   // Principal lunar longitude terms give an approximate phase without a network request.
   function updateMoon() {
     if (!body.classList.contains("night")) return;
+    if (!moonPicture.src) moonPicture.src = document.querySelector(".moon").dataset.picture;
     var days = (Date.now() - Date.UTC(2000, 0, 1, 12)) / 86400000;
     var elongation = 297.8502 + 12.19074912 * days;
     var solarAnomaly = 357.5291 + .98560028 * days;
@@ -633,12 +655,6 @@
       - 2.101 * sind(solarAnomaly) - .114 * sind(2 * latitudeArgument) - .020 * sind(2 * solarAnomaly);
     var phase = ((angle % 360) + 360) % 360;
     var cosine = Math.cos(phase * Math.PI / 180);
-    var waxing = phase < 180;
-    var radius = Math.abs(cosine) * 30;
-    var innerSweep = Number(waxing ? cosine < 0 : cosine > 0);
-    var terminator = radius < .01 ? "L36 6" : "A" + radius + " 30 0 0 " + innerSweep + " 36 6";
-    var moon = document.querySelector(".moon-light");
-    if (moon) moon.setAttribute("d", "M36 6 A30 30 0 0 " + Number(waxing) + " 36 66 " + terminator + "Z");
     var phaseName = phase <= 8 || phase >= 352 ? "New moon"
       : Math.abs(phase - 90) <= 8 ? "First quarter"
       : Math.abs(phase - 180) <= 8 ? "Full moon"
@@ -648,9 +664,14 @@
       : phase < 270 ? "Waning gibbous" : "Waning crescent";
     var moonCaption = document.querySelector(".moon-caption");
     if (moonCaption) {
-      moonCaption.textContent = phaseName + " · " + Math.round((1 - cosine) * 50) + "% lit";
+      var small = document.createElement("canvas");
+      small.className = "moon-icon";
+      moonCaption.replaceChildren(small, phaseName + " · " + Math.round((1 - cosine) * 50) + "% lit");
       moonCaption.hidden = false;
     }
+    moonPicture.decode().then(function () {
+      document.querySelectorAll(".moon canvas, .moon-icon").forEach(function (canvas) { shadeMoon(canvas, phase); });
+    }).catch(function () {});
   }
   updateMoon();
 
@@ -1266,7 +1287,6 @@
 
   function showBubble(host, line, duration, container, family) {
     if (dismissActiveBubble) dismissActiveBubble();
-    host.classList.remove("turning-away");
     host.classList.add("is-looking");
     var b = document.createElement("span");
     b.className = family ? "bubble family-bubble" : "bubble";
@@ -1279,10 +1299,6 @@
       clearTimeout(timer);
       b.remove();
       host.classList.remove("is-looking");
-      if (host.classList.contains("painted") && !reduceMotion) {
-        host.classList.add("turning-away");
-        setTimeout(function () { host.classList.remove("turning-away"); }, 350);
-      }
       if (dismissActiveBubble === dismissBubble) dismissActiveBubble = null;
     }
 
@@ -1334,7 +1350,7 @@
     return duration;
   };
 
-  // one animal walking across the skyline
+  // A simple drawn animal, for browsers that can't show the painted ones.
   var walker = function (kind, drawingKind, dir, dur, delay, extraClass) {
     var el = document.createElement("button");
     el.type = "button";
@@ -1347,7 +1363,7 @@
     });
     el.addEventListener("animationend", function (e) { if (e.target === el) el.remove(); });
     hero.appendChild(el);
-    var speed = (window.alpineWildlife?.speed(kind) || gaits[drawingKind].speed) * el.offsetWidth * (extraClass === "zoomie" ? 2.25 : 1);
+    var speed = gaits[drawingKind].speed * el.offsetWidth * (extraClass === "zoomie" ? 2.25 : 1);
     var duration = dur || ((hero.clientWidth + 260) / speed);
     // Start at the visible edge even on narrow screens.
     el.style.animationDelay = (delay - Math.max(0, 130 - el.offsetWidth / 2) / ((hero.clientWidth + 260) / duration)) + "s";
@@ -1371,7 +1387,7 @@
     if (kind === "deer") walker("fawn", "fawn", dir, duration, 1.3);
   };
 
-  // Preserve the original walkers if the optional artwork module is unavailable.
+  // The painted animals, unless their module is unavailable.
   var chalet = window.chaletAnimals?.({hero, walker, petAndTalk, drawing, stampPaw, rand, pick});
   if (chalet) trot = chalet.herd;
 
@@ -1409,15 +1425,19 @@
     var inset = wrap.offsetWidth / 2 + 4;
     var center = Math.max(inset, Math.min(card.clientWidth - inset, card.clientWidth * parseFloat(left) / 100));
     wrap.style.left = center + "px";
-    var hideAt = performance.now() + rand(5500, 8500);
+    var hideAt = performance.now() + rand(7000, 10000);
     p.addEventListener("click", function () {
       var readingTime = petAndTalk(wrap, kind);
       hideAt = Math.max(hideAt, performance.now() + readingTime + 250);
     });
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
-        wrap.classList.add("up");
-        mask.inert = false;
+        // Eyes first, for a look around, then all the way up.
+        wrap.classList.add("peering");
+        setTimeout(function () {
+          wrap.classList.replace("peering", "up");
+          mask.inert = false;
+        }, reduceMotion ? 0 : 1150);
       });
     });
     function lowerPeek() {
@@ -1428,7 +1448,7 @@
       }
       wrap.classList.remove("up");
       mask.inert = true;
-      setTimeout(function () { wrap.remove(); }, 800);
+      setTimeout(function () { wrap.remove(); }, 950);
     }
     setTimeout(lowerPeek, hideAt - performance.now());
     return true;
@@ -1452,9 +1472,8 @@
           burst.appendChild(flake);
         }
         hero.appendChild(burst);
-        Promise.resolve(window.alpineWildlife?.load()).then(function () {
-          walker("dog", "dog", Math.random() < .5 ? "left" : "right", null, 0, "zoomie");
-        });
+        if (chalet) chalet.herd("dog", { zoomie: true });
+        else walker("dog", "dog", Math.random() < .5 ? "left" : "right", null, 0, "zoomie");
         storageSet("snow-report:powder-party", ymd);
         setTimeout(function () { burst.remove(); }, 2000);
       }, 600);

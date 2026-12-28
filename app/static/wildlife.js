@@ -1,418 +1,336 @@
-// Source coordinates belong to the 1254px profile sheet. Motion is measured
-// from the host's CSS travel, keeping the planted feet still as it slows.
+// The painted animals. Each painting is split into a body, far legs and tail, laid over a
+// skeleton (hip-knee-hock-paw and shoulder-elbow-wrist-paw) and walked with planted feet.
+// Coordinates are pixels on the original 1254px sheet of paintings; every animal faces right.
 (() => {
   "use strict";
-  const species = ['dog', 'fox', 'bear', 'moose', 'deer', 'buck', 'fawn', 'mountain-lion', 'retrievers']
-  const tau = 2 * Math.PI
-  const profiles = new Image()
-  const profileSheet = new URL('alpine/profiles.webp', document.currentScript.src)
-  // Only the dog and the retrievers walk from this 620 KB sheet. Fetch it on their first visit.
-  function load() {
-    if (!profiles.src) profiles.src = profileSheet
-    return profiles.decode().catch(() => {})
-  }
-  const faces = new Image()
-  faces.src = new URL('alpine/portraits.webp', document.currentScript.src)
-  // Each profile has its own belly contour, hind and front leg outlines,
-  // along with ground height, reach, stance fraction and cadence.
-  // [left, top, right, ground, belly, hind mask, fore mask,
-  //  relative height, stride length, fraction on ground, cycles/second]
-  const rigs = [
-    [0, 29, 403, 362, [60, 243, 153, 256, 235, 285, 318, 267],
-      [66, 215, 154, 215, 138, 262, 98, 324, 99, 336, 116, 352, 113, 362, 59, 362],
-      [232, 221, 284, 221, 290, 322, 311, 346, 311, 362, 248, 362], .171, 152, .63, 1.03
-    ],
-    [411, 49, 827, 352, [529, 280, 626, 233, 679, 244, 741, 224],
-      [548, 208, 626, 208, 609, 243, 558, 291, 562, 322, 578, 352, 535, 352, 541, 286, 560, 250],
-      [676, 207, 706, 207, 708, 318, 722, 352, 683, 352], .111, 153, .56, 1.55
-    ],
-    [838, 62, 1254, 357, [848, 233, 954, 270, 1020, 276, 1140, 236],
-      [847, 216, 945, 216, 908, 314, 939, 357, 842, 357],
-      [1009, 209, 1093, 209, 1080, 317, 1116, 357, 1033, 357], .225, 120, .72, .84
-    ],
-    [0, 415, 413, 821, [25, 616, 112, 651, 190, 667, 260, 645],
-      [38, 592, 122, 592, 49, 718, 44, 790, 65, 821, 18, 821, 25, 702],
-      [187, 597, 225, 597, 218, 789, 240, 821, 191, 821], .342, 174, .69, .78
-    ],
-    [453, 446, 818, 816, [491, 628, 568, 645, 648, 672, 704, 666],
-      [488, 603, 583, 603, 494, 714, 494, 792, 516, 816, 480, 816, 474, 705, 506, 669],
-      [645, 613, 681, 613, 673, 779, 694, 817, 653, 817], .229, 150, .61, 1.08
-    ],
-    [866, 416, 1246, 819, [902, 630, 976, 652, 1052, 676, 1111, 663],
-      [901, 600, 989, 600, 917, 714, 915, 790, 932, 820, 884, 820, 885, 695, 911, 662],
-      [1050, 610, 1085, 610, 1088, 787, 1109, 819, 1068, 819], .273, 158, .64, .98
-    ],
-    [50, 855, 351, 1213, [67, 1041, 153, 1049, 207, 1062, 255, 1044],
-      [78, 1018, 161, 1018, 86, 1111, 90, 1188, 104, 1213, 66, 1213, 65, 1100, 89, 1069],
-      [204, 1018, 234, 1018, 237, 1184, 253, 1214, 222, 1214], .143, 136, .56, 1.6
-    ],
-    [321, 875, 825, 1185, [471, 1087, 568, 1081, 673, 1086, 727, 1070],
-      [490, 1003, 581, 1003, 562, 1060, 507, 1126, 506, 1157, 525, 1171, 525, 1185, 474, 1185, 471, 1117, 493, 1082],
-      [670, 1004, 706, 1004, 712, 1153, 733, 1170, 733, 1185, 672, 1185], .175, 267, .5, 1.55
-    ],
-    [826, 887, 1254, 1185, [929, 1094, 1030, 1086, 1100, 1109, 1169, 1090],
-      [951, 1030, 1041, 1030, 952, 1136, 951, 1163, 967, 1185, 924, 1185, 934, 1120],
-      [1098, 1040, 1140, 1040, 1143, 1153, 1166, 1185, 1114, 1185], .157, 149, .61, 1.15
-    ]
-  ]
+  const source = new URL(document.currentScript.src);
+  const asset = path => new URL('alpine/' + path + source.search, source).href;
+  // box: left, top, right, ground. hind/fore: near-leg outlines. hj/fj: joints. neck: pivot, direction, length.
+  // S: reach against leg length. D: share of a step the foot is down. flex: how far feet fold. parts: where each layer is.
+  const rigs = {
+    "dog": {"box":[0,29,403,362],"hind":[66,215,154,215,138,262,98,324,99,336,116,352,113,364,59,364],"fore":[232,221,284,221,290,322,311,346,311,364,248,364],"hj":[105,200,118,258,84,314,90,346,108,360],"fj":[280,195,256,257,278,322,285,348,304,360],"neck":[272,185,0.45,-0.9,70],"base":[75,178],"limb":24,"S":0.72,"D":0.63,"flex":[22,58],"nod":1.6,"sway":0.1,"parts":[[0,0,-6,23,415,345],[417,0,59,220,94,145],[417,147,231,226,83,140],[513,0,0,151,88,195]],"size":[601,345],"crown":[316,60,106],"pace":1.0,"wide":96},
+    "fox": {"box":[411,49,827,352],"hind":[548,208,626,208,609,243,558,291,562,322,578,340,580,354,535,354,541,286,560,250],"fore":[676,207,706,207,708,318,722,340,722,354,683,354],"hj":[585,188,604,246,551,286,551,336,572,350],"fj":[714,186,693,234,701,294,705,334,722,350],"neck":[722,180,0.6,-0.8,70],"base":[572,178],"limb":13,"S":0.8,"D":0.6,"flex":[24,62],"nod":1.3,"sway":0.09,"parts":[[0,0,405,43,428,315],[430,0,536,213,88,140],[430,142,675,212,50,142],[520,0,405,143,182,210]],"size":[702,315],"crown":[770,101,68],"pace":1.2,"wide":90},
+    "bear": {"box":[838,62,1254,357],"hind":[847,216,945,216,908,314,939,345,939,359,842,359],"fore":[1009,209,1093,209,1080,317,1116,345,1116,359,1033,359],"hj":[888,165,926,256,868,326,902,349,930,354],"fj":[1064,160,1028,257,1062,326,1086,349,1110,354],"neck":[1115,165,1,-0.1,80],"base":null,"limb":44,"S":0.6,"D":0.68,"flex":[16,44],"nod":2.2,"sway":0,"plant":1,"parts":[[0,0,832,56,428,307],[430,0,843,221,101,138],[430,140,1009,214,110,145]],"size":[540,307],"crown":[1161,100,99],"pace":0.78,"wide":126},
+    "moose": {"box":[0,415,413,821],"hind":[38,592,122,592,112,655,88,682,62,712,48,742,44,790,65,810,65,823,18,823,25,702],"fore":[187,597,225,597,218,789,240,810,240,823,191,823],"hj":[80,570,103,650,36,702,32,794,48,816],"fj":[240,575,208,645,210,716,206,794,224,816],"neck":[250,570,0.95,-0.3,90],"base":null,"limb":17,"S":0.68,"D":0.66,"flex":[24,60],"nod":2.4,"sway":0,"parts":[[0,0,-6,409,425,418],[427,0,19,597,103,225],[532,0,186,602,56,220]],"size":[588,418],"crown":[313,516,64],"pace":0.66,"wide":172},
+    "deer": {"box":[453,446,818,816],"hind":[488,603,583,603,574,655,553,680,530,700,506,718,496,742,494,792,516,808,516,818,480,818,474,705,506,669],"fore":[645,613,681,613,673,779,694,806,694,818,653,818],"hj":[508,590,550,667,487,701,485,793,501,812],"fj":[692,600,658,664,665,736,666,796,682,812],"neck":[708,600,0.6,-0.8,90],"base":null,"still":[494,662],"limb":16,"S":0.68,"D":0.62,"flex":[26,66],"nod":2.6,"sway":0,"parts":[[0,0,447,440,377,382],[379,0,473,608,110,210],[491,0,644,618,52,200]],"size":[543,382],"crown":[747,504,58],"pace":0.88,"wide":122},
+    "buck": {"box":[866,416,1246,819],"hind":[901,600,989,600,987,654,966,679,943,699,922,716,916,740,915,790,932,808,932,821,884,821,885,695,911,662],"fore":[1050,610,1085,610,1088,787,1109,808,1109,821,1068,821],"hj":[920,590,962,667,897,702,896,796,914,814],"fj":[1104,600,1070,664,1076,732,1077,798,1094,814],"neck":[1120,600,0.6,-0.8,90],"base":null,"still":[906,661],"limb":16,"S":0.68,"D":0.63,"flex":[26,66],"nod":2.3,"sway":0,"parts":[[0,0,860,410,392,415],[394,0,884,605,106,215],[502,0,1049,615,62,205]],"size":[564,415],"crown":[1153,516,56],"pace":0.82,"wide":130},
+    "fawn": {"box":[50,855,351,1213],"hind":[78,1018,161,1018,154,1060,131,1084,108,1103,92,1122,88,1140,90,1188,104,1203,104,1215,66,1215,65,1100,89,1069],"fore":[204,1018,234,1018,237,1184,253,1203,253,1215,222,1215],"hj":[106,1000,141,1064,76,1099,75,1189,90,1208],"fj":[253,1004,221,1060,230,1130,229,1190,242,1208],"neck":[258,1000,0.6,-0.8,80],"base":null,"still":[90,1067],"limb":15,"S":0.7,"D":0.6,"flex":[28,70],"nod":3,"sway":0,"parts":[[0,0,44,849,313,370],[315,0,64,1023,97,193],[414,0,203,1023,52,192]],"size":[466,370],"crown":[286,920,55],"pace":1.2,"wide":84},
+    "mountain-lion": {"box":[321,875,825,1185],"hind":[490,1003,581,1003,562,1060,507,1126,506,1157,525,1171,525,1187,474,1187,471,1117,493,1082],"fore":[670,1004,706,1004,712,1153,733,1170,733,1187,672,1187],"hj":[527,1005,548,1078,487,1120,491,1168,512,1181],"fj":[716,1000,688,1070,692,1146,698,1170,720,1181],"neck":[715,985,0.8,-0.6,80],"base":[508,965],"limb":22,"S":0.8,"D":0.66,"flex":[22,54],"nod":1.6,"sway":0.1,"parts":[[0,0,315,869,516,322],[518,0,470,1008,110,179],[630,0,668,1009,67,178],[699,0,324,948,200,230]],"size":[899,322],"crown":[776,924,62],"pace":0.86,"wide":142},
+    "retriever": {"box":[826,887,1254,1185],"hind":[951,1030,1041,1030,952,1136,951,1163,967,1175,967,1187,924,1187,934,1120],"fore":[1098,1040,1140,1040,1143,1153,1166,1172,1166,1187,1114,1187],"hj":[985,1022,1006,1084,948,1128,944,1170,962,1181],"fj":[1150,1026,1118,1090,1134,1152,1140,1172,1160,1181],"neck":[1128,1005,0.5,-0.85,75],"base":[965,1005],"limb":22,"S":0.74,"D":0.62,"flex":[22,58],"nod":1.8,"sway":0.16,"parts":[[0,0,820,881,440,310],[442,0,926,1035,112,153],[442,155,1097,1045,72,142],[556,0,825,975,157,110]],"size":[713,310],"crown":[1175,920,90],"pace":1.05,"wide":94}
+  };
 
-  function path(points) {
-    const p = new Path2D()
-    for (let i = 0; i < points.length; i += 2) p.lineTo(points[i], points[i + 1])
-    p.closePath()
-    return p
-  }
+  const TAU = Math.PI * 2, SIZE = 720, CELL = 7;
+  const clamp = v => Math.max(0, Math.min(1, v));
+  const ease = v => { v = clamp(v); return v * v * (3 - 2 * v); };
 
-  function cut(points, x, y, w, h) {
-    const image = document.createElement('canvas')
-    image.width = w;
-    image.height = h
-    const c = image.getContext('2d')
-    c.translate(-x, -y);
-    c.clip(path(points));
-    c.drawImage(profiles, 0, 0)
-    return image
-  }
-
-  // Neck hinge, underside of jaw and portrait placement, in original pixels.
-  const heads = [
-    [251, 158, 292, 36, 168], [715, 161, 742, 61, 133],
-    [1112, 198, 1145, 59, 185], [273, 650, 280, 414, 227],
-    [716, 556, 736, 449, 137], [1120, 563, 1145, 417, 184],
-    [252, 968, 273, 861, 134], [729, 982, 744, 884, 124],
-    [1122, 993, 1162, 889, 157]
-  ]
-  const smooth = t => t * t * (3 - 2 * t)
-  const clamp = t => Math.max(0, Math.min(1, t))
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-
-  function prepare(r, i) {
-    const [x, y, right, base, b, hind, front] = r
-    const edge = [x, y, right, y, right, b[7], b[6], b[7], b[4], b[5], b[2], b[3], b[0], b[1]]
-    if (i === 1) edge.push(526, 294, 464, 346, x, 346)
-    if (i === 7) {
-      // The tail passes behind both legs. Keep the flank rounded even at full extension.
-      edge.splice(4, edge.length - 4, right, 1060, 741, 1060, 716, 1075,
-        691, 1071, 662, 1078, 584, 1075, 558, 1063, 535, 1062, 509, 1052,
-        489, 1031, 487, 997, 507, 950, 506, y)
-      r.tail = cut([324,1107, 395,1094, 440,1016, 480,957, 527,945, 515,977,
-        492,1012, 476,1078, 450,1134, 386,1180, 324,1175], x, y, right - x, base - y)
+  // Distance from a point to an outline; negative inside.
+  function outside(points, x, y) {
+    let best = 1e9, inside = false;
+    for (let i = 0, j = points.length - 2; i < points.length; j = i, i += 2) {
+      const ax = points[j], ay = points[j + 1], bx = points[i], by = points[i + 1], dx = bx - ax, dy = by - ay;
+      const u = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1));
+      best = Math.min(best, Math.hypot(x - ax - dx * u, y - ay - dy * u));
+      if (ay > y !== by > y && x < (bx - ax) * (y - ay) / (by - ay) + ax) inside = !inside;
     }
-    if (i === 0) edge.push(53, 334, 0, 339)
-    if (i === 8) edge.push(826, 1076)
-    r.body = cut(edge, x, y, right - x, base - y)
-    // Keep the shoulder intact as the nose arcs back toward the chest.
-    const [hinge, jaw] = heads[i]
-    const seam = [hinge - 12, y, hinge, jaw - 48, hinge + 36, jaw - 9, right, jaw + 12]
-    if (i === 3 || i === 5) seam.splice(0, 2, hinge - 100, y, hinge - 100, jaw - (i === 3 ? 140 : 112), hinge, jaw - (i === 3 ? 128 : 101))
-    r.head = cut([...seam, right, y], x, y, right - x, base - y)
-    const torso = r.body.getContext('2d')
-    torso.globalCompositeOperation = 'destination-out'
-    torso.fill(path([...seam, right, y]))
-    r.legs = [hind, front].map(points => {
-      const start = points[1],
-        left = Math.min(...points.filter((_, j) => !(j % 2))) - 2
-      const width = Math.max(...points.filter((_, j) => !(j % 2))) - left + 2
-      return {
-        image: cut(points, left, start, width, base - start),
-        left,
-        start,
-        width,
-        length: base - start
+    return inside ? -best : best;
+  }
+
+  // Share a point between the thigh, shin, foot and toes, softly across each joint.
+  function boneShares(j, x, y, limb) {
+    const bones = [];
+    let total = 0;
+    for (let i = 0; i < 4; i++) {
+      const ax = j[2 * i], ay = j[2 * i + 1], dx = j[2 * i + 2] - ax, dy = j[2 * i + 3] - ay, len = Math.hypot(dx, dy);
+      const u = clamp(((x - ax) * dx + (y - ay) * dy) / (len * len));
+      bones.push({ x: ax + dx * u, y: ay + dy * u, along: total + u * len, end: total += len, len, gap: Math.hypot(x - ax - dx * u, y - ay - dy * u) });
+    }
+    const near = Math.min(...bones.map(b => b.gap)), out = [0, 0, 0, 0];
+    let sum = 0;
+    // Skin far from any one bone, such as the back of a thigh, is shared by several.
+    for (const from of bones) {
+      const pull = Math.exp((near - from.gap) / (3 + near * .22));
+      const pass = [1, 0, 0, 0, 0];
+      for (let i = 0; i < 3; i++) {
+        const soft = .38 * Math.min(bones[i].len, bones[i + 1].len) + 2;
+        pass[i + 1] = ease((from.along - bones[i].end + soft) / (2 * soft));
       }
-    })
+      for (let i = 0; i < 4; i++) out[i] += pull * Math.max(0, pass[i] - pass[i + 1]);
+      sum += pull;
+    }
+    // [bone, share, nearest point on the bone, how fully it turns]. The limb itself turns
+    // with its bone; loose skin farther out mostly just follows along.
+    return out.map((v, i) => [i, v / sum, bones[i].x, bones[i].y,
+      i < 2 ? 1 - .75 * ease((bones[i].gap - limb) / 26) : 1]).filter(b => b[1] > .003);
   }
 
-  function drawLeg(a, front, far, cycle, bob) {
-    const {
-      i,
-      c
-    } = a, r = rigs[i], leg = r.legs[front]
-    const {
-      image,
-      start,
-      length,
-      left,
-      width
-    } = leg
-    const phase = (cycle + far * (i === 7 ? .18 : .5) + front * (i === 7 ? .59 : i === 1 ? .58 : .74)) % 1
-    const stance = r[9],
-      swing = Math.max(0, (phase - stance) / (1 - stance))
-    const lift = Math.sin(Math.PI * swing) ** 2 * (1 - a.rest)
-    const travel = r[8] * (stance / 2 - phase + smooth(swing)) * (1 - a.rest)
-      + (far ? -1 : 1) * (front ? 1 : -1) * a.rest * length * .075
-    const up = lift * length * (i === 2 ? .13 : i === 7 ? .245 : .205)
-    const finger = front + far * 2
-    const foot = left + width * (front ? .58 : .39)
-    if (a.rest < .1 && phase < stance && a.touch[finger] === false) a.track(foot + travel, far)
-    a.touch[finger] = phase < stance
-    c.save()
-    if (far) c.filter = 'brightness(65%)'
-    // Elbows fold back, knees reach forward. The heel leads the toe off
-    // the snow, then the paw stretches forward just before contact.
-    const bend = (i === 7 && !front ? Math.max(0, -travel) * .10 : 0) + (front ? -1 : 1) * length * lift * (i === 7 ? .125 : .13)
-    const heel = length * lift * (.19 - .33 * swing)
-    const nodes = [
-      [0, 0, bob],
-      [.35, travel * .31 + bend, bob * .7 - up * .23],
-      [.68, travel * (i === 7 && !front ? .61 : .72) - heel, bob * .32 - up * .76],
-      [.88, travel, -up],
-      [1, travel + heel * .34, -up]
-    ]
-    for (let n = 0; n < nodes.length - 1; n++) {
-      const [u, dx, dy] = nodes[n], [v, ex, ey] = nodes[n + 1]
-      const h = (v - u) * length
-      c.save()
-      c.translate(left + dx, start + u * length + dy - far * 3)
-      c.transform(1, 0, (ex - dx) / h, 1 + (ey - dy) / h, 0, 0)
-      c.drawImage(image, 0, u * length, width, h + 1, 0, 0, width, h + 1)
-      c.restore()
-    }
-    c.restore()
-  }
-
-  function drawAnimal(a, distance) {
-    const {
-      i,
-      j,
-      c
-    } = a, r = rigs[i]
-    const [left, top, right, base] = r
-    const cycle = distance / r[8] + j * .37
-    const step = cycle * tau
-    const motion = 1 - a.rest
-    const bob = Math.sin(step * (i === 7 ? 1 : 2) - .6) * (base - top)
-      * (i === 7 ? .024 : i === 2 ? .007 : .012) * motion + a.breath
-    const pitch = Math.sin(step + .5) * (i === 7 ? .052 : .018) * motion
-    const [hinge, jaw] = heads[i]
-    const neckY = bob + pitch * (hinge - (left + right) * .5)
-    const yaw = a.turn * Math.PI / 2
-    const reveal = smooth(clamp((a.turn - .21) / .36))
-    const profile = 1 - smooth(clamp((a.turn - .38) / .28))
-    a.look.style.opacity = reveal
-    a.look.style.transform = 'translate(' + (Math.cos(yaw) * 26) + '%,' +
-      (neckY / heads[i][4] * 100 - Math.sin(2*yaw) * 5) + '%) perspective(140px) rotateY(' +
-      (76 * (1 - a.turn)) + 'deg) rotate(' + a.tilt + 'deg)'
-    if (document.body.classList.contains('is-december')) {
-      a.cap.style.opacity = 1 - reveal
-      a.cap.style.top = (504 + crowns[i][1] - base + neckY) / 546 * 100 + '%'
-      a.cap.style.left = (320 + hinge + (crowns[i][0] - hinge) * Math.cos(yaw) - (left + right) / 2) / 640 * 100 + '%'
-    }
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.clearRect(0, 0, 640, 546)
-    c.translate(320 - (left + right) / 2, 504 - base)
-    const center = (left + right) * .5
-    const shade = c.createRadialGradient(center, base, 0, center, base, 198)
-    shade.addColorStop(0, '#24305a88');
-    shade.addColorStop(1, '#24305a00')
-    c.save();
-    c.translate(0, base * .91);
-    c.scale(1, .09)
-    c.fillStyle = shade;
-    c.fillRect(center - 202, base - 200, 404, 400);
-    c.restore()
-    const offset = front => bob + pitch * (r.legs[front].left + r.legs[front].width / 2 - center)
-    if (r.tail) {
-      c.save()
-      c.translate(502, 973 + bob + pitch * (502 - center))
-      c.rotate(.18 + motion * (.25 + .13 * Math.sin(step - .6)) + a.wag)
-      c.drawImage(r.tail, left - 502, top - 973)
-      c.restore()
-    }
-    for (const front of [0, 1]) drawLeg(a, front, 1, cycle, offset(front))
-    c.save()
-    c.transform(1, pitch, 0, 1, 0, -center * pitch)
-    const tail = [60, 536, 0, 0, 0, 0, 0, 0, 945][i]
-    if (tail) {
-      // Each section of the tail follows the previous one with a lag.
-      const count = 4
-      const slice = (tail - left) / count
-      let dy = 0
-      for (let n = 0; n < count; n++) {
-        const slope = a.wag + Math.sin(step * .55 - n * .32) * .10 * motion
-        c.save()
-        c.translate(tail - slice * n, top + bob + dy)
-        c.transform(1, slope, 0, 1, 0, 0)
-        const sx = Math.max(0, tail - left - slice * (n + 1))
-        c.drawImage(r.body, sx, 0, slice + .6, base - top, -slice, 0, slice + .6, base - top)
-        c.restore()
-        dy -= slope * slice
+  function build(rig) {
+    const legs = [rig.hind, rig.fore].map((outline, n) => {
+      let top = 1e9;
+      for (let i = 1; i < outline.length; i += 2) top = Math.min(top, outline[i]);
+      const joints = n ? rig.fj : rig.hj;
+      // Haunch and shoulder skin follows the leg gradually, and fully only below this height.
+      return { outline, edge: top + 2, top: top - (n ? 16 : 14), free: joints[3] + (n ? .42 : .72) * (joints[5] - joints[3]), joints };
+    });
+    const [nx, ny, dx, dy, reach] = rig.neck, norm = Math.hypot(dx, dy);
+    rig.meshes = rig.parts.map(([ax, ay, sx, sy, w, h], part) => {
+      const cols = Math.ceil(w / CELL), rows = Math.ceil(h / CELL), points = [], uv = [], index = [];
+      for (let r = 0; r <= rows; r++) for (let c = 0; c <= cols; c++) {
+        const lx = w * c / cols, ly = h * r / rows, x = sx + lx, y = sy + ly;
+        uv.push((ax + lx) / rig.size[0], (ay + ly) / rig.size[1]);
+        const point = { x, y, head: 0, tail: 0, legs: [] };
+        if (part === 0) {
+          point.head = ease(((x - nx) * dx + (y - ny) * dy) / norm / reach);
+          legs.forEach((leg, n) => {
+            const down = ease((y - leg.top) / (leg.free - leg.top));
+            const still = !n && rig.still && y < rig.still[1] ? ease((x - rig.still[0]) / 9) : 1;   // a hanging tail
+            const share = still * down * (1 - ease((outside(leg.outline, x, Math.max(y, leg.edge)) - 14 * ease((y - leg.free) / 24)) / 18));
+            if (share > .002) point.legs.push([n, share, boneShares(leg.joints, x, y, rig.limb)]);
+          });
+          const total = point.legs.reduce((s, l) => s + l[1], 0);
+          if (total > 1) point.legs.forEach(l => { l[1] /= total; });
+        } else if (part < 3) {
+          const leg = legs[part - 1];
+          point.legs.push([part - 1, ease((y - leg.top - 12) / (leg.free - leg.top)), boneShares(leg.joints, x, y, rig.limb)]);
+        }
+        else point.tail = Math.hypot(x - rig.base[0], y - rig.base[1]) / 100;
+        points.push(point);
+        if (r < rows && c < cols) {
+          const a = r * (cols + 1) + c, b = a + cols + 1;
+          index.push(a, a + 1, b, b, a + 1, b + 1);
+        }
       }
-      c.drawImage(r.body, tail - left, 0, right - tail, base - top, tail, top + bob, right - tail, base -
-        top)
-    } else c.drawImage(r.body, left, top + bob)
-    c.restore()
-    if (profile > 0) {
-      c.save()
-      c.globalAlpha = profile
-      c.translate(hinge, jaw + neckY)
-      c.rotate(-Math.sin(yaw * 2) * .13)
-      c.scale(.21 + .79 * Math.cos(yaw), 1)
-      c.drawImage(r.head, left - hinge, top - jaw)
-      c.restore()
-    }
-    for (const front of [0, 1]) drawLeg(a, front, 0, cycle, offset(front))
-
+      return { points, uv: new Float32Array(uv), index: new Uint16Array(index), xy: new Float32Array(points.length * 2) };
+    });
+    rig.reach = rig.S * (rig.box[3] - rig.hj[1]);   // how far a planted foot travels under the body
   }
 
-  function indexOf(kind) {
-    return species.indexOf(kind === 'cub' ? 'bear' : kind)
+  const turn = (x, y, a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
+
+  /* One leg at one moment of the walk. The toes stay planted while the body passes over
+     them, the heel peels up, then the foot folds, swings through and reaches forward. */
+  function poseLeg(rig, fore, phase, body, D) {
+    const j = fore ? rig.fj : rig.hj, floor = rig.box[3];
+    const at = i => [j[2 * i], j[2 * i + 1]];
+    const length = floor - j[1], swing = Math.max(0, (phase - D) / (1 - D));
+    const ahead = swing ? -.5 + ease(swing * .96 + .04 * swing) : .5 - phase / D;
+    const x = ahead * rig.reach, slope = -Math.atan2(x, length);
+    const lift = swing ? Math.pow(Math.sin(Math.PI * Math.pow(swing, .8)), 1.3) * length * (fore ? .105 : .085) : 0;
+    const fold = swing ? Math.sin(Math.PI * Math.pow(swing, .62)) ** 1.2 : 0;
+    const peel = swing ? (1 - ease(swing / .8)) + .35 * fold : ease((phase / D - .72) / .28);
+    const land = swing ? -.10 * ease((swing - .75) / .25) : -.10 * (1 - ease(phase / D / .1));
+    const toeTurn = peel * (rig.plant ? .55 : .62) + land;
+    const foot = rig.plant && !fore
+      ? peel * .62 + fold * rig.flex[0] / 57.3
+      : slope * (fore ? .95 : 1.1) + peel * (fore ? .10 : .20) + fold * rig.flex[fore] / 57.3;
+    const toe = [j[8] + x, j[9] - lift];
+    const rel = (a, b, angle) => turn(at(a)[0] - at(b)[0], at(a)[1] - at(b)[1], angle);
+    let r = rel(3, 4, toeTurn);
+    const paw = [toe[0] + r[0], toe[1] + r[1]];
+    r = rel(2, 3, foot);
+    const ankle = [paw[0] + r[0], paw[1] + r[1]];
+    const hip = body(j[0], j[1]);
+    hip[0] += x * (fore ? .18 : .12);
+    // Solve the knee or elbow from the two bone lengths, bending the way it does at rest.
+    const A = Math.hypot(j[2] - j[0], j[3] - j[1]), B = Math.hypot(j[4] - j[2], j[5] - j[3]);
+    const side = Math.sign((j[4] - j[0]) * (j[3] - j[1]) - (j[5] - j[1]) * (j[2] - j[0]));
+    let dx = ankle[0] - hip[0], dy = ankle[1] - hip[1], d = Math.hypot(dx, dy);
+    const most = (A + B) * .9985;
+    if (d > most) { const k = most / d; ankle[0] = hip[0] + dx * k; ankle[1] = hip[1] + dy * k; dx *= k; dy *= k; d = most; }
+    const u = (A * A - B * B + d * d) / (2 * d), v = Math.sqrt(Math.max(0, A * A - u * u)) * side;
+    const knee = [hip[0] + (dx * u + dy * v) / d, hip[1] + (dy * u - dx * v) / d];
+    const joints = [hip, knee, ankle, paw, [paw[0] + rel(4, 3, toeTurn)[0], paw[1] + rel(4, 3, toeTurn)[1]]];
+    // Each bone as a rotation about its resting joint, then a move to its new one.
+    return joints.slice(0, 4).map((p, i) => {
+      const [ax, ay] = at(i), [bx, by] = at(i + 1), q = joints[i + 1];
+      const a = Math.atan2(q[1] - p[1], q[0] - p[0]) - Math.atan2(by - ay, bx - ax);
+      const c = Math.cos(a), s = Math.sin(a);
+      return [c, s, p[0] - c * ax + s * ay, p[1] - s * ax - c * ay];
+    });
   }
 
-  // Profile crown x, brim y and width in sprite pixels, then portrait
-  // brim y and width as percentages. Leave the antlers visible.
-  const crowns = [
-    [316, 60, 106, 14, 51], [770, 101, 68, 23, 38],
-    [1161, 100, 99, 19, 47], [313, 516, 64, 38, 30],
-    [747, 504, 58, 34, 34], [1153, 516, 56, 39, 31],
-    [286, 920, 55, 30, 35], [776, 924, 62, 16, 43],
-    [1175, 920, 90, 12, 50]
-  ]
+  // When each foot lands within the cycle: near hind, near fore, far hind, far fore.
+  // A walk is an even four beats; a trot moves diagonal pairs together.
+  const BEATS = { walk: [0, .23, .5, .73], trot: [0, .5, .5, 0] };
+  const planted = (rig, gait) => gait === 'trot' ? .47 : rig.D;   // share of the cycle a foot is down
 
-  function hat(parent, x, y, width) {
-    const cap = document.createElement('span')
-    cap.className = 'winter-cap'
-    cap.style.left = x + '%'
-    cap.style.top = y + '%'
-    cap.style.width = width + '%'
-    parent.append(cap)
-    return cap
-  }
-
-  function portrait(host, kind, single = false) {
-    const i = indexOf(kind)
-    if (i < 0) return
-    const art = document.createElement('span')
-    art.className = 'portrait-group'
-    for (let n = 0; n < (i === 8 && !single ? 2 : 1); n++) {
-      const face = document.createElement('span')
-      face.className = 'wild-face'
-      face.style.backgroundPosition = (i % 3 * 50) + '% ' + (Math.floor(i / 3) * 50) + '%'
-      const eyes = document.createElement('span')
-      eyes.className = 'lids'
-      const [height, spacing] = [
-        [28, 23],
-        [40, 18],
-        [34, 23],
-        [58, 17],
-        [44, 25],
-        [51, 23],
-        [39, 23],
-        [31, 23],
-        [22, 26]
-      ][i]
-      eyes.style.top = height + '%'
-      eyes.style.width = spacing + '%'
-      face.append(eyes)
-      hat(face, 50, crowns[i][3], crowns[i][4])
-      art.append(face)
-    }
-    const mount = () => {
-      host.prepend(art)
-      host.classList.add('portrait-ready')
-    }
-    if (faces.naturalWidth) mount()
-    else faces.addEventListener('load', mount, {
-      once: true
-    })
-  }
-
-  function speed(kind) {
-    const r = rigs[indexOf(kind)]
-    return r[8] * r[10] / (kind === 'retrievers' ? 800 : r[2] - r[0])
-  }
-
-  function walker(host, kind, leftward, stamp) {
-    load()
-    const i = indexOf(kind)
-    const r = rigs[i]
-    let actors
-    const count = i === 8 ? 2 : 1
-    const span = count === 2 ? 800 : r[2] - r[0]
-    const height = r[3] - r[1] + (count === 2 ? 58 : 0)
-
-    function mount() {
-      if (!r.body) prepare(r, i)
-      host.classList.add('painted')
-      host.style.aspectRatio = span + '/' + height
-      actors = Array.from({
-        length: count
-      }, (_, j) => {
-        const layer = document.createElement('span')
-        layer.className = 'wild-profile'
-        const shift = count === 2 ? (j ? 0 : span - (r[2] - r[0])) : 0
-        const drop = j ? 58 : 0
-        layer.style.left = (shift - 320 + (r[2] - r[0]) / 2) / span * 100 + '%'
-        layer.style.top = (drop + r[3] - r[1] - 504) / height * 100 + '%'
-        layer.style.width = 640 / span * 100 + '%'
-        const canvas = document.createElement('canvas')
-        canvas.width = 640
-        canvas.height = 546
-        layer.append(canvas)
-        const [cx, cy, brim] = crowns[i]
-        const cap = hat(layer, (320 + cx - (r[0] + r[2]) / 2) / 640 * 100,
-          (504 + cy - r[3]) / 546 * 100, brim / 640 * 100)
-        const look = document.createElement('span')
-        look.className = 'turn-head'
-        const [, , x, y, size] = heads[i]
-        look.style.left = (320 + x - (r[0] + r[2]) / 2 - size / 2) / 640 * 100 + '%'
-        look.style.top = (504 + y - r[3]) / 546 * 100 + '%'
-        look.style.width = size / 640 * 100 + '%'
-        look.style.setProperty('--collar', [56,53,58,74,62,64,57,54,56][i] + '%')
-        portrait(look, kind, true)
-
-        layer.append(look)
-        host.append(layer)
-        return {
-          i,
-          j,
-          shift,
-          cap, look, progress: 0,
-          drop,
-          c: canvas.getContext('2d'),
-          touch: []
+  function place(rig, pose) {
+    const { cycle, gait = 'walk', alert = 0, wag = 0, breath = 0 } = pose, t = cycle * TAU, floor = rig.box[3], high = floor - rig.box[1];
+    const mid = (rig.hj[0] + rig.fj[0]) / 2, half = (rig.fj[0] - rig.hj[0]) / 2;
+    const beats = BEATS[gait], D = planted(rig, gait), amp = high * (gait === 'trot' ? .020 : .010);
+    const beat = (D + 2 * beats[1]) * TAU, rump = amp * Math.cos(2 * t - D * TAU), withers = amp * Math.cos(2 * t - beat);
+    const rise = (rump + withers) / 2, tilt = (withers - rump) / 2 / half, swell = breath * .006;
+    const sink = (x, y) => y + rise + tilt * (x - mid) - swell * Math.max(0, floor - y);
+    const nod = (Math.sin(2 * t - beat + 1) * rig.nod - alert * 7) / 57.3;
+    const nx = rig.neck[0], ny = rig.neck[1], big = pose.young ? .14 : 0;   // cubs have bigger heads
+    const legs = beats.map((lands, n) => poseLeg(rig, n % 2, ((cycle - lands) % 1 + 1) % 1, (x, y) => [x, sink(x, y)], D));
+    // Where the crown of the head is now, for a hat.
+    const [hx, hy, brim] = rig.crown, k = 1 + big, c = k * Math.cos(nod), s = k * Math.sin(nod);
+    rig.hat = [nx + (hx - nx) * c - (hy - ny) * s, sink(hx, ny + (hx - nx) * s + (hy - ny) * c), brim * k, nod];
+    rig.meshes.forEach((mesh, part) => {
+      const { points, xy } = mesh, across = part === 1 ? 14 : part === 2 ? 7 : 0;  // far legs stand slightly ahead
+      for (let i = 0; i < points.length; i++) {
+        const p = points[i];
+        let x = p.x, y = p.y;
+        if (p.head) {
+          const a = nod * p.head, k = 1 + big * p.head, c = k * Math.cos(a), s = k * Math.sin(a), ux = x - nx, uy = y - ny;
+          x = nx + ux * c - uy * s; y = ny + ux * s + uy * c;
+        } else if (part === 3) {
+          const a = (rig.sway * Math.sin(t - p.tail * 1.5) + wag) * Math.min(1.3, p.tail * 1.2);
+          const c = Math.cos(a), s = Math.sin(a), ux = x - rig.base[0], uy = y - rig.base[1];
+          x = rig.base[0] + ux * c - uy * s; y = rig.base[1] + ux * s + uy * c;
         }
-      })
-    }
-    return (rect, bounds, distance, now) => {
-      if (!profiles.naturalWidth || !faces.naturalWidth) return false
-      if (!actors) mount()
-      const scale = rect.width / span
-      const looking = host.classList.contains('is-looking')
-      for (const actor of actors) {
-        const elapsed = Math.min(60, now - (actor.last || now))
-        actor.last = now
-        if (looking !== actor.looking) {
-          actor.looking = looking
-          actor.since = now
+        y = sink(x, y);
+        let ox = x, oy = y;
+        for (let n = 0; n < p.legs.length; n++) {
+          const leg = p.legs[n], set = legs[part ? leg[0] + 2 : leg[0]], bones = leg[2];
+          let lx = 0, ly = 0;
+          for (let b = 0; b < bones.length; b++) {
+            const [bone, part, qx, qy, full] = bones[b], m = set[bone], ux = p.x - qx, uy = p.y - qy;
+            lx += part * (m[0] * qx - m[1] * qy + m[2] + ux + full * (m[0] * ux - m[1] * uy - ux));
+            ly += part * (m[1] * qx + m[0] * qy + m[3] + uy + full * (m[1] * ux + m[0] * uy - uy));
+          }
+          ox += leg[1] * (lx - x); oy += leg[1] * (ly - y);
         }
-        const age = now - actor.since
-        const slow = i === 2 || i === 3
-        if (reduced.matches) actor.progress = Number(looking)
-        else if (!looking || age >= actor.j * 125) {
-          actor.progress = clamp(actor.progress + elapsed / (looking ? (slow ? 630 : 490) : -365))
-        }
-        actor.turn = smooth(actor.progress)
-        actor.rest = smooth(clamp(actor.progress * 1.8))
-        actor.breath = reduced.matches ? 0 : Math.sin(age / 540) * actor.rest * 2.2
-        const angle = i === 0 || i === 8 ? 9 : i === 1 || i === 6 ? 6 : 3
-        actor.tilt = reduced.matches ? 0 : (actor.j ? -1 : 1) * actor.turn *
-          (angle * Math.exp(-(((age - 930 - actor.j * 240) / 410) ** 2)) + actor.breath * .7)
-        actor.track = (foot, far) => {
-          const local = ((leftward ? span - actor.shift - (r[2] - r[0]) : actor.shift) + foot - r[0]) * scale
-          stamp(leftward ? rect.right - local : rect.left + local, rect.bottom - (height - r[3] + r[1] -
-            actor.drop) * scale - (far ? 2 : -1), bounds, kind, leftward)
-        }
-        actor.wag = host.classList.contains('petted') ? Math.sin(now / 87) * (i === 7 ? .08 : .27) : 0
-        drawAnimal(actor, distance / scale)
+        xy[2 * i] = ox + across; xy[2 * i + 1] = oy;
       }
-      return true
+    });
+  }
+
+  // One small WebGL surface draws every animal; each visitor copies its picture from it.
+  let stage;
+  function surface() {
+    if (stage !== undefined) return stage;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = SIZE;
+    const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true });
+    if (!gl) return stage = null;
+    canvas.addEventListener('webglcontextlost', () => { stage = undefined; });
+    const program = gl.createProgram();
+    for (const [type, code] of [
+      [gl.VERTEX_SHADER, 'attribute vec2 p,u;uniform vec4 v;varying vec2 t;varying float h;void main(){t=u;h=p.y;gl_Position=vec4((p-v.xy)*v.zw+vec2(-1.,1.),0.,1.);}'],
+      [gl.FRAGMENT_SHADER, 'precision mediump float;uniform sampler2D s;uniform vec4 k,l;uniform vec2 g;varying vec2 t;varying highp float h;void main(){vec4 c=texture2D(s,t);float d=mix(1.,smoothstep(g.x,g.y,h)*.35+.65,k.a);vec3 r=mix(vec3(dot(c.rgb,vec3(.3,.59,.11))),c.rgb,l.a);gl_FragColor=vec4(r*k.rgb*l.rgb*d,c.a);}'],
+    ]) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, code); gl.compileShader(shader); gl.attachShader(program, shader);
     }
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return stage = null;
+    gl.useProgram(program);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    const at = name => gl.getUniformLocation(program, name);
+    return stage = { canvas, gl, program, view: at('v'), tint: at('k'), light: at('l'), shade: at('g'),
+      p: gl.getAttribLocation(program, 'p'), u: gl.getAttribLocation(program, 'u') };
   }
-  window.alpineWildlife = {
-    load,
-    walker,
-    portrait,
-    speed
+
+  function upload(rig) {
+    const { gl } = stage;
+    rig.texture = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, rig.texture);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, rig.image);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+      [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    for (const mesh of rig.meshes) {
+      mesh.vu = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vu); gl.bufferData(gl.ARRAY_BUFFER, mesh.uv, gl.STATIC_DRAW);
+      mesh.vi = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.vi); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.index, gl.STATIC_DRAW);
+      mesh.vp = gl.createBuffer();
+    }
+    rig.stage = stage;
   }
-})()
+
+  // Room around the painting for a reaching paw, a swaying tail and a lifted head.
+  const PAD = 34;
+  const frame = rig => [rig.box[0] - PAD, rig.box[1] - PAD, rig.box[2] - rig.box[0] + 2 * PAD, rig.box[3] - rig.box[1] + 2 * PAD];
+
+  /** Draw one animal, facing right, into a 2D canvas. light: red, green, blue, colourfulness. */
+  function draw(rig, target, pose, light = [1, 1, 1, 1], shadow = .3) {
+    if (!surface()) return false;
+    if (rig.stage !== stage) upload(rig);
+    place(rig, pose);
+    const { gl, p, u, canvas } = stage, [l, t, w, h] = frame(rig), W = target.width, H = target.height;
+    gl.viewport(0, SIZE - h, w, h);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform4f(stage.view, l, t, 2 / w, -2 / h);
+    gl.uniform4f(stage.light, ...light);
+    gl.bindTexture(gl.TEXTURE_2D, rig.texture);
+    // Tail, then the far legs in shade, then the body and near legs.
+    for (const part of [3, 1, 2, 0]) {
+      const mesh = rig.meshes[part], far = part === 1 || part === 2;
+      if (!mesh) continue;
+      gl.uniform4f(stage.tint, ...(far ? [.70, .70, .77, 1] : [1, 1, 1, 0]));
+      gl.uniform2f(stage.shade, part === 1 ? rig.hj[3] : rig.fj[3], rig.box[3]);
+      gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vp); gl.bufferData(gl.ARRAY_BUFFER, mesh.xy, gl.DYNAMIC_DRAW);
+      gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vu); gl.enableVertexAttribArray(u); gl.vertexAttribPointer(u, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.vi);
+      gl.drawElements(gl.TRIANGLES, mesh.index.length, gl.UNSIGNED_SHORT, 0);
+    }
+    const c = target.getContext('2d'), k = W / w, floor = (rig.box[3] - t) * k;
+    c.clearRect(0, 0, W, H);
+    c.imageSmoothingQuality = 'high';
+    c.drawImage(canvas, 0, 0, w, h, 0, 0, W, H);
+    settle(c, W, floor, 5 * k, shadow, [(rig.hj[6] - l) * k, (rig.fj[6] - l) * k], (rig.fj[0] - rig.hj[0]) * k);
+    return true;
+  }
+
+  /** Sink the paws a touch into the snow and lay a soft shadow under the animal. */
+  function settle(c, width, floor, depth, strength, feet, length) {
+    const snow = c.createLinearGradient(0, floor - depth, 0, floor);
+    snow.addColorStop(0, '#0000'); snow.addColorStop(1, '#000a');
+    c.globalCompositeOperation = 'destination-out';
+    c.fillStyle = snow; c.fillRect(0, floor - depth, width, c.canvas.height);
+    c.globalCompositeOperation = 'destination-over';
+    for (const [x, rx, ry, a] of [[feet[0], length * .30, length * .045, 1], [feet[1], length * .30, length * .045, 1],
+      [(feet[0] + feet[1]) / 2, length * .92, length * .085, .75]]) {
+      c.save(); c.translate(x, floor - depth * .3); c.scale(1, ry / rx);
+      const shade = c.createRadialGradient(0, 0, 0, 0, 0, rx);
+      shade.addColorStop(0, `rgba(18,34,66,${strength * a})`); shade.addColorStop(.5, `rgba(18,34,66,${strength * a * .55})`); shade.addColorStop(1, 'rgba(18,34,66,0)');
+      c.fillStyle = shade; c.fillRect(-rx, -rx, 2 * rx, 2 * rx); c.restore();
+    }
+    c.globalCompositeOperation = 'source-over';
+  }
+
+  /** The rig for an animal once its painting has arrived. */
+  function load(kind) {
+    const rig = rigs[{ cub: 'bear', retrievers: 'retriever' }[kind] || kind];
+    if (!rig) return Promise.reject(new Error('No painting of ' + kind));
+    return rig.ready ||= new Promise((done, fail) => {
+      if (!surface()) return fail(new Error('No WebGL'));
+      rig.image = new Image();
+      rig.image.src = asset('wild/' + (rig === rigs.retriever ? 'retriever' : kind === 'cub' ? 'bear' : kind) + '.webp');
+      rig.image.decode().then(() => { build(rig); done(rig); }, fail);
+    }).catch(error => { rig.ready = null; throw error; });
+  }
+
+  // Front-facing portraits for the tiles: hat brim height and width, then eye height and spacing, in percent.
+  const faces = {
+    dog: [14, 51, 28, 23], fox: [23, 38, 40, 18], bear: [19, 47, 34, 23], moose: [38, 30, 58, 17], deer: [34, 34, 44, 25],
+    buck: [39, 31, 51, 23], fawn: [30, 35, 39, 23], 'mountain-lion': [16, 43, 31, 23], retrievers: [12, 50, 22, 26]
+  };
+  const picture = new Image();
+  picture.src = new URL('alpine/portraits.webp', source).href;   // the same address the stylesheet uses
+
+  function portrait(host, kind) {
+    const face = kind === 'cub' ? 'bear' : kind, i = Object.keys(faces).indexOf(face);
+    if (i < 0) return;
+    const [brim, wide, height, spacing] = faces[face], group = document.createElement('span');
+    group.className = 'portrait-group';
+    host.style.setProperty('--peer', 88 - height + '%');   // first rise: just the eyes
+    for (let n = 0; n < (face === 'retrievers' ? 2 : 1); n++) {
+      const art = document.createElement('span'), eyes = document.createElement('span'), cap = document.createElement('span');
+      art.className = 'wild-face';
+      art.style.backgroundPosition = (i % 3 * 50) + '% ' + (Math.floor(i / 3) * 50) + '%';
+      eyes.className = 'lids';
+      eyes.style.top = height + '%'; eyes.style.width = spacing + '%';
+      cap.className = 'winter-cap';
+      cap.style.left = '50%'; cap.style.top = brim + '%'; cap.style.width = wide + '%';
+      art.append(eyes, cap);
+      group.append(art);
+    }
+    const mount = () => { host.prepend(group); host.classList.add('portrait-ready'); };
+    if (picture.naturalWidth) mount();
+    else picture.addEventListener('load', mount, { once: true });
+  }
+
+  window.alpineWildlife = { load, draw, frame, settle, portrait, beats: BEATS, stride: (rig, gait) => rig.reach / planted(rig, gait) };
+})();

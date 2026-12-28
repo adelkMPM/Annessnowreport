@@ -154,9 +154,7 @@
 {# Animated sky behind everything: clouds, sun/moon, stars, falling snow or rain #}
 <div class="sky" aria-hidden="true" data-scene="{{ scene.name }}"{% if scene.name == 'cloudy' and i70 and i70.alerts %} data-alert-flurries{% endif %}>
   <div class="sun"></div>
-  <div class="moon"><svg viewBox="0 0 72 72" focusable="false">
-    <circle class="moon-disc" cx="36" cy="36" r="30"/><path class="moon-light"/>
-  </svg></div>
+  <div class="moon" data-picture="{{ url_for('static', path='alpine/moon.webp') }}?v={{ app_version or 'dev' }}"><canvas></canvas></div>
   <div class="stars"></div>
   <div class="shooting-star"></div>
   <div class="clouds">
@@ -180,7 +178,7 @@
               <a href="{{ request.url.remove_query_params('sky') }}">Show live sky</a>
             </p>
           {% endif %}
-          {% if scene.night and scene.name in ('clear', 'partly') %}<div class="now-sub moon-caption" hidden></div>{% endif %}
+          {% if scene.night %}<div class="now-sub moon-caption" hidden></div>{% endif %}
           {% if main.w and main.w.sun %}
             <div class="now-sub sun">
               <span class="sun-times">{{ icon("clear", "tiny") }} Sunrise {{ main.w.sun.rise }} · Sunset {{ main.w.sun.set }}</span>

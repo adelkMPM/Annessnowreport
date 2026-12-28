@@ -98,18 +98,13 @@ main h2, main h3, .section-title,
 
 /* sun */
 .scene-clear:not(.night) .sky .sun, .scene-partly:not(.night) .sky .sun { display: block; }
-.sky .sun { top: 58px; right: 12vw; width: clamp(76px, 10vw, 126px); aspect-ratio: 1; border-radius: 50%;
-  background: radial-gradient(circle at 42% 45%, #fffaf0 8%, #fff3d0 42%, #fbe3b6 64%, #ffe9ca 70%);
-  box-shadow: 0 0 38px 12px rgba(255, 233, 189, .38), 0 0 100px 42px rgba(255, 233, 189, .16); }
+.sky .sun { top: 2.5%; right: calc(50% - var(--art-width) * .346); width: calc(var(--art-width) * .054); aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle,#fffefa 42%,#fff6dc 58%,#ffedbd 68%,#ffe9b000 72%);
+  box-shadow: 0 0 26px 10px #fff3d066,0 0 80px 40px #ffeec42b; }
 
 /* moon & stars */
-.night.scene-clear .moon, .night.scene-partly .moon { display: block; }
-.moon { top: 64px; right: 12vw; width: clamp(56px, 6.2vw, 90px); aspect-ratio: 1; border-radius: 50%;
-  background: radial-gradient(ellipse at 35% 38%, rgba(126, 152, 175, .27) 0 10%, transparent 15%),
-    radial-gradient(ellipse at 60% 65%, rgba(126, 152, 175, .25) 0 12%, transparent 23%),
-    radial-gradient(ellipse at 72% 34%, rgba(117, 139, 165, .18) 0 7%, transparent 12%),
-    radial-gradient(circle at 38% 35%, #fbf7e8, #b7cbdc 75%);
-  box-shadow: 0 0 38px 15px rgba(192, 220, 239, .25); }
+.night:not(.scene-fog,.scene-heavy-snow,.scene-storm) .sky .moon { display: block; }
+.moon { aspect-ratio: 1; }
 .night.scene-clear .stars, .night.scene-partly .stars { display: block; }
 .stars { inset: 0; opacity: .9; animation: twinkle 6s ease-in-out infinite alternate;
   background-image:
@@ -571,25 +566,32 @@ footer p { background: var(--card); border-radius: 12px; padding: 12px 16px; bac
 @keyframes wag { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
 
 /* peeking over the top of a card */
-.peek-wrap {
-  --peek-width: 96px; --peek-height: 76px;
-  position: absolute; bottom: calc(100% - 10px); width: var(--peek-width); height: var(--peek-height);
-  margin-left: calc(-.5 * var(--peek-width));
-  pointer-events: none; z-index: 3; }
-.peek-mask { height: 100%; clip-path: inset(-24px -12px 0); }
+.peek-wrap { --peek: 112px; --share: 1; --fit: 1;
+  position: absolute; bottom: calc(100% - 9px); width: calc(var(--peek) * var(--share) * var(--fit)); height: calc(var(--peek) * var(--fit));
+  margin-left: calc(var(--peek) * var(--share) * var(--fit) * -.5); pointer-events: none; z-index: 3; }
+.peek-mask { height: 100%; clip-path: inset(-40px -24px 0); }
+/* Shade where the animal goes down behind the tile. */
+.peek-mask::after { content: ""; position: absolute; inset: auto 4% 4%; height: 15%; opacity: 0; transition: opacity .6s;
+  background: radial-gradient(ellipse at 50% 100%,#0a1c30a6,transparent 70%); pointer-events: none; }
+.peek-wrap:is(.peering,.up) .peek-mask::after { opacity: 1; }
 .peek {
-  display: block; width: 100%; border: 0; padding: 0; background: none;
-  transform: translateY(105%); transition: transform .7s cubic-bezier(.2, 1.5, .4, 1); cursor: pointer;
+  display: block; width: 100%; height: 100%; border: 0; padding: 0; background: none; cursor: pointer;
+  transform: translateY(128%); transition: transform .8s cubic-bezier(.45,.05,.55,.95);
 }
-.peek-wrap.fox { --peek-width: 83px; --peek-height: 66px; }
-.peek-wrap.moose { --peek-width: 113px; --peek-height: 89px; }
-.peek-wrap.buck { --peek-width: 103px; --peek-height: 105px; }
-.peek-wrap.fawn { --peek-width: 74px; --peek-height: 59px; }
-.peek-wrap.retrievers { --peek-width: 132px; --peek-height: 70px; }
+.peek-wrap.peering .peek { transform: translateY(var(--peer,50%)); transition: transform .7s cubic-bezier(.22,.8,.36,1); }
+.peek-wrap.up .peek { transform: translateY(5%); transition: transform .95s cubic-bezier(.3,.85,.35,1.02); }
+.peek-wrap.fox { --peek: 106px; }
+.peek-wrap.moose { --peek: 142px; }
+.peek-wrap.buck { --peek: 138px; }
+.peek-wrap.fawn { --peek: 90px; }
+.peek-wrap.cub { --peek: 86px; }
+.peek-wrap.ferret { --peek: 78px; }
+.peek-wrap.porcupine { --peek: 92px; }
+.peek-wrap.retrievers { --share: 1.86; }
+@media (max-width: 760px) { .peek-wrap { --fit: .86; } }
+@media (prefers-reduced-motion: reduce) { .peek-wrap .peek { transition: none; } }
 .peek:focus-visible { outline: 2px solid var(--blue); outline-offset: -3px; border-radius: 12px; }
 .peek-wrap.up .peek { pointer-events: auto; }
-.peek-wrap.up .peek { transform: translateY(0); }
-.peek-wrap.up .headtilt { transform-origin: 50% 80%; animation: tilt 3.2s ease-in-out .8s infinite; }
 @keyframes tilt { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-7deg); } 55% { transform: rotate(5deg); } }
 
 /* speech bubbles */
@@ -603,14 +605,6 @@ footer p { background: var(--card); border-radius: 12px; padding: 12px 16px; bac
   border: 6px solid transparent; border-top-color: #fff; }
 @keyframes pop { from { transform: translate(calc(-50% + var(--bubble-offset, 0px)), 4px) scale(.6); opacity: 0; } }
 
-@media (max-width: 760px) {
-  .peek-wrap { --peek-width: 74px; --peek-height: 59px; }
-  .peek-wrap.fox { --peek-width: 64px; --peek-height: 51px; }
-  .peek-wrap.moose { --peek-width: 88px; --peek-height: 70px; }
-  .peek-wrap.buck { --peek-width: 84px; --peek-height: 86px; }
-  .peek-wrap.fawn { --peek-width: 57px; --peek-height: 45px; }
-  .peek-wrap.retrievers { --peek-width: 112px; --peek-height: 59px; }
-}
 
 /* ---------- phone fixes ---------- */
 .short { display: none; }
@@ -734,10 +728,12 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
 }
 .trotter.zoomie.leftward .critter-svg { animation-name: bound-left; }
 
-.sky .moon { background: none; box-shadow: none; }
-.moon svg { width: 100%; height: 100%; overflow: visible; }
-.moon-disc { fill: #576f87; opacity: .52; }
-.moon-light { fill: #fff4d8; filter: drop-shadow(0 0 9px rgba(248, 230, 191, .34)); }
+.moon canvas { display: block; width: 100%; height: 100%; rotate: -14deg; }
+.moon::before { content: ""; position: absolute; inset: -70%; border-radius: 50%;
+  background: radial-gradient(closest-side,#f4ecd547,#c9d8ef1c 45%,transparent); }
+/* Behind cloud, the moon is only a soft disc. */
+.night:not(.scene-clear,.scene-partly) .moon { opacity: .5; filter: blur(1.2px); }
+.moon-icon { width: 15px; height: 15px; margin-right: 6px; vertical-align: -2.5px; }
 .shooting-star { display: none; pointer-events: none; }
 .night.scene-clear .shooting-star { display: block; position: absolute; right: 18vw; top: 110px;
   width: clamp(40px, 8vw, 106px); height: 2px; border-radius: 50%;
@@ -1262,6 +1258,7 @@ body { background: var(--paper); }
   min-height: calc(var(--art-width) * .66667); isolation: isolate; color: #fff7e8; }
 /* Reflect just the top strip of the active sky above the mountain scene. */
 .upper-sky { position: absolute; bottom: calc(100% - 7%); width: 100%; height: max(100%, 500px);
+  background-image: var(--scene);
   background-size: 100% 1250%; transform: scaleY(-1); filter: blur(7px); }
 .night:is(.scene-clear,.scene-partly) .upper-sky { background-size: 100% 5000%; }
 .night:not(.scene-clear,.scene-partly) .upper-sky { filter: blur(7px) brightness(.54) saturate(.86); }
@@ -1342,26 +1339,22 @@ main h2,main .section-title { font-size: clamp(1.45rem,2.4vw,2rem); letter-spaci
 }
 .trotter { --animal-scale: clamp(1.55px,.21vw,3.25px); appearance: none; background: transparent; border: 0; padding: 0; }
 .trotter.retrievers { width: calc(78 * var(--animal-scale)); }
-.painted > .critter-svg,.portrait-ready > .critter-svg { position: absolute; inset: 0; height: 100%; width: 100%; z-index: 2; pointer-events: none; }
-.painted > .critter-svg :not(.critter-outfit,.critter-outfit *),.portrait-ready > .critter-svg :not(.critter-outfit,.critter-outfit *) { visibility: hidden; }
-.painted .critter-outfit,.portrait-ready .critter-outfit { visibility: visible; }
-.wild-profile { position: absolute; pointer-events: none; }
-.wild-profile canvas { width: 100%; display: block; }
-.leftward .wild-profile { transform: scaleX(-1); }
-.turn-head { position: absolute; opacity: 0; transform-origin: 48% 78%; }
-.trotter.turning-away { animation-play-state: paused; }
+.portrait-ready > .critter-svg { position: absolute; inset: 0; height: 100%; width: 100%; z-index: 2; pointer-events: none; }
+.portrait-ready > .critter-svg :not(.critter-outfit,.critter-outfit *) { visibility: hidden; }
+.portrait-ready .critter-outfit { visibility: visible; }
 .hero > .bubble { margin-bottom: 10px; }
-.turn-head .wild-face { background-image: none; }
-.turn-head .wild-face::before { content: ""; position: absolute; inset: 0;
-  background: url(alpine/portraits.webp) 0 0 / 300% 300%; background-position: inherit;
-  mask-image: linear-gradient(black var(--collar),transparent calc(var(--collar) + 19%)); }
 .portrait-group { display: flex; justify-content: center; width: 100%; height: 100%; }
 .peek.portrait-ready { position: relative; height: 100%; }
-.wild-face { display: block; position: relative; aspect-ratio: 1; height: 100%; background: url(alpine/portraits.webp) 0 0 / 300% 300%; clip-path: inset(-60% 0 5%); }
-.turn-head .wild-face { width: 100%; height: auto; }
-.peek .wild-face { transform-origin: 50% 90%; animation: tilt 4s ease-in-out infinite; }
-.wild-face + .wild-face { margin-left: -9%; filter: brightness(1.12); animation-delay: -1.4s; }
-.peek-wrap .peek-mask { clip-path: inset(-24px -12px 4%); }
+.wild-face { display: block; position: relative; aspect-ratio: 1; height: 100%; background: url(alpine/portraits.webp) 0 0 / 300% 300%; clip-path: inset(-60% .8% 5%); }
+.peek .wild-face { transform-origin: 50% 96%; animation: watch 7s ease-in-out infinite; }
+/* Quiet, living stillness: breathing, a slow look one way, then the other. */
+@keyframes watch { 0%,100% { transform: none; } 14% { transform: scaleY(1.012); } 30% { transform: rotate(-2.4deg) translateX(-1%); }
+  46% { transform: rotate(-2.2deg) translateX(-1%) scaleY(1.012); } 64% { transform: rotate(1.8deg) translateX(1%); } 82% { transform: rotate(1.5deg) scaleY(1.012); } }
+.wild-face + .wild-face { margin-left: -7%; filter: brightness(1.12); animation-delay: -2.6s; }
+.peek-wrap.cub .wild-face { filter: brightness(1.12); }
+.peek.visiting img { display: block; width: 100%; height: 100%; transform-origin: 50% 96%; animation: watch 7s ease-in-out infinite;
+  mask-image: linear-gradient(90deg,transparent,#000 17%,#000 86%,transparent); }
+.peek-wrap .peek-mask { clip-path: inset(-40px -24px 4%); }
 .lids { position: absolute; left: 50%; height: 6%; transform: translateX(-50%); }
 .lids::before,.lids::after { position: absolute; content: ""; width: 40%; height: 100%; background: #68432b; border-radius: 50%; transform: scaleY(0); animation: blink-alpine 3.7s infinite; }
 .lids::before { left: -20%; }
@@ -1370,15 +1363,11 @@ main h2,main .section-title { font-size: clamp(1.45rem,2.4vw,2rem); letter-spaci
 @media(prefers-reduced-motion:reduce){ .wild-face,.lids::before,.lids::after { animation: none; } }
 /* The moving sky is confined to the scene. Precipitation crosses the report. */
 .hero .sky { position: absolute; z-index: 1; background: none; }
-.hero .sky::after,.hero .sky .sun { display: none; }
+.hero .sky::after { display: none; }
 .hero .sky .clouds { opacity: .18; }
 .hero .sky .clouds::before { display: none; }
 .hero .sky .stars { opacity: .36; }
-.hero .sky .moon { top: 2%; right: calc(var(--art-width) * .112); width: calc(var(--art-width) * .05); }
-.night:is(.scene-clear,.scene-partly) .panorama::before {
-  content: ""; position: absolute; inset: 0; z-index: 1;
-  background: radial-gradient(ellipse 8% 9% at 86.4% 5%,#07253f 48%,transparent 100%);
-}
+.hero .sky .moon { top: 2.5%; right: calc(var(--art-width) * .112); width: calc(var(--art-width) * .058); }
 .snow-extension { position: absolute; height: 100%; width: 100%; right: calc(100% - 1px); transform: scaleX(-1); mask-image: linear-gradient(transparent 43%,black 54%); }
 .hero::before { mask-image: linear-gradient(black 54%,transparent 80%); }
 .hero .snow-extension,.hero .chalet-view { pointer-events: none; }
@@ -1391,18 +1380,14 @@ main h2,main .section-title { font-size: clamp(1.45rem,2.4vw,2rem); letter-spaci
 @media(max-width:900px){
   .snow-extension { display: none; }
   .hero::before { mask-image: none; }
-  .hero .sky .moon { top: 8%; right: 8%; width: 36px; }
   .hero-stats .snow-emblem { width: 1.6rem; height: 1.6rem; }
 }
 .report-overview .pills { z-index: auto; }
 .card:has(.peek-wrap) { z-index: 4; }
-.hero .painted .wild-profile:last-child:not(:only-of-type) { filter: brightness(1.12) saturate(.85); }
 .peek-wrap .peek { appearance: none; -webkit-tap-highlight-color: transparent; }
 .peek-wrap .peek:focus:not(:focus-visible) { outline: none; }
 .peek-wrap.is-looking .wild-face { animation-play-state: paused; }
 .hero .chalet-roof-snow { opacity: .74; }
-.hero .painted .critter-svg { pointer-events: none; }
-.hero .painted.dog > .dog-side { translate: 0 -12%; }
 @media(min-width:901px) {
   .hero .sky .moon { z-index: 1; }
 }
@@ -1411,15 +1396,13 @@ main h2,main .section-title { font-size: clamp(1.45rem,2.4vw,2rem); letter-spaci
 }
 
 /* Each painted face carries its own hat, including both retrievers. */
-:is(.painted,.portrait-ready) .outfit-santa,
-.is-december :is(.painted,.portrait-ready) :is(.outfit-cold,.outfit-sun,.outfit-goggles),
+.portrait-ready .outfit-santa,
+.is-december .portrait-ready :is(.outfit-cold,.outfit-sun,.outfit-goggles),
 .winter-cap { display: none; }
 .is-december .winter-cap {
   display: block; position: absolute; pointer-events: none; aspect-ratio: 48/32;
   transform: translate(-50%,-85%); background: url("alpine/cap.svg") center/contain no-repeat;
 }
-.is-december .peek-wrap:not(.up) .peek { transform: translateY(150%); }
-.is-december .peek-wrap .peek-mask { clip-path: inset(-40px -12px 4%); }
 
 /* Let the evening sky meet the masthead, and the last drift meet the paper. */
 .hero { --drift: calc(var(--art-width) * .073); }
@@ -1477,24 +1460,33 @@ main h2,main .section-title { font-size: clamp(1.45rem,2.4vw,2rem); letter-spaci
 }
 
 
-.night .trotter.painted { filter: brightness(.87) saturate(.91) drop-shadow(1px 2px 1px #10263a45); }
-.night .trotter.painted.by-chalet { filter: brightness(.96) saturate(.96) drop-shadow(0 1px 1px #15223555); }
 .trotter.painted { transition: filter 1.4s; }
 .peek-wrap.is-looking .wild-face { animation: listen .9s ease-in-out both; }
 @keyframes listen { 45% { transform: translateY(-4%) rotate(6deg); } 100% { transform: rotate(2deg); } }
 @media(prefers-reduced-motion:reduce){ .peek-wrap.is-looking .wild-face { animation: none; } }
 
 @media(max-width:900px) {
-  .hero::before { background: linear-gradient(#05192d80, #081e348c calc(100% - 70vw),transparent calc(100% - 52vw)); }
-  .hero-inner,.topnav .brand-name { text-shadow: 0 1px 5px #031324aa; }
-  .upper-sky { height: max(110%,600px); background-size: 100% 750%; filter: blur(12px); }
-  .night:not(.scene-clear,.scene-partly) .upper-sky { filter: blur(12px) brightness(.69); }
-  body:not(.scene-clear) .hero .sky::before {
-    content: ""; position: absolute; inset: 0 0 55vw; opacity: .34;
-    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MDAgMzYwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj48ZmlsdGVyIGlkPSJtaXN0Ij48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjAwOSAuMDIzIiBudW1PY3RhdmVzPSI1IiBzZWVkPSIzMSIvPjxmZUNvbG9yTWF0cml4IHZhbHVlcz0iMCAwIDAgMCAuNzkgMCAwIDAgMCAuODYgMCAwIDAgMCAuOTYgMi40IDAgMCAwIC0uOTkiLz48L2ZpbHRlcj48cGF0aCBmaWx0ZXI9InVybCgjbWlzdCkiIGQ9Ik0wIDBoNTAwdjM2MEgweiIvPjwvc3ZnPg==") center / 100% 100%;
-    mask-image: linear-gradient(black 50%,transparent);
+  /* Only enough shade for the words; the sky itself shows through. */
+  .hero::before { background: linear-gradient(#04122a3d,#04122a3d calc(100% - 78vw),transparent calc(100% - 50vw)); }
+  .hero-inner,.topnav .brand-name { text-shadow: 0 1px 2px #031324b0,0 1px 7px #031324a0; }
+  /* The painting's own sky, continued upward. Its last 7% repeats the top of the chalet
+     picture, which fades in over it. */
+  .upper-sky { height: auto; aspect-ratio: 1080/907; transform: none; filter: none;
+    background: var(--above) center/100% 100% no-repeat; }
+  .night:is(.scene-clear,.scene-partly) .upper-sky { background-size: 100% 100%; }
+  .upper-sky::before { content: ""; position: absolute; inset: auto 0 calc(100% - 1px); height: 900px; background: var(--zenith); }
+  .night:not(.scene-clear,.scene-partly) .upper-sky { filter: brightness(.54) saturate(.86); }
+  .scene-heavy-snow .panorama::after,.scene-fog .panorama::after { inset: -260vw 0 0;
+    background: linear-gradient(#ecf2ff3d,#ecf2ff6b calc(100% - 56vw),transparent calc(100% - 14vw)); }
+  .scene-partly .panorama::after { display: none; }
+  .scene-partly .hero .sky::before {
+    content: ""; position: absolute; inset: 0 0 50vw; opacity: .42;
+    background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MDAgMzYwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj48ZmlsdGVyIGlkPSJtaXN0Ij48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjAwOSAuMDIzIiBudW1PY3RhdmVzPSI1IiBzZWVkPSIzMSIvPjxmZUNvbG9yTWF0cml4IHZhbHVlcz0iMCAwIDAgMCAuNzkgMCAwIDAgMCAuODYgMCAwIDAgMCAuOTYgMi40IDAgMCAwIC0uOTkiLz48L2ZpbHRlcj48cGF0aCBmaWx0ZXI9InVybCgjbWlzdCkiIGQ9Ik0wIDBoNTAwdjM2MEgweiIvPjwvc3ZnPg==") center/100% 100%;
+    mask-image: linear-gradient(black 62%,transparent);
   }
-  .hero .sky .moon { top: 10px; }
+  .night.scene-partly .hero .sky::before { opacity: .2; }
+  .hero .sky .moon { top: 16px; right: 6.5%; width: 50px; }
+  .hero .sky .sun { top: 12px; right: 5%; width: 58px; }
 }
 
 /* Travel and mountain information */
@@ -1575,13 +1567,14 @@ main h2,main .section-title { font-size: clamp(1.45rem,2.4vw,2rem); letter-spaci
 }
 
 /* Chalet wildlife and card visitors */
-.hero .trotter.roamer{position:absolute;animation:none!important;offset-path:none!important;transform:none!important;bottom:auto;visibility:hidden;border:none;background:none;padding:0;overflow:visible;touch-action:manipulation;cursor:pointer;isolation:isolate}
-.roamer canvas,.peek.visiting canvas{width:100%;height:100%;display:block;position:relative}
-.roamer:before{content:'';position:absolute;bottom:0;height:14%;left:10%;width:80%;background:radial-gradient(ellipse,#09193177,transparent 70%)}
-.night .trotter.roamer{filter:brightness(.97) saturate(.89) drop-shadow(0 1px 1px #101d3488)}
-.peek.visiting{position:relative;height:100%;overflow:visible}
-.peek.visiting canvas{mask-image:linear-gradient(to right,transparent,#000 18%,#000 82%,transparent)}
-.peek-wrap:has(.visiting){--peek-width:111px;--peek-height:90px}
+.hero .trotter.roamer { inset: 0 auto auto 0; animation: none; filter: none; visibility: hidden; overflow: visible;
+  touch-action: manipulation; will-change: transform; }
+.roamer-body { display: block; position: relative; width: 100%; height: 100%; }
+.roamer canvas { display: block; width: 100%; height: 100%; }
+.roamer.trotter::after { width: max(66%,44px); }
+.scene-fog .roamer canvas { opacity: .8; }
+.roamer:focus:not(:focus-visible) { outline: none; }
+.wild-gear:not([style]) { display: none !important; }
 .wild-gear{position:absolute;display:none;pointer-events:none;transform:translate(-50%,-85%);aspect-ratio:48/32}
 .is-december .wild-gear{display:block;background:url("alpine/cap.svg") center/contain no-repeat}
 :is(.is-march,.is-valentine) :is(.wild-gear,.winter-cap){display:block;container-type:inline-size;color:#207b48;filter:drop-shadow(0 0 1px #fff)}

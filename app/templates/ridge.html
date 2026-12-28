@@ -1,10 +1,12 @@
 {% set fair = scene.name in ('clear', 'partly') %}
 {% set glow = fair and not scene.night and current and current.as_of.hour in (6, 7, 16, 17) %}
+{# The flat colour each extended sky ends in, far above the chalet. #}
+{% set zenith = {'day': '#0e428e', 'dusk': '#091d39', 'night': '#03081a', 'cloud': '#424d5d'} %}
 {% set landscape = ('night' if scene.night else 'dusk' if glow else 'day') if fair else 'cloud' %}
 <div class="panorama" aria-hidden="true">
-  <div class="upper-sky" style="background-image:url('{{ url_for('static', path='alpine/' ~ landscape ~ '.webp') }}')"></div>
-  <img class="snow-extension" src="{{ url_for('static', path='alpine/' ~ landscape ~ '.webp') }}" alt="">
-  <img class="chalet-view" src="{{ url_for('static', path='alpine/' ~ landscape ~ '.webp') }}" alt="" fetchpriority="high">
+  <div class="upper-sky" style="--scene:url('{{ url_for('static', path='alpine/' ~ landscape ~ '.webp') }}?v={{ app_version or 'dev' }}');--above:url('{{ url_for('static', path='alpine/' ~ landscape ~ '-sky.webp') }}?v={{ app_version or 'dev' }}');--zenith:{{ zenith[landscape] }}"></div>
+  <img class="snow-extension" src="{{ url_for('static', path='alpine/' ~ landscape ~ '.webp') }}?v={{ app_version or 'dev' }}" alt="">
+  <img class="chalet-view" src="{{ url_for('static', path='alpine/' ~ landscape ~ '.webp') }}?v={{ app_version or 'dev' }}" alt="" fetchpriority="high">
   <svg viewBox="0 0 1536 1024" class="scene-details" preserveAspectRatio="none">
   <defs>
     <g id="ridge-lift-tower">
