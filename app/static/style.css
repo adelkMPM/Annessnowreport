@@ -771,9 +771,8 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
 
 .critter-outfit { display: none; }
 .is-cold .outfit-cold, .is-powder .outfit-goggles, .is-bluebird:not(.is-powder) .outfit-sun,
-.is-rainy .outfit-rain, .is-december .outfit-santa, .is-march .outfit-shamrock { display: inline; }
+.is-rainy .outfit-rain, .is-march .outfit-shamrock { display: inline; }
 .is-valentine .outfit-valentine { display: inline; }
-.is-rainy .dog-side .outfit-santa, .is-rainy .dog-face .outfit-santa { display: none; }
 .trotter.petted .tail { animation: wag .13s ease-in-out infinite alternate; }
 
 .critter-print { pointer-events: none; position: absolute; z-index: 1; width: 13px; height: 14px;
@@ -1339,9 +1338,10 @@ main h2,main .section-title { font-size: clamp(1.45rem,2.4vw,2rem); letter-spaci
 }
 .trotter { --animal-scale: clamp(1.55px,.21vw,3.25px); appearance: none; background: transparent; border: 0; padding: 0; }
 .trotter.retrievers { width: calc(78 * var(--animal-scale)); }
-.portrait-ready > .critter-svg { position: absolute; inset: 0; height: 100%; width: 100%; z-index: 2; pointer-events: none; }
+.portrait-ready > .critter-svg { position: absolute; inset: 0 auto auto -13.4%; height: 100%; width: 126.8%; z-index: 2; pointer-events: none; }
 .portrait-ready > .critter-svg :not(.critter-outfit,.critter-outfit *) { visibility: hidden; }
 .portrait-ready .critter-outfit { visibility: visible; }
+.portrait-ready > .dog-face { translate: 0 -7%; }
 .hero > .bubble { margin-bottom: 10px; }
 .portrait-group { display: flex; justify-content: center; width: 100%; height: 100%; }
 .peek.portrait-ready { position: relative; height: 100%; }
@@ -1397,14 +1397,9 @@ main h2,main .section-title { font-size: clamp(1.45rem,2.4vw,2rem); letter-spaci
   .hero { --art-width: min(76vw,1500px); }
 }
 
-/* Each painted face carries its own hat, including both retrievers. */
-.portrait-ready .outfit-santa,
-.is-december .portrait-ready :is(.outfit-cold,.outfit-sun,.outfit-goggles),
-.winter-cap { display: none; }
-.is-december .winter-cap {
-  display: block; position: absolute; pointer-events: none; aspect-ratio: 48/32;
-  transform: translate(-50%,-85%); background: url("alpine/cap.svg") center/contain no-repeat;
-}
+/* A clover or heart for the top of each head in March and on Valentine's Day. */
+.winter-cap { display: none; position: absolute; pointer-events: none; transform: translate(-50%,-85%); }
+.is-december .portrait-ready :is(.outfit-cold,.outfit-sun,.outfit-goggles) { display: none; }
 
 /* Let the evening sky meet the masthead, and the last drift meet the paper. */
 .hero { --drift: calc(var(--art-width) * .073); }
@@ -1578,7 +1573,6 @@ main h2,main .section-title { font-size: clamp(1.45rem,2.4vw,2rem); letter-spaci
 .roamer:focus:not(:focus-visible) { outline: none; }
 .wild-gear:not([style]) { display: none !important; }
 .wild-gear{position:absolute;display:none;pointer-events:none;transform:translate(-50%,-85%);aspect-ratio:48/32}
-.is-december .wild-gear{display:block;background:url("alpine/cap.svg") center/contain no-repeat}
 :is(.is-march,.is-valentine) :is(.wild-gear,.winter-cap){display:block;container-type:inline-size;color:#207b48;filter:drop-shadow(0 0 1px #fff)}
 .is-march :is(.wild-gear,.winter-cap):before,.is-valentine :is(.wild-gear,.winter-cap):before{content:'♣';display:block;text-align:center;font:bold 72cqw/1 Georgia}
 .is-valentine :is(.wild-gear,.winter-cap):before{content:'♥';color:#cb3357}

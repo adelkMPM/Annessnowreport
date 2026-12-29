@@ -39,3 +39,8 @@ def test_sunrise_and_sunset_mark_the_painting_that_hides_the_sun():
     assert [landscape(hour) for hour in (7, 12, 16)] == ["dusk", "day", "dusk"]
     assert landscape(17, night=True) == "night" and landscape(16, scene="snow") == "cloud"
     assert ".hero:has(.landscape-dusk) .sky .sun { display: none; }" in (APP / "static/style.css").read_text(encoding="utf-8")
+
+
+def test_animals_wear_no_santa_hats():
+    pages = [*(APP / "templates").glob("*.html"), APP / "static/style.css"]
+    assert not [page.name for page in pages if re.search(r"outfit-santa|cap\.svg", page.read_text(encoding="utf-8"))]
