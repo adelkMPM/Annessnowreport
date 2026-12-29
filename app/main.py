@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
 
-from app import airport, avalanche, chart, drive, events, i70, mountain, resort_reports, snow_history, weather
+from app import airport, avalanche, chalet, chart, drive, events, i70, mountain, resort_reports, snow_history, weather
 from app.cache import Cached
 from app.places import EXTRA_LINKS, PLACES
 
@@ -330,7 +330,17 @@ async def render_report(request: Request, measure: str, compare: str, sky: str, 
             scene = {"name": name, "night": when == "night"}
             sky_preview = True
 
+    vail_report = official_reports.get("vail")
+    if vail_report:
+        snowpack = (vail_report.base_inches, vail_report.inches, vail_report.seven_day_inches)
+    else:
+        snowpack = (main_w["base_depth"], main_w["snow_24h"], None) if main_w else (None, None, None)
+    # Like ?sky=, /?snow=0 to /?snow=7 previews a depth.
+    preview = request.query_params.get("snow", "")
+    chalet_snow = int(preview) if preview in list("01234567") else chalet.snow_level(*snowpack)
+
     return templates.TemplateResponse(request, "index.html", {
+        "chalet_snow": chalet_snow,
         "app_version": APP_VERSION,
         "missing_resorts": {
             key: resort_reports.EPIC_WEATHER.format(identifier)

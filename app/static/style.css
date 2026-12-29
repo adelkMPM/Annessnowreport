@@ -1254,6 +1254,8 @@ body { background: var(--paper); }
 .night:not(.scene-clear,.scene-partly) .upper-sky { filter: blur(7px) brightness(.54) saturate(.86); }
 .panorama { position: absolute; bottom: 0; right: 0; width: var(--art-width); aspect-ratio: 1.5; pointer-events: none; }
 .chalet-view,.scene-details { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Deeper snow, painted over the chalet's part of the picture: 954 x 542 of 1536 x 1024, from (352, 170). */
+.chalet-snow { position: absolute; left: 22.917%; top: 16.602%; width: 62.109%; height: 52.93%; pointer-events: none; }
 .scene-details { --ridge-snow-light: white; --ridge-rock-dark: #264962; }
 .hero::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: linear-gradient(90deg,#0b3042 calc(100% - var(--art-width)),transparent calc(100% - var(--art-width) * .68)),
@@ -1275,7 +1277,7 @@ body { background: var(--paper); }
 .report-overview,main,footer { position: relative; z-index: 2; }
 .hero .holiday-sky { z-index: 1; }
 .night .scene-details { filter: brightness(.68) saturate(1.2); }
-.night:not(.scene-clear,.scene-partly) .chalet-view { filter: brightness(.54) saturate(.86); }
+.night:not(.scene-clear,.scene-partly) :is(.chalet-view,.chalet-snow) { filter: brightness(.54) saturate(.86); }
 .scene-fog .panorama { opacity: .7; }
 .scene-heavy-snow .panorama::after,.scene-fog .panorama::after,.scene-partly .panorama::after {
   content: ""; position: absolute; inset: 0; background: linear-gradient(#ecf2ff77,transparent 79%);
@@ -1378,7 +1380,6 @@ main h2,main .section-title { font-size: clamp(1.45rem,2.4vw,2rem); letter-spaci
 .peek-wrap .peek { appearance: none; -webkit-tap-highlight-color: transparent; }
 .peek-wrap .peek:focus:not(:focus-visible) { outline: none; }
 .peek-wrap.is-looking .wild-face { animation-play-state: paused; }
-.hero .chalet-roof-snow { opacity: .74; }
 @media(min-width:901px) {
   .hero .sky .moon { z-index: 1; }
 }

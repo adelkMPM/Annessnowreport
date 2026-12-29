@@ -7,6 +7,9 @@
   <div class="upper-sky landscape-{{ landscape }}" style="--scene:url('{{ url_for('static', path='alpine/' ~ landscape ~ '.webp') }}?v={{ app_version or 'dev' }}');--above:url('{{ url_for('static', path='alpine/' ~ landscape ~ '-sky.webp') }}?v={{ app_version or 'dev' }}');--zenith:{{ zenith[landscape] }}"></div>
   <img class="snow-extension" src="{{ url_for('static', path='alpine/' ~ landscape ~ '.webp') }}?v={{ app_version or 'dev' }}" alt="">
   <img class="chalet-view" src="{{ url_for('static', path='alpine/' ~ landscape ~ '.webp') }}?v={{ app_version or 'dev' }}" alt="" fetchpriority="high">
+  {% if chalet_snow|default(0) %}
+  <img class="chalet-snow" src="{{ url_for('static', path='alpine/snow/' ~ landscape ~ '-' ~ chalet_snow ~ '.webp') }}?v={{ app_version or 'dev' }}" alt="">
+  {% endif %}
   <svg viewBox="0 0 1536 1024" class="scene-details" preserveAspectRatio="none">
   <defs>
     <g id="ridge-lift-tower">
@@ -88,27 +91,5 @@
       {% endfor %}
     </g>
   </g>
-
-      {% set reported_season = vail_report.season_inches if vail_report else none %}
-      {% set season_total = reported_season if reported_season is not none else (season.new_snow if season else 0) %}
-      {% set season_inches = [[season_total, 0]|max, 300]|min %}
-      {% set fresh_inches = [[reported_vail_snow|float, 0]|max, 24]|min %}
-      {% set settled = 1 + 18 * (season_inches / 300) ** 0.78 if season_inches else 0 %}
-      {% set powder = 1 + 9 * (fresh_inches / 24) ** 0.75 if fresh_inches else 0 %}
-      {% set depth = 1.6 * (settled + powder) %}
-      {% macro roof_top(y, factor) -%}{{ (y - depth * factor)|round(2) }}{%- endmacro %}
-      <g class="chalet-roof-snow">
-        {% if depth %}
-        <linearGradient id="chalet-roof-snow-tone" x2="0" y2="1">
-          <stop stop-color="{{ '#fbfdff' if fresh_inches else '#f6fbff' }}"/>
-          <stop offset=".62" stop-color="#e2edf5"/>
-          <stop offset="1" stop-color="#bacfdc"/>
-        </linearGradient>
-          <path fill="url(#chalet-roof-snow-tone)"
-            d="M378 463 Q379 {{ roof_top(457, 0.35) }} 396 {{ roof_top(452, 0.48) }}
-            L961 {{ roof_top(244, 0.56) }} Q989 {{ roof_top(233, 0.63) }} 1008 {{ roof_top(248, 0.57) }}
-            L1277 {{ roof_top(463, 0.32) }} L1280 474 L998 254 Q989 246 976 252 L378 473 Z"/>
-        {% endif %}
-      </g>
   </svg>
 </div>
