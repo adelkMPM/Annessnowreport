@@ -5,95 +5,48 @@
   "use strict";
   const source = new URL(document.currentScript.src);
   const asset = path => new URL('alpine/' + path + source.search, source).href;
-  // box: left, top, right, ground. hind/fore: near-leg outlines. hj/fj: joints. neck: pivot, direction, length.
-  // S: reach against leg length. D: share of a step the foot is down. flex: how far feet fold. parts: where each layer is.
+  // box: left, top, right, ground. hj/fj: hip-knee-hock-paw-toe and shoulder-elbow-wrist-paw-toe.
+  // S: reach against leg length. D: share of a step the foot is down. lift: how high it swings. neck: pivot, direction,
+  // length. parts: where the body, hind leg, foreleg and tail sit in the picture, and where they belong.
   const rigs = {
-    "dog": {"box":[0,29,403,362],"hind":[66,215,154,215,138,262,98,324,99,336,116,352,113,364,59,364],"fore":[232,221,284,221,290,322,311,346,311,364,248,364],"hj":[105,200,118,258,84,314,90,346,108,360],"fj":[280,195,256,257,278,322,285,348,304,360],"neck":[272,185,0.45,-0.9,70],"base":[75,178],"limb":24,"S":0.72,"D":0.63,"flex":[22,58],"nod":1.6,"sway":0.1,"parts":[[0,0,-6,23,415,345],[417,0,59,220,94,145],[417,147,231,226,83,140],[513,0,0,151,88,195]],"size":[601,345],"crown":[316,60,106],"pace":1.0,"wide":96},
-    "fox": {"box":[411,49,827,352],"hind":[548,208,626,208,609,243,558,291,562,322,578,340,580,354,535,354,541,286,560,250],"fore":[676,207,706,207,708,318,722,340,722,354,683,354],"hj":[585,188,604,246,551,286,551,336,572,350],"fj":[714,186,693,234,701,294,705,334,722,350],"neck":[722,180,0.6,-0.8,70],"base":[572,178],"limb":13,"S":0.8,"D":0.6,"flex":[24,62],"nod":1.3,"sway":0.09,"parts":[[0,0,405,43,428,315],[430,0,536,213,88,140],[430,142,675,212,50,142],[520,0,405,143,182,210]],"size":[702,315],"crown":[770,101,68],"pace":1.2,"wide":90},
-    "bear": {"box":[838,62,1254,357],"hind":[847,216,945,216,908,314,939,345,939,359,842,359],"fore":[1009,209,1093,209,1080,317,1116,345,1116,359,1033,359],"hj":[888,165,926,256,868,326,902,349,930,354],"fj":[1064,160,1028,257,1062,326,1086,349,1110,354],"neck":[1115,165,1,-0.1,80],"base":null,"limb":44,"S":0.6,"D":0.68,"flex":[16,44],"nod":2.2,"sway":0,"plant":1,"parts":[[0,0,832,56,428,307],[430,0,843,221,101,138],[430,140,1009,214,110,145]],"size":[540,307],"crown":[1161,100,99],"pace":0.78,"wide":126},
-    "moose": {"box":[0,415,413,821],"hind":[38,592,122,592,112,655,88,682,62,712,48,742,44,790,65,810,65,823,18,823,25,702],"fore":[187,597,225,597,218,789,240,810,240,823,191,823],"hj":[80,570,103,650,36,702,32,794,48,816],"fj":[240,575,208,645,210,716,206,794,224,816],"neck":[250,570,0.95,-0.3,90],"base":null,"limb":17,"S":0.68,"D":0.66,"flex":[24,60],"nod":2.4,"sway":0,"parts":[[0,0,-6,409,425,418],[427,0,19,597,103,225],[532,0,186,602,56,220]],"size":[588,418],"crown":[313,516,64],"pace":0.66,"wide":172},
-    "deer": {"box":[453,446,818,816],"hind":[488,603,583,603,574,655,553,680,530,700,506,718,496,742,494,792,516,808,516,818,480,818,474,705,506,669],"fore":[645,613,681,613,673,779,694,806,694,818,653,818],"hj":[508,590,550,667,487,701,485,793,501,812],"fj":[692,600,658,664,665,736,666,796,682,812],"neck":[708,600,0.6,-0.8,90],"base":null,"still":[494,662],"limb":16,"S":0.68,"D":0.62,"flex":[26,66],"nod":2.6,"sway":0,"parts":[[0,0,447,440,377,382],[379,0,473,608,110,210],[491,0,644,618,52,200]],"size":[543,382],"crown":[747,504,58],"pace":0.88,"wide":122},
-    "buck": {"box":[866,416,1246,819],"hind":[901,600,989,600,987,654,966,679,943,699,922,716,916,740,915,790,932,808,932,821,884,821,885,695,911,662],"fore":[1050,610,1085,610,1088,787,1109,808,1109,821,1068,821],"hj":[920,590,962,667,897,702,896,796,914,814],"fj":[1104,600,1070,664,1076,732,1077,798,1094,814],"neck":[1120,600,0.6,-0.8,90],"base":null,"still":[906,661],"limb":16,"S":0.68,"D":0.63,"flex":[26,66],"nod":2.3,"sway":0,"parts":[[0,0,860,410,392,415],[394,0,884,605,106,215],[502,0,1049,615,62,205]],"size":[564,415],"crown":[1153,516,56],"pace":0.82,"wide":130},
-    "fawn": {"box":[50,855,351,1213],"hind":[78,1018,161,1018,154,1060,131,1084,108,1103,92,1122,88,1140,90,1188,104,1203,104,1215,66,1215,65,1100,89,1069],"fore":[204,1018,234,1018,237,1184,253,1203,253,1215,222,1215],"hj":[106,1000,141,1064,76,1099,75,1189,90,1208],"fj":[253,1004,221,1060,230,1130,229,1190,242,1208],"neck":[258,1000,0.6,-0.8,80],"base":null,"still":[90,1067],"limb":15,"S":0.7,"D":0.6,"flex":[28,70],"nod":3,"sway":0,"parts":[[0,0,44,849,313,370],[315,0,64,1023,97,193],[414,0,203,1023,52,192]],"size":[466,370],"crown":[286,920,55],"pace":1.2,"wide":84},
-    "mountain-lion": {"box":[321,875,825,1185],"hind":[490,1003,581,1003,562,1060,507,1126,506,1157,525,1171,525,1187,474,1187,471,1117,493,1082],"fore":[670,1004,706,1004,712,1153,733,1170,733,1187,672,1187],"hj":[527,1005,548,1078,487,1120,491,1168,512,1181],"fj":[716,1000,688,1070,692,1146,698,1170,720,1181],"neck":[715,985,0.8,-0.6,80],"base":[508,965],"limb":22,"S":0.8,"D":0.66,"flex":[22,54],"nod":1.6,"sway":0.1,"parts":[[0,0,315,869,516,322],[518,0,470,1008,110,179],[630,0,668,1009,67,178],[699,0,324,948,200,230]],"size":[899,322],"crown":[776,924,62],"pace":0.86,"wide":142},
-    "retriever": {"box":[826,887,1254,1185],"hind":[951,1030,1041,1030,952,1136,951,1163,967,1175,967,1187,924,1187,934,1120],"fore":[1098,1040,1140,1040,1143,1153,1166,1172,1166,1187,1114,1187],"hj":[985,1022,1006,1084,948,1128,944,1170,962,1181],"fj":[1150,1026,1118,1090,1134,1152,1140,1172,1160,1181],"neck":[1128,1005,0.5,-0.85,75],"base":[965,1005],"limb":22,"S":0.74,"D":0.62,"flex":[22,58],"nod":1.8,"sway":0.16,"parts":[[0,0,820,881,440,310],[442,0,926,1035,112,153],[442,155,1097,1045,72,142],[556,0,825,975,157,110]],"size":[713,310],"crown":[1175,920,90],"pace":1.05,"wide":94}
+    "deer": {"box":[453,446,818,816],"hj":[532,602,551,646,487,703,486,794,503,812],"fj":[681,606,668,658,671,733,670,795,684,812],"parts":[[0,0,465,442,356,235],[358,0,471,587,109,231],[469,0,647,599,52,220]],"size":[521,235],"neck":[708,600,0.6,-0.8,90],"crown":[747,504,58],"S":0.66,"D":0.62,"nod":2.6,"lift":0.13,"pace":0.88,"wide":122},
+    "buck": {"box":[866,416,1246,819],"hj":[944,602,963,646,899,703,898,794,915,812],"fj":[1091,607,1078,659,1081,734,1080,796,1094,813],"parts":[[0,0,878,412,371,267],[373,0,884,587,108,231],[483,0,1057,600,52,220]],"size":[535,267],"neck":[1120,600,0.6,-0.8,90],"crown":[1153,516,56],"S":0.64,"D":0.63,"nod":2.3,"lift":0.12,"pace":0.82,"wide":130},
+    "fawn": {"box":[50,855,351,1213],"hj":[121,1006,141,1045,79,1104,79,1190,95,1207],"fj":[236,1006,226,1056,231,1122,230,1190,244,1207],"parts":[[0,0,57,852,298,221],[300,0,65,996,101,218],[403,0,207,1002,49,212]],"size":[452,221],"neck":[258,1000,0.6,-0.8,80],"crown":[286,920,55],"S":0.7,"D":0.6,"nod":3,"lift":0.15,"pace":1.2,"wide":84},
+    "moose": {"box":[0,415,413,821],"hj":[82,582,98,634,38,702,33,795,50,815],"fj":[222,584,216,644,212,728,207,795,224,815],"parts":[[0,0,25,411,394,252],[396,0,20,568,104,254],[502,0,194,576,54,246]],"size":[556,254],"neck":[250,570,0.95,-0.3,90],"crown":[313,516,64],"S":0.64,"D":0.66,"nod":2.4,"lift":0.12,"pace":0.66,"wide":172},
+    "dog": {"box":[0,29,403,362],"hj":[115,194,125,248,84,314,89,346,107,359],"fj":[272,196,261,252,275,325,284,347,303,359],"parts":[[0,0,42,21,364,259],[366,0,63,174,107,191],[475,0,234,186,82,181],[559,0,0,151,88,195]],"size":[647,259],"base":[75,178],"neck":[272,185,0.45,-0.9,70],"crown":[316,60,106],"S":0.66,"D":0.63,"nod":1.6,"lift":0.13,"sway":0.1,"pace":1.05,"wide":96},
+    "fox": {"box":[411,49,827,352],"hj":[592,186,602,232,551,286,554,336,573,347],"fj":[707,190,700,240,701,300,705,336,721,347],"parts":[[0,0,527,47,305,201],[307,0,541,175,92,178],[401,0,681,184,51,169],[454,0,405,143,182,210]],"size":[636,210],"base":[572,178],"neck":[722,180,0.6,-0.8,70],"crown":[770,101,68],"S":0.72,"D":0.6,"nod":1.3,"lift":0.14,"sway":0.09,"pace":1.25,"wide":90},
+    "bear": {"box":[838,62,1254,357],"hj":[898,180,917,248,874,330,905,350,928,354],"fj":[1068,176,1057,246,1070,325,1085,348,1110,354],"parts":[[0,0,836,60,418,220],[420,0,846,158,108,201],[530,0,1016,162,105,198]],"size":[635,220],"neck":[1115,165,1,-0.1,80],"crown":[1161,100,99],"S":0.6,"D":0.67,"nod":2.2,"lift":0.1,"plant":1,"pace":0.8,"wide":126},
+    "mountain-lion": {"box":[321,875,825,1185],"hj":[532,1004,547,1054,486,1122,492,1168,515,1181],"fj":[703,1000,693,1060,695,1140,702,1168,724,1181],"parts":[[0,0,472,872,358,209],[360,0,469,989,113,198],[475,0,665,992,74,195],[551,0,324,948,200,230]],"size":[751,230],"base":[508,965],"neck":[715,985,0.8,-0.6,80],"crown":[776,924,62],"S":0.74,"D":0.65,"nod":1.6,"lift":0.11,"sway":0.1,"pace":0.9,"wide":142},
+    "retriever": {"box":[826,887,1254,1185],"hj":[989,1020,1003,1072,950,1126,947,1168,962,1180],"fj":[1140,1034,1128,1090,1134,1150,1141,1170,1160,1180],"parts":[[0,0,927,882,327,230],[329,0,928,1009,111,178],[442,0,1103,1026,69,161],[442,163,825,975,157,110]],"size":[599,273],"base":[965,1005],"neck":[1128,1005,0.5,-0.85,75],"crown":[1175,920,90],"S":0.68,"D":0.62,"nod":1.8,"lift":0.13,"sway":0.16,"pace":1.05,"wide":94}
   };
 
-  const TAU = Math.PI * 2, SIZE = 720, CELL = 7;
+  const TAU = Math.PI * 2, SIZE = 720;
   const clamp = v => Math.max(0, Math.min(1, v));
   const ease = v => { v = clamp(v); return v * v * (3 - 2 * v); };
 
-  // Distance from a point to an outline; negative inside.
-  function outside(points, x, y) {
-    let best = 1e9, inside = false;
-    for (let i = 0, j = points.length - 2; i < points.length; j = i, i += 2) {
-      const ax = points[j], ay = points[j + 1], bx = points[i], by = points[i + 1], dx = bx - ax, dy = by - ay;
-      const u = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1));
-      best = Math.min(best, Math.hypot(x - ax - dx * u, y - ay - dy * u));
-      if (ay > y !== by > y && x < (bx - ax) * (y - ay) / (by - ay) + ax) inside = !inside;
-    }
-    return inside ? -best : best;
-  }
-
-  // Share a point between the thigh, shin, foot and toes, softly across each joint.
-  function boneShares(j, x, y, limb) {
-    const bones = [];
-    let total = 0;
-    for (let i = 0; i < 4; i++) {
-      const ax = j[2 * i], ay = j[2 * i + 1], dx = j[2 * i + 2] - ax, dy = j[2 * i + 3] - ay, len = Math.hypot(dx, dy);
-      const u = clamp(((x - ax) * dx + (y - ay) * dy) / (len * len));
-      bones.push({ x: ax + dx * u, y: ay + dy * u, along: total + u * len, end: total += len, len, gap: Math.hypot(x - ax - dx * u, y - ay - dy * u) });
-    }
-    const near = Math.min(...bones.map(b => b.gap)), out = [0, 0, 0, 0];
-    let sum = 0;
-    // Skin far from any one bone, such as the back of a thigh, is shared by several.
-    for (const from of bones) {
-      const pull = Math.exp((near - from.gap) / (3 + near * .22));
-      const pass = [1, 0, 0, 0, 0];
-      for (let i = 0; i < 3; i++) {
-        const soft = .38 * Math.min(bones[i].len, bones[i + 1].len) + 2;
-        pass[i + 1] = ease((from.along - bones[i].end + soft) / (2 * soft));
-      }
-      for (let i = 0; i < 4; i++) out[i] += pull * Math.max(0, pass[i] - pass[i + 1]);
-      sum += pull;
-    }
-    // [bone, share, nearest point on the bone, how fully it turns]. The limb itself turns
-    // with its bone; loose skin farther out mostly just follows along.
-    return out.map((v, i) => [i, v / sum, bones[i].x, bones[i].y,
-      i < 2 ? 1 - .75 * ease((bones[i].gap - limb) / 26) : 1]).filter(b => b[1] > .003);
-  }
-
+  /* Each part is a grid of points. The thigh, shin and foot are solid: a point past a joint turns
+     with it completely, and only a narrow band across the joint bends. That keeps a leg as thick as
+     it was painted. The top of each leg is faded, and lies over the finished body. */
   function build(rig) {
-    const legs = [rig.hind, rig.fore].map((outline, n) => {
-      let top = 1e9;
-      for (let i = 1; i < outline.length; i += 2) top = Math.min(top, outline[i]);
-      const joints = n ? rig.fj : rig.hj;
-      // Haunch and shoulder skin follows the leg gradually, and fully only below this height.
-      return { outline, edge: top + 2, top: top - (n ? 16 : 14), free: joints[3] + (n ? .42 : .72) * (joints[5] - joints[3]), joints };
-    });
     const [nx, ny, dx, dy, reach] = rig.neck, norm = Math.hypot(dx, dy);
     rig.meshes = rig.parts.map(([ax, ay, sx, sy, w, h], part) => {
-      const cols = Math.ceil(w / CELL), rows = Math.ceil(h / CELL), points = [], uv = [], index = [];
+      const limb = part === 1 || part === 2, cell = limb ? 5 : 9;
+      const cols = Math.ceil(w / cell), rows = Math.ceil(h / cell), points = [], uv = [], index = [];
+      const j = part === 1 ? rig.hj : rig.fj, length = rig.box[3] - j[1];
+      // Across each joint: the direction down the leg, and half the width of the bend.
+      const bends = [[part === 1 ? .16 : 0, .062], [0, .034], [0, .022]].map(([lean, band], n) => {
+        const at = 2 * n + 2, one = Math.hypot(j[at] - j[at - 2], j[at + 1] - j[at - 1]), two = Math.hypot(j[at + 2] - j[at], j[at + 3] - j[at + 1]);
+        let ux = (j[at] - j[at - 2]) / one + (j[at + 2] - j[at]) / two, uy = (j[at + 1] - j[at - 1]) / one + (j[at + 3] - j[at + 1]) / two;
+        if (!n) { ux = lean; uy = 1; }
+        const size = Math.hypot(ux, uy);
+        return [j[at], j[at + 1], ux / size, uy / size, band * length];
+      });
       for (let r = 0; r <= rows; r++) for (let c = 0; c <= cols; c++) {
         const lx = w * c / cols, ly = h * r / rows, x = sx + lx, y = sy + ly;
         uv.push((ax + lx) / rig.size[0], (ay + ly) / rig.size[1]);
-        const point = { x, y, head: 0, tail: 0, legs: [] };
-        if (part === 0) {
-          point.head = ease(((x - nx) * dx + (y - ny) * dy) / norm / reach);
-          legs.forEach((leg, n) => {
-            const down = ease((y - leg.top) / (leg.free - leg.top));
-            const still = !n && rig.still && y < rig.still[1] ? ease((x - rig.still[0]) / 9) : 1;   // a hanging tail
-            const share = still * down * (1 - ease((outside(leg.outline, x, Math.max(y, leg.edge)) - 14 * ease((y - leg.free) / 24)) / 18));
-            if (share > .002) point.legs.push([n, share, boneShares(leg.joints, x, y, rig.limb)]);
-          });
-          const total = point.legs.reduce((s, l) => s + l[1], 0);
-          if (total > 1) point.legs.forEach(l => { l[1] /= total; });
-        } else if (part < 3) {
-          const leg = legs[part - 1];
-          point.legs.push([part - 1, ease((y - leg.top - 12) / (leg.free - leg.top)), boneShares(leg.joints, x, y, rig.limb)]);
-        }
-        else point.tail = Math.hypot(x - rig.base[0], y - rig.base[1]) / 100;
-        points.push(point);
+        points.push({ x, y, head: part ? 0 : ease(((x - nx) * dx + (y - ny) * dy) / norm / reach),
+          tail: part === 3 ? Math.hypot(x - rig.base[0], y - rig.base[1]) / 100 : 0,
+          bend: limb && bends.map(([jx, jy, ux, uy, band]) => ease((((x - jx) * ux + (y - jy) * uy) / band + 1) / 2)) });
         if (r < rows && c < cols) {
           const a = r * (cols + 1) + c, b = a + cols + 1;
           index.push(a, a + 1, b, b, a + 1, b + 1);
@@ -106,68 +59,88 @@
 
   const turn = (x, y, a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
 
-  /* One leg at one moment of the walk. The toes stay planted while the body passes over
-     them, the heel peels up, then the foot folds, swings through and reaches forward. */
-  function poseLeg(rig, fore, phase, body, D) {
-    const j = fore ? rig.fj : rig.hj, floor = rig.box[3];
-    const at = i => [j[2 * i], j[2 * i + 1]];
-    const length = floor - j[1], swing = Math.max(0, (phase - D) / (1 - D));
-    const ahead = swing ? -.5 + ease(swing * .96 + .04 * swing) : .5 - phase / D;
-    const x = ahead * rig.reach, slope = -Math.atan2(x, length);
-    const lift = swing ? Math.pow(Math.sin(Math.PI * Math.pow(swing, .8)), 1.3) * length * (fore ? .105 : .085) : 0;
-    const fold = swing ? Math.sin(Math.PI * Math.pow(swing, .62)) ** 1.2 : 0;
-    const peel = swing ? (1 - ease(swing / .8)) + .35 * fold : ease((phase / D - .72) / .28);
-    const land = swing ? -.10 * ease((swing - .75) / .25) : -.10 * (1 - ease(phase / D / .1));
-    const toeTurn = peel * (rig.plant ? .55 : .62) + land;
-    const foot = rig.plant && !fore
-      ? peel * .62 + fold * rig.flex[0] / 57.3
-      : slope * (fore ? .95 : 1.1) + peel * (fore ? .10 : .20) + fold * rig.flex[fore] / 57.3;
-    const toe = [j[8] + x, j[9] - lift];
-    const rel = (a, b, angle) => turn(at(a)[0] - at(b)[0], at(a)[1] - at(b)[1], angle);
-    let r = rel(3, 4, toeTurn);
-    const paw = [toe[0] + r[0], toe[1] + r[1]];
-    r = rel(2, 3, foot);
-    const ankle = [paw[0] + r[0], paw[1] + r[1]];
-    const hip = body(j[0], j[1]);
-    hip[0] += x * (fore ? .18 : .12);
-    // Solve the knee or elbow from the two bone lengths, bending the way it does at rest.
-    const A = Math.hypot(j[2] - j[0], j[3] - j[1]), B = Math.hypot(j[4] - j[2], j[5] - j[3]);
-    const side = Math.sign((j[4] - j[0]) * (j[3] - j[1]) - (j[5] - j[1]) * (j[2] - j[0]));
-    let dx = ankle[0] - hip[0], dy = ankle[1] - hip[1], d = Math.hypot(dx, dy);
-    const most = (A + B) * .9985;
-    if (d > most) { const k = most / d; ankle[0] = hip[0] + dx * k; ankle[1] = hip[1] + dy * k; dx *= k; dy *= k; d = most; }
-    const u = (A * A - B * B + d * d) / (2 * d), v = Math.sqrt(Math.max(0, A * A - u * u)) * side;
-    const knee = [hip[0] + (dx * u + dy * v) / d, hip[1] + (dy * u - dx * v) / d];
-    const joints = [hip, knee, ankle, paw, [paw[0] + rel(4, 3, toeTurn)[0], paw[1] + rel(4, 3, toeTurn)[1]]];
-    // Each bone as a rotation about its resting joint, then a move to its new one.
-    return joints.slice(0, 4).map((p, i) => {
-      const [ax, ay] = at(i), [bx, by] = at(i + 1), q = joints[i + 1];
-      const a = Math.atan2(q[1] - p[1], q[0] - p[0]) - Math.atan2(by - ay, bx - ax);
-      const c = Math.cos(a), s = Math.sin(a);
-      return [c, s, p[0] - c * ax + s * ay, p[1] - s * ax - c * ay];
-    });
+  // The painted stance sits a little behind the middle of a stride, and far legs a little ahead of near ones.
+  const LEAD = [.05, .02], AHEAD = [.045, -.012];
+  /** Where a foot first touches down: near hind, near fore, far hind, far fore. */
+  const landing = (rig, n) => {
+    const fore = n % 2, j = fore ? rig.fj : rig.hj;
+    return j[8] + rig.reach / 2 + (LEAD[fore] + (n > 1 ? AHEAD[fore] : 0)) * (rig.box[3] - j[1]);
+  };
+
+  /* One leg at one moment. The toes are planted while the body passes over them, then the heel peels
+     up and the foot swings through. The hip and paw are known; the joints between fold together, as
+     tendons make them do, by however much the leg must shorten to span that distance. */
+  function poseLeg(rig, fore, phase, sink, D) {
+    const j = fore ? rig.fj : rig.hj, length = rig.box[3] - j[1], flat = rig.plant && !fore;
+    const swing = Math.max(0, (phase - D) / (1 - D));
+    const ahead = swing ? -.5 + ease(swing) : .5 - phase / D, x = ahead * rig.reach + LEAD[fore] * length;
+    const rise = swing ? Math.sin(Math.PI * Math.pow(swing, .72)) ** 1.25 * length * rig.lift * (fore ? 1.12 : .86) : 0;
+    const peel = swing ? 1 - ease(swing / .62) : ease((phase / D - .74) / .26);
+    const land = swing ? ease((swing - .72) / .28) : 1 - ease(phase / D / .12);
+    const roll = peel * (flat ? .70 : .62) - land * .16;   // how far the toes or sole tip forward
+    const bone = i => [j[2 * i + 2] - j[2 * i], j[2 * i + 3] - j[2 * i + 1]];
+    const last = flat ? 1 : 2;                              // bears walk on the whole sole
+    const from = 2 * last + 2, back = turn(j[from] - j[8], j[from + 1] - j[9], roll);
+    const px = j[8] + x + back[0], py = j[9] - rise + back[1];
+    let hx = j[0] + x * (fore ? .10 : .06), hy = sink(j[0], j[1]);
+    const side = fore ? -1 : 1, first = bone(0), second = bone(1), third = bone(2);
+    const span = fold => {
+      const a = side * fold, b = flat ? 0 : a - side * (fore ? 1.35 * Math.max(0, fold) : fold);
+      const s = turn(second[0], second[1], a), f = flat ? [0, 0] : turn(third[0], third[1], b);
+      return [first[0] + s[0] + f[0], first[1] + s[1] + f[1], a, b];
+    };
+    let need = Math.hypot(px - hx, py - hy), low = fore ? -.22 : -.42, high = 1.5;
+    const most = Math.hypot(...span(low).slice(0, 2));
+    if (need > most) {                                      // at full stretch the shoulder or hip follows
+      const k = 1 - most / need;
+      hx += (px - hx) * k; hy += (py - hy) * k; need = most;
+    }
+    for (let i = 0; i < 16; i++) {
+      const fold = (low + high) / 2, s = span(fold);
+      if (Math.hypot(s[0], s[1]) > need) low = fold; else high = fold;
+    }
+    const [sx, sy, a, b] = span(low), lead = Math.atan2(py - hy, px - hx) - Math.atan2(sy, sx);
+    // Turns at the hip, then at each joint relative to the bone above it.
+    const turns = flat ? [lead, a, roll - lead - a, 0] : [lead, a, b - a, roll - lead - b];
+    return { hx: hx - j[0], hy: hy - j[1], turns, j };
   }
 
   // When each foot lands within the cycle: near hind, near fore, far hind, far fore.
   // A walk is an even four beats; a trot moves diagonal pairs together.
-  const BEATS = { walk: [0, .23, .5, .73], trot: [0, .5, .5, 0] };
+  const BEATS = { walk: [0, .24, .5, .74], trot: [0, .5, .5, 0] };
   const planted = (rig, gait) => gait === 'trot' ? .47 : rig.D;   // share of the cycle a foot is down
 
   function place(rig, pose) {
     const { cycle, gait = 'walk', alert = 0, wag = 0, breath = 0 } = pose, t = cycle * TAU, floor = rig.box[3], high = floor - rig.box[1];
     const mid = (rig.hj[0] + rig.fj[0]) / 2, half = (rig.fj[0] - rig.hj[0]) / 2;
-    const beats = BEATS[gait], D = planted(rig, gait), amp = high * (gait === 'trot' ? .020 : .010);
+    const beats = BEATS[gait], D = planted(rig, gait), amp = high * (gait === 'trot' ? .016 : .008);
     const beat = (D + 2 * beats[1]) * TAU, rump = amp * Math.cos(2 * t - D * TAU), withers = amp * Math.cos(2 * t - beat);
     const rise = (rump + withers) / 2, tilt = (withers - rump) / 2 / half, swell = breath * .006;
     const sink = (x, y) => y + rise + tilt * (x - mid) - swell * Math.max(0, floor - y);
     const nod = (Math.sin(2 * t - beat + 1) * rig.nod - alert * 7) / 57.3;
     const nx = rig.neck[0], ny = rig.neck[1], big = pose.young ? .14 : 0;   // cubs have bigger heads
-    const legs = beats.map((lands, n) => poseLeg(rig, n % 2, ((cycle - lands) % 1 + 1) % 1, (x, y) => [x, sink(x, y)], D));
     // Where the crown of the head is now, for a hat.
-    const [hx, hy, brim] = rig.crown, k = 1 + big, c = k * Math.cos(nod), s = k * Math.sin(nod);
-    rig.hat = [nx + (hx - nx) * c - (hy - ny) * s, sink(hx, ny + (hx - nx) * s + (hy - ny) * c), brim * k, nod];
-    rig.meshes.forEach((mesh, part) => {
-      const { points, xy } = mesh, across = part === 1 ? 14 : part === 2 ? 7 : 0;  // far legs stand slightly ahead
+    const [hx, hy, brim] = rig.crown, k = 1 + big, cn = k * Math.cos(nod), sn = k * Math.sin(nod);
+    rig.hat = [nx + (hx - nx) * cn - (hy - ny) * sn, sink(hx, ny + (hx - nx) * sn + (hy - ny) * cn), brim * k, nod];
+    const legs = beats.map((lands, n) => poseLeg(rig, n % 2, ((cycle - lands) % 1 + 1) % 1, sink, D));
+    /** Move one part's points. Far legs are the same paintings, standing slightly ahead. */
+    return (part, far) => {
+      const { points, xy } = rig.meshes[part], limb = part === 1 || part === 2;
+      if (limb) {
+        const { hx, hy, turns, j } = legs[part - 1 + (far ? 2 : 0)], across = hx + (far ? AHEAD[part - 1] * (floor - j[1]) : 0);
+        for (let i = 0; i < points.length; i++) {
+          const p = points[i];
+          let x = p.x, y = p.y;
+          for (let n = 3; n >= 0; n--) {
+            const a = turns[n] * (n ? p.bend[n - 1] : 1);
+            if (!a) continue;
+            const c = Math.cos(a), s = Math.sin(a), ux = x - j[2 * n], uy = y - j[2 * n + 1];
+            x = j[2 * n] + ux * c - uy * s; y = j[2 * n + 1] + ux * s + uy * c;
+          }
+          xy[2 * i] = x + across; xy[2 * i + 1] = y + hy;
+        }
+        return;
+      }
       for (let i = 0; i < points.length; i++) {
         const p = points[i];
         let x = p.x, y = p.y;
@@ -179,21 +152,9 @@
           const c = Math.cos(a), s = Math.sin(a), ux = x - rig.base[0], uy = y - rig.base[1];
           x = rig.base[0] + ux * c - uy * s; y = rig.base[1] + ux * s + uy * c;
         }
-        y = sink(x, y);
-        let ox = x, oy = y;
-        for (let n = 0; n < p.legs.length; n++) {
-          const leg = p.legs[n], set = legs[part ? leg[0] + 2 : leg[0]], bones = leg[2];
-          let lx = 0, ly = 0;
-          for (let b = 0; b < bones.length; b++) {
-            const [bone, part, qx, qy, full] = bones[b], m = set[bone], ux = p.x - qx, uy = p.y - qy;
-            lx += part * (m[0] * qx - m[1] * qy + m[2] + ux + full * (m[0] * ux - m[1] * uy - ux));
-            ly += part * (m[1] * qx + m[0] * qy + m[3] + uy + full * (m[1] * ux + m[0] * uy - uy));
-          }
-          ox += leg[1] * (lx - x); oy += leg[1] * (ly - y);
-        }
-        xy[2 * i] = ox + across; xy[2 * i + 1] = oy;
+        xy[2 * i] = x; xy[2 * i + 1] = sink(x, y);
       }
-    });
+    };
   }
 
   // One small WebGL surface draws every animal; each visitor copies its picture from it.
@@ -246,18 +207,19 @@
   function draw(rig, target, pose, light = [1, 1, 1, 1], shadow = .3) {
     if (!surface()) return false;
     if (rig.stage !== stage) upload(rig);
-    place(rig, pose);
+    const move = place(rig, pose);
     const { gl, p, u, canvas } = stage, [l, t, w, h] = frame(rig), W = target.width, H = target.height;
     gl.viewport(0, SIZE - h, w, h);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform4f(stage.view, l, t, 2 / w, -2 / h);
     gl.uniform4f(stage.light, ...light);
     gl.bindTexture(gl.TEXTURE_2D, rig.texture);
-    // Tail, then the far legs in shade, then the body and near legs.
-    for (const part of [3, 1, 2, 0]) {
-      const mesh = rig.meshes[part], far = part === 1 || part === 2;
+    // Tail, then the far legs in shade, then the body, then the near legs over it.
+    for (const [part, far] of [[3], [1, true], [2, true], [0], [1], [2]]) {
+      const mesh = rig.meshes[part];
       if (!mesh) continue;
-      gl.uniform4f(stage.tint, ...(far ? [.70, .70, .77, 1] : [1, 1, 1, 0]));
+      move(part, far);
+      gl.uniform4f(stage.tint, ...(far ? [.77, .75, .79, 1] : [1, 1, 1, 0]));
       gl.uniform2f(stage.shade, part === 1 ? rig.hj[3] : rig.fj[3], rig.box[3]);
       gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vp); gl.bufferData(gl.ARRAY_BUFFER, mesh.xy, gl.DYNAMIC_DRAW);
       gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
@@ -332,5 +294,5 @@
     else picture.addEventListener('load', mount, { once: true });
   }
 
-  window.alpineWildlife = { load, draw, frame, settle, portrait, beats: BEATS, stride: (rig, gait) => rig.reach / planted(rig, gait) };
+  window.alpineWildlife = { load, draw, frame, settle, portrait, landing, beats: BEATS, stride: (rig, gait) => rig.reach / planted(rig, gait) };
 })();

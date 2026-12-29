@@ -41,7 +41,7 @@
         : dusk ? [.88, .80, .93, 1, .34] : fair ? [1, 1, 1, 1, .34] : [.80, .84, .90, .84, .26];
       if (night || dusk) {
         // Lamplight spills from the front door across the snow.
-        const glow = .6 * Math.exp(-(((x - 505) / 120) ** 2));
+        const glow = (fair ? .6 : .3) * Math.exp(-(((x - 505) / 120) ** 2));
         r += (.98 - r) * glow; g += (.82 - g) * glow; b += (.66 - b) * glow; colour += (1 - colour) * glow;
       }
       return [[r * tone, g * tone, b * tone, colour], shadow];
@@ -161,8 +161,7 @@
           if (Math.floor(m.cycle - beat) <= Math.floor(before - beat)) return;
           let ahead = (n % 2 ? .2 : -.2) * m.wide;
           if (m.art.box) {
-            const { box: [l, , r], hj, fj, reach } = m.art;
-            ahead = ((n % 2 ? fj : hj)[8] + reach / 2 - (l + r) / 2) * m.scale;
+            ahead = (paintings.landing(m.art, n) - (m.art.box[0] + m.art.box[2]) / 2) * m.scale;
           }
           stampPaw(box.left + px + (leftward ? -1 : 1) * ahead * unit, box.top + py - (n > 1 ? 3 : 0), box, m.kind, leftward);
         });
