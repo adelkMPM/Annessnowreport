@@ -769,9 +769,6 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
   100% { opacity: 0; transform: translate(41vw, 7px) rotate(5deg); }
 }
 
-.critter-outfit { display: none; }
-.is-march .outfit-shamrock { display: inline; }
-.is-valentine .outfit-valentine { display: inline; }
 .trotter.petted .tail { animation: wag .13s ease-in-out infinite alternate; }
 
 .critter-print { pointer-events: none; position: absolute; z-index: 1; width: 13px; height: 14px;
@@ -1136,7 +1133,6 @@ body:not(.night) .ridge-chalet-art { filter: brightness(1.12) saturate(.88); }
 .trotter.zoomie.is-looking .critter-svg { animation-play-state: paused; }
 .critter-look { opacity: 0; pointer-events: none; transition: opacity .12s ease-out; }
 .is-looking .critter-svg .head { animation: turn-profile .38s ease-in-out both; }
-.is-looking .critter-svg > .critter-outfit { animation: turn-profile-outfit .38s ease-in-out both; }
 .is-looking .critter-look { opacity: 1; transition: none; }
 .is-looking .critter-look-art {
   transform-box: fill-box; transform-origin: center 78%; animation: turn-to-viewer .38s ease-in-out both;
@@ -1145,10 +1141,6 @@ body:not(.night) .ridge-chalet-art { filter: brightness(1.12) saturate(.88); }
   0% { transform: rotate(0) scaleX(1); opacity: 1; }
   25% { transform: rotate(-4deg) scaleX(.95); opacity: 1; }
   54%, 100% { transform: translateX(-3%) rotate(3deg) scaleX(.68); opacity: 0; }
-}
-@keyframes turn-profile-outfit {
-  0%, 25% { opacity: 1; }
-  54%, 100% { opacity: 0; }
 }
 @keyframes turn-to-viewer {
   0%, 28% { transform: translateX(9%) rotate(7deg) scaleX(.64); opacity: 0; }
@@ -1172,7 +1164,7 @@ body:not(.night) .ridge-chalet-art { filter: brightness(1.12) saturate(.88); }
 @media (prefers-reduced-motion: reduce) {
   .critter-look { transition: none; }
   .is-looking .critter-look-art, .is-looking .critter-eyes { animation: none; }
-  .is-looking .critter-svg .head, .is-looking .critter-svg > .critter-outfit {
+  .is-looking .critter-svg .head {
     animation: none; opacity: 0;
   }
 }
@@ -1337,9 +1329,8 @@ main h2,main .section-title { font-size: clamp(1.45rem,2.4vw,2rem); letter-spaci
 }
 .trotter { --animal-scale: clamp(1.55px,.21vw,3.25px); appearance: none; background: transparent; border: 0; padding: 0; }
 .trotter.retrievers { width: calc(78 * var(--animal-scale)); }
-.portrait-ready > .critter-svg { position: absolute; inset: 0 auto auto -13.4%; height: 100%; width: 126.8%; z-index: 2; pointer-events: none; }
-.portrait-ready > .critter-svg :not(.critter-outfit,.critter-outfit *) { visibility: hidden; }
-.portrait-ready .critter-outfit { visibility: visible; }
+/* The simple drawing stands in until the portrait arrives. */
+.portrait-ready > .critter-svg { display: none; }
 .hero > .bubble { margin-bottom: 10px; }
 .portrait-group { display: flex; justify-content: center; width: 100%; height: 100%; }
 .peek.portrait-ready { position: relative; height: 100%; }
@@ -1395,8 +1386,6 @@ main h2,main .section-title { font-size: clamp(1.45rem,2.4vw,2rem); letter-spaci
   .hero { --art-width: min(76vw,1500px); }
 }
 
-/* A clover or heart for the top of each head in March and on Valentine's Day. */
-.winter-cap { display: none; position: absolute; pointer-events: none; transform: translate(-50%,-85%); }
 
 /* Let the evening sky meet the masthead, and the last drift meet the paper. */
 .hero { --drift: calc(var(--art-width) * .073); }
@@ -1568,8 +1557,3 @@ main h2,main .section-title { font-size: clamp(1.45rem,2.4vw,2rem); letter-spaci
 .roamer.trotter::after { width: max(66%,44px); }
 .scene-fog .roamer canvas { opacity: .8; }
 .roamer:focus:not(:focus-visible) { outline: none; }
-.wild-gear:not([style]) { display: none !important; }
-.wild-gear{position:absolute;display:none;pointer-events:none;transform:translate(-50%,-85%);aspect-ratio:48/32}
-:is(.is-march,.is-valentine) :is(.wild-gear,.winter-cap){display:block;container-type:inline-size;color:#207b48;filter:drop-shadow(0 0 1px #fff)}
-.is-march :is(.wild-gear,.winter-cap):before,.is-valentine :is(.wild-gear,.winter-cap):before{content:'♣';display:block;text-align:center;font:bold 72cqw/1 Georgia}
-.is-valentine :is(.wild-gear,.winter-cap):before{content:'♥';color:#cb3357}

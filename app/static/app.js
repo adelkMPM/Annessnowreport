@@ -602,20 +602,13 @@
 
   var powder;
   function updateWeatherEffects() {
-    var temp = body.dataset.temp;
-    var actualWeather = body.dataset.weather;
     powder = body.classList.contains("is-powder") && (body.dataset.weatherTime || "").slice(0, 10) === ymd;
     body.classList.toggle("is-powder", powder);
     var flag = document.querySelector(".powder-flag");
     if (flag) flag.hidden = !powder;
-    body.classList.toggle("is-cold", Boolean(temp) && Number(temp) < 10);
-    body.classList.toggle("is-bluebird", actualWeather === "clear" && !body.classList.contains("night"));
-    body.classList.toggle("is-rainy", actualWeather === "rain" || actualWeather === "storm");
   }
   updateWeatherEffects();
-  body.classList.toggle("is-december", localDate.month === "12");
   body.classList.toggle("is-valentine", localDate.month === "02" && Math.abs(Number(localDate.day) - 14) <= 2);
-  body.classList.toggle("is-march", localDate.month === "03");
 
   // Light a photograph-like full moon from the side the sun is on tonight.
   var moonPicture = new Image();
@@ -1266,7 +1259,7 @@
       look.setAttribute("transform", "translate(" + x + " " + y + ") scale(" + scale + ") translate(" + -center + " -80)");
       var art = document.createElementNS(side.namespaceURI, "g");
       art.setAttribute("class", "critter-look-art");
-      source.querySelectorAll(":scope > .headtilt, :scope > .critter-outfit").forEach(function (layer) {
+      source.querySelectorAll(":scope > .headtilt").forEach(function (layer) {
         art.appendChild(layer.cloneNode(true));
       });
       look.appendChild(art);

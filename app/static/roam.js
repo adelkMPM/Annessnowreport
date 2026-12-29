@@ -55,9 +55,7 @@
       body.className = "roamer-body";
       if (leftward !== (member.art.faces === -1)) body.style.transform = "scaleX(-1)";
       member.canvas = document.createElement("canvas");
-      member.hat = document.createElement("span");
-      member.hat.className = "wild-gear";
-      body.append(member.canvas, member.hat);
+      body.append(member.canvas);
       button.append(body);
       button.onclick = () => petAndTalk(button, member.kind, hero);
       hero.append(button);
@@ -132,8 +130,6 @@
             paintings.draw(m.art, m.canvas, { cycle: m.cycle, gait, alert: calm, young: m.kind === "cub",
               wag: wags ? calm * .17 * Math.sin(clock * 12 + (m.behind || 0)) : 0, breath: calm * Math.sin(clock * 2.3) }, tint, shadow);
             floor = (m.art.box[3] - t) / h;
-            const [hx, hy, brim, tip] = m.art.hat;
-            Object.assign(m.hat.style, { left: 100 * (hx - l) / w + "%", top: 100 * (hy - t) / h + "%", width: 100 * brim / w + "%", rotate: tip + "rad" });
           } else {
             const c = m.canvas.getContext("2d"), n = Math.floor(m.cycle * m.art.count) % m.art.count;
             c.clearRect(0, 0, m.canvas.width, m.canvas.height);

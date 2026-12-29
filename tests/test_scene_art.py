@@ -43,4 +43,4 @@ def test_sunrise_and_sunset_mark_the_painting_that_hides_the_sun():
 
 def test_animals_wear_no_hats_or_gear():
     pages = [*(APP / "templates").glob("*.html"), APP / "static/style.css"]
-    assert not [page.name for page in pages if re.search(r"outfit-(?:santa|cold|sun|goggles|rain)|cap\.svg", page.read_text(encoding="utf-8"))]
+    assert not [page.name for page in pages if re.search(r"critter-outfit|winter-cap|wild-gear|holiday_gear", page.read_text(encoding="utf-8"))]
