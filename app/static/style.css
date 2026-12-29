@@ -770,8 +770,7 @@ svg.compact .hc-axis, svg.compact .hc-day, svg.compact .hc-tlabel { font-size: 1
 }
 
 .critter-outfit { display: none; }
-.is-cold .outfit-cold, .is-powder .outfit-goggles, .is-bluebird:not(.is-powder) .outfit-sun,
-.is-rainy .outfit-rain, .is-march .outfit-shamrock { display: inline; }
+.is-march .outfit-shamrock { display: inline; }
 .is-valentine .outfit-valentine { display: inline; }
 .trotter.petted .tail { animation: wag .13s ease-in-out infinite alternate; }
 
@@ -1341,7 +1340,6 @@ main h2,main .section-title { font-size: clamp(1.45rem,2.4vw,2rem); letter-spaci
 .portrait-ready > .critter-svg { position: absolute; inset: 0 auto auto -13.4%; height: 100%; width: 126.8%; z-index: 2; pointer-events: none; }
 .portrait-ready > .critter-svg :not(.critter-outfit,.critter-outfit *) { visibility: hidden; }
 .portrait-ready .critter-outfit { visibility: visible; }
-.portrait-ready > .dog-face { translate: 0 -7%; }
 .hero > .bubble { margin-bottom: 10px; }
 .portrait-group { display: flex; justify-content: center; width: 100%; height: 100%; }
 .peek.portrait-ready { position: relative; height: 100%; }
@@ -1399,7 +1397,6 @@ main h2,main .section-title { font-size: clamp(1.45rem,2.4vw,2rem); letter-spaci
 
 /* A clover or heart for the top of each head in March and on Valentine's Day. */
 .winter-cap { display: none; position: absolute; pointer-events: none; transform: translate(-50%,-85%); }
-.is-december .portrait-ready :is(.outfit-cold,.outfit-sun,.outfit-goggles) { display: none; }
 
 /* Let the evening sky meet the masthead, and the last drift meet the paper. */
 .hero { --drift: calc(var(--art-width) * .073); }
